@@ -45,6 +45,7 @@ class PetValues:
     sleep_episode: SleepEpisode = SleepEpisode()
     moodlets: MoodletState = MoodletState()
     wishes: WishState = WishState()
+    hygiene: float = 75.0
 
 
 @dataclass(frozen=True, slots=True)

@@ -61,3 +61,8 @@ custody/inspection/intake, settings, forecasts, wishes and suspend/resume.
 Worker/calculator injection avoids real HTTP jobs. All save files are temporary.
 The tests prove backend behavior; they do not claim live provider availability,
 actual animation acceptance, mobile performance or a running PWA.
+
+Hygiene coverage includes pure grooming decisions, refusal and repeat behavior,
+six-need time/mood/exposure, legacy JSON, real schema-seven upgrades, backup and
+rollback, malformed saved values and exactly-once save retries. See
+[HYGIENE.md](HYGIENE.md) for the behavior and compatibility contract.

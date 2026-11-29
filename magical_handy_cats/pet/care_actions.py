@@ -64,6 +64,9 @@ class CareValues(Protocol):
     def affection(self) -> float: ...
 
     @property
+    def hygiene(self) -> float: ...
+
+    @property
     def meals_date(self) -> str: ...
 
     @property
@@ -126,6 +129,7 @@ def plan_care_action(
             state.fun,
             state.social,
             state.affection,
+            state.hygiene,
         ),
         sleeping=state.sleeping,
         sleep_origin=state.sleep_origin,
@@ -134,6 +138,38 @@ def plan_care_action(
         meals_date=state.meals_date,
         meals_today=tuple(state.meals_today),
     )
+    if action == "groom":
+        if state.sleeping:
+            return replace(
+                unchanged,
+                result=CareResult(
+                    "groom",
+                    CareEffect.GROOM_SLEEPING,
+                ),
+            )
+        if state.hygiene >= BALANCE.number("care", "groom_satisfied_hygiene"):
+            return replace(
+                unchanged,
+                result=CareResult(
+                    "groom",
+                    CareEffect.GROOM_SATISFIED,
+                ),
+            )
+        return replace(
+            unchanged,
+            changed=True,
+            result=CareResult("groom", CareEffect.GROOMED),
+            needs=replace(
+                unchanged.needs,
+                hygiene=clamp_need_value(
+                    state.hygiene + BALANCE.number("care", "groom_hygiene_gain"),
+                ),
+                energy=clamp_need_value(
+                    state.energy - BALANCE.number("care", "groom_energy_cost"),
+                ),
+            ),
+            contact_action="groom",
+        )
     if action == "pet":
         wish = assign_activity_wish(
             state.wishes, WishArea.AFFECTION, "pet", elapsed=state.lived_seconds,

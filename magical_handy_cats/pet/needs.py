@@ -1,4 +1,4 @@
-"""The five physical/care values, independent of mood and relationship."""
+"""The six physical/care values, independent of mood and relationship."""
 
 from dataclasses import dataclass
 from enum import StrEnum
@@ -15,6 +15,7 @@ class NeedLevels:
     fun: float
     social: float
     affection: float
+    hygiene: float = BALANCE.number("initial", "hygiene")
 
 
 class NeedCondition(StrEnum):
@@ -23,6 +24,7 @@ class NeedCondition(StrEnum):
     LOW_FUN = "low_fun"
     LOW_SOCIAL = "low_social"
     LOW_AFFECTION = "low_affection"
+    LOW_HYGIENE = "low_hygiene"
 
 
 def assess_need_conditions(needs: NeedLevels) -> frozenset[NeedCondition]:
@@ -30,6 +32,11 @@ def assess_need_conditions(needs: NeedLevels) -> frozenset[NeedCondition]:
     return frozenset(
         condition
         for condition, value, threshold in (
+            (
+                NeedCondition.LOW_HYGIENE,
+                needs.hygiene,
+                BALANCE.number("mind", "care_low_hygiene"),
+            ),
             (
                 NeedCondition.LOW_SATIETY,
                 needs.satiety,

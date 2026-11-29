@@ -7,8 +7,9 @@ Source paths below refer to that snapshot. The derived backend is implemented
 under magical_handy_cats; [CORE_TRANSFER.md](CORE_TRANSFER.md) records the actual
 selection, changes and remaining boundaries. [BACKEND_PARITY.md](BACKEND_PARITY.md)
 records the completed functional composition, including all six minigame flows,
-reviewed jokes, social providers, quiz and horoscope content. Hygiene and the
-visible portrait room remain separate next stages.
+reviewed jokes, social providers, quiz and horoscope content.
+[HYGIENE.md](HYGIENE.md) records the implemented sixth need and save migration.
+The visible portrait room remains a later stage.
 
 The agreed direction is to retain the existing core and build the cat frontend
 around it. Preserve its object-oriented architecture, coding standards, relevant

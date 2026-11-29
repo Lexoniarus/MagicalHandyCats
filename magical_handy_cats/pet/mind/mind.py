@@ -332,6 +332,12 @@ class PetMind:
         """Interpret the one committed effect without deciding acceptance again."""
         action = result.action
         effect = result.effect
+        if action == "groom":
+            return {
+                CareEffect.GROOMED: "groom",
+                CareEffect.GROOM_SATISFIED: "groom_satisfied",
+                CareEffect.GROOM_SLEEPING: "groom_sleeping",
+            }[effect]
         if action == "feed":
             if effect == CareEffect.FOOD_SATISFIED:
                 return "feed_full"
@@ -377,7 +383,7 @@ class PetMind:
         self._start_care_reaction(action, now)
 
     def _start_care_reaction(self, action: str, now: float) -> None:
-        if action in ("pet", "feed", "play", "talk"):
+        if action in ("pet", "feed", "play", "talk", "groom"):
             self.warm_reaction_until = now + (
                 BALANCE.integer("mind", "warm_after_pet_seconds")
                 if action == "pet"

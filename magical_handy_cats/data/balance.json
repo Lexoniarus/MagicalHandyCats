@@ -32,7 +32,7 @@
     "awake_fun_loss_points_per_hour": 3.0
   },
   "mood": {
-    "need_weight": 0.16,
+    "need_weight": 0.13333333333333333,
     "healthy_need_threshold": 40.0,
     "low_need_threshold": 25.0,
     "critical_need_threshold": 10.0,
@@ -69,7 +69,8 @@
     "social": 75.0,
     "affection": 75.0,
     "friendship": 15.0,
-    "fun": 75.0
+    "fun": 75.0,
+    "hygiene": 75.0
   },
   "needs": {
     "sleeping_energy_gain_per_hour": 7.5,
@@ -80,7 +81,9 @@
     "awake_social_loss_per_hour": 8.0,
     "awake_affection_loss_per_hour": 6.0,
     "hardware_intensity_baseline": 0.3,
-    "hardware_intensity_span": 0.7
+    "hardware_intensity_span": 0.7,
+    "awake_hygiene_loss_per_hour": 2.0,
+    "sleeping_hygiene_loss_per_hour": 0.5
   },
   "care": {
     "play_minimum_energy": 8,
@@ -89,7 +92,10 @@
     "talk_energy_cost": 1,
     "pet_affection_gain": 25,
     "pet_social_gain": 2,
-    "feed_social_gain": 1
+    "feed_social_gain": 1,
+    "groom_hygiene_gain": 35,
+    "groom_energy_cost": 2,
+    "groom_satisfied_hygiene": 90
   },
   "object_withholding": {
     "request_interval_seconds": 10.0,
@@ -283,7 +289,8 @@
     "affection_comment_interval_seconds": 1500,
     "work_comment_strain": 35,
     "work_comment_energy": 45,
-    "prolonged_work_seconds": 1200
+    "prolonged_work_seconds": 1200,
+    "care_low_hygiene": 30
   },
   "idle_emotes": {
     "tired_energy": 20,

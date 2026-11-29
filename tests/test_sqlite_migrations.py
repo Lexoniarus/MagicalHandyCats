@@ -107,15 +107,25 @@ class SqliteMigrationTests(unittest.TestCase):
             )
             # Populate unchanged owners using the current mapper. Settings,
             # online receipts and local-book rows need their delivered v1 shape.
-            from magical_handy_cats.infrastructure.sqlite import session_rows
+            from magical_handy_cats.infrastructure.sqlite import pet_rows, session_rows
             from magical_handy_cats.infrastructure.sqlite.rows import upsert_singleton
 
             def write_v1_settings(connection, settings):
                 row = settings.to_dict()
-                del row['ui_scale_percent']
-                upsert_singleton(connection, 'app_settings', row)
+                del row["ui_scale_percent"]
+                upsert_singleton(connection, "app_settings", row)
 
             with (
+                patch.object(
+                    pet_rows,
+                    "_NEEDS",
+                    tuple(k for k in pet_rows._NEEDS if k != "hygiene"),
+                ),
+                patch.object(
+                    pet_rows,
+                    "_CORE_FIELDS",
+                    tuple(k for k in pet_rows._CORE_FIELDS if k != "hygiene"),
+                ),
                 patch.object(session_rows, "write_settings", write_v1_settings),
                 patch.object(session_rows, "write_social_history"),
                 patch.object(session_rows, "write_room"),

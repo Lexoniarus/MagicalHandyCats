@@ -38,7 +38,7 @@ class MoodletCatalogTests(unittest.TestCase):
     def test_packaged_families_preserve_approved_strengths_and_durations(self):
         catalog = load_packaged_moodlet_catalog()
         self.assertEqual(catalog, MOODLET_CATALOG)
-        self.assertEqual(len(catalog.definitions), 28)
+        self.assertEqual(len(catalog.definitions), 29)
         self.assertEqual(sum(d.polarity == MoodletPolarity.POSITIVE
                              for d in catalog.definitions.values()), 12)
         for key, seconds in (
@@ -78,9 +78,14 @@ class MoodletCatalogTests(unittest.TestCase):
         assert isinstance(monotony, FoodMonotonyParameters)
         self.assertEqual(monotony.free_ignored_portions, 1)
         self.assertEqual(monotony.request_lifetime_seconds, 86400)
-        self.assertEqual({d.parameters.need for d in entries.values()
-                          if isinstance(d.parameters, PoorCareParameters)},
-                         {"satiety", "energy", "fun", "social", "affection"})
+        self.assertEqual(
+            {
+                d.parameters.need
+                for d in entries.values()
+                if isinstance(d.parameters, PoorCareParameters)
+            },
+            {"satiety", "energy", "fun", "social", "affection", "hygiene"},
+        )
         self.assertEqual(entries[MoodletId.HUNGER_WORN].decay,
                          MoodletDecay.STABLE_RECOVERY)
         self.assertEqual(entries[MoodletId.WITHHELD].decay,
@@ -90,17 +95,25 @@ class MoodletCatalogTests(unittest.TestCase):
 
     def test_packaged_emotional_directions_cover_the_agreed_composition(self):
         expected = {
-            "cheerful": {"food_fulfilled", "shared_play", "cheerful", "enthusiastic",
-                         "cursor_curiosity"},
-            "proud": {"pride"}, "relieved": {"relief"},
+            "cheerful": {
+                "food_fulfilled",
+                "shared_play",
+                "cheerful",
+                "enthusiastic",
+                "cursor_curiosity",
+            },
+            "proud": {"pride"},
+            "relieved": {"relief"},
             "affectionate": {"connection", "secure", "appreciated"},
-            "irritated": {"poking", "food_monotony", "exhaustion_irritated"},
+            "irritated": {"poking", "food_monotony", "exhaustion_irritated", "unkempt"},
             "crowded": {"crowded"},
             "frustrated": {"withheld", "disrupted", "unstimulated"},
             "downcast": {"hunger_worn", "disappointed", "food_wish_disregarded"},
             "lonely": {"lonely", "missing_closeness", "overlooked"},
-            "safe": {"trusting"}, "optimistic": {"optimistic"},
-            "uncertain": {"uncertain", "cursor_fear"}, "guarded": {"guarded"},
+            "safe": {"trusting"},
+            "optimistic": {"optimistic"},
+            "uncertain": {"uncertain", "cursor_fear"},
+            "guarded": {"guarded"},
         }
         self.assertEqual({direction.value: {
             d.id.value for d in MOODLET_CATALOG.definitions.values()

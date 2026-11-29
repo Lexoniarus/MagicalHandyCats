@@ -2,7 +2,7 @@ name: Core checks
 
 on:
   push:
-    branches: [main, feature/core-derivation]
+    branches: [main, 'feature/**']
   pull_request:
 
 permissions:

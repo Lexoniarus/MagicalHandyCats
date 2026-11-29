@@ -6,6 +6,8 @@ import random
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 
+from ..pet.balance import BALANCE
+from ..pet.content import GERMAN_TEXT
 from ..pet.mind.object_memory import ObjectMemory
 from ..pet.state import PetState
 from ..pet.wishes import WishContext
@@ -108,15 +110,21 @@ class WishForecastService:
             if preview.sleeping:
                 continue
             for kind, level, text in (
-                ("food", preview.satiety, "companion bekommt Hunger."),
-                ("rest", preview.energy, "companion braucht Ruhe."),
+                ("food", preview.satiety, "Die Katze bekommt Hunger."),
+                ("rest", preview.energy, "Die Katze braucht Ruhe."),
                 (
                     "social",
                     preview.social,
-                    "companion würde sich über Gesellschaft freuen.",
+                    "Die Katze würde sich über Gesellschaft freuen.",
                 ),
+                ("hygiene", preview.hygiene,
+                 GERMAN_TEXT.format("status.needs_grooming")),
             ):
-                if level < 30 and kind not in emitted:
+                threshold = (
+                    BALANCE.number("mind", "care_low_hygiene")
+                    if kind == "hygiene" else 30
+                )
+                if level < threshold and kind not in emitted:
                     emitted.add(kind)
                     result.append(ForecastMessage(endpoint.wall_time, kind, text))
-        return tuple(result[:3])
+        return tuple(result[:4])

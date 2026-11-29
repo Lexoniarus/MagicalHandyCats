@@ -140,6 +140,7 @@ BALANCE_FIELDS: dict[str, dict[str, str]] = {
         "short_window_minutes": "number",
     },
     "initial": {
+        "hygiene": "number",
         "satiety": "number",
         "mood": "number",
         "energy": "number",
@@ -149,6 +150,8 @@ BALANCE_FIELDS: dict[str, dict[str, str]] = {
         "fun": "number",
     },
     "needs": {
+        "awake_hygiene_loss_per_hour": "number",
+        "sleeping_hygiene_loss_per_hour": "number",
         "sleeping_energy_gain_per_hour": "number",
         "sleeping_social_loss_per_hour": "number",
         "sleeping_affection_loss_per_hour": "number",
@@ -160,6 +163,9 @@ BALANCE_FIELDS: dict[str, dict[str, str]] = {
         "hardware_intensity_span": "number",
     },
     "care": {
+        "groom_hygiene_gain": "integer",
+        "groom_energy_cost": "integer",
+        "groom_satisfied_hygiene": "integer",
         "play_minimum_energy": "integer",
         "energy_drink_gain": "number",
         "talk_social_gain": "integer",
@@ -344,6 +350,7 @@ BALANCE_FIELDS: dict[str, dict[str, str]] = {
         "low_energy": "integer",
     },
     "mind": {
+        "care_low_hygiene": "integer",
         "return_after_seconds": "integer",
         "click_window_seconds": "number",
         "maximum_clicks_in_burst": "integer",
@@ -431,7 +438,6 @@ BALANCE_FIELDS: dict[str, dict[str, str]] = {
         "encounter_release_seconds": "number",
         "target_hold_seconds": "number",
         "calm_speed": "number",
-
         "step_width_fraction": "number",
         "flight_width_multiplier": "number",
         "idle_step_minimum_seconds": "number",

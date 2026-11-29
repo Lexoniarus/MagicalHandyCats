@@ -16,9 +16,10 @@ reading/admission/completion, wishes, care, semantic items and lifecycle are now
 connected to the existing owners. See [BACKEND_PARITY.md](BACKEND_PARITY.md) for
 exact API coverage, tests and presentation boundaries.
 
-Hygiene remains the next distinct backend increment. It needs an agreed scale,
-decay, care action, balancing, wish effects and save migration. The visible
-portrait room, asset milestones and PWA delivery follow later.
+Hygiene is now implemented as the sixth need, with configurable decay, a grooming
+action, mood/care-quality effects and transactional save migration. The initial
+balance and verification are recorded in [HYGIENE.md](HYGIENE.md).
+The visible portrait room, asset milestones and PWA delivery follow later.
 
 ## Product and core continuity
 

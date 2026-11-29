@@ -40,8 +40,12 @@ NEGATIVE_FAMILIES = frozenset({
     MoodletId.WITHHELD, MoodletId.DISRUPTED, MoodletId.FOOD_WISH_DISREGARDED,
 })
 POOR_CARE_FAMILIES = frozenset({
-    MoodletId.HUNGER_WORN, MoodletId.EXHAUSTION_IRRITATED, MoodletId.UNSTIMULATED,
-    MoodletId.LONELY, MoodletId.MISSING_CLOSENESS,
+    MoodletId.HUNGER_WORN,
+    MoodletId.EXHAUSTION_IRRITATED,
+    MoodletId.UNSTIMULATED,
+    MoodletId.LONELY,
+    MoodletId.MISSING_CLOSENESS,
+    MoodletId.UNKEMPT,
 })
 LONG_TERM_FAMILIES = frozenset({
     MoodletId.TRUSTING, MoodletId.APPRECIATED, MoodletId.OPTIMISTIC,

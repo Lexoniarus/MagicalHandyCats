@@ -67,6 +67,9 @@ class ProgressionValues(Protocol):
     def affection(self) -> float: ...
 
     @property
+    def hygiene(self) -> float: ...
+
+    @property
     def moodlets(self) -> MoodletState: ...
 
     @property
@@ -86,17 +89,33 @@ class PetProgress:
 
 
 def _advance_needs(
-    before: NeedLevels, food: FoodState, hours: float, *, sleeping: bool,
-    activity: FoodActivity, rates: tuple[float, float, float],
+    before: NeedLevels,
+    food: FoodState,
+    hours: float,
+    *,
+    sleeping: bool,
+    activity: FoodActivity,
+    rates: tuple[float, float, float],
 ) -> tuple[NeedLevels, FoodState]:
     progress = advance_food(food, before.satiety, hours, sleeping=sleeping,
                             activity=activity)
     energy, social, affection = rates
     return NeedLevels(
-        progress.satiety, clamp_need_value(before.energy + hours * energy),
+        progress.satiety,
+        clamp_need_value(before.energy + hours * energy),
         advance_fun(before.fun, hours, sleeping=sleeping),
         clamp_need_value(before.social - hours * social),
         clamp_need_value(before.affection - hours * affection),
+        clamp_need_value(
+            before.hygiene
+            - hours
+            * BALANCE.number(
+                "needs",
+                "sleeping_hygiene_loss_per_hour"
+                if sleeping
+                else "awake_hygiene_loss_per_hour",
+            )
+        ),
     ), progress.food
 
 
@@ -150,6 +169,7 @@ def calculate_pet_progression(
     satiety, energy = record.satiety, record.energy
     social, affection = record.social, record.affection
     mood, fun, food = record.mood, record.fun, record.food
+    hygiene = record.hygiene
     moodlets, elapsed = record.moodlets, record.lived_seconds
     definitions = MOODLET_CATALOG.definitions
     activity = (
@@ -176,7 +196,7 @@ def calculate_pet_progression(
     if remaining > 0:
         moodlets = prepare_long_term(moodlets, elapsed=elapsed)
     while elapsed < endpoint:
-        before_needs = NeedLevels(satiety, energy, fun, social, affection)
+        before_needs = NeedLevels(satiety, energy, fun, social, affection, hygiene)
         if relationship is not None and not represented:
             moodlets = prepare_poor_care(
                 moodlets, relationship.history, elapsed=elapsed,
@@ -227,26 +247,42 @@ def calculate_pet_progression(
                 activity=activity, rates=(energy_rate, social_rate, affection_rate),
             )
         step_hours = seconds / 3600
-        before = (satiety, energy, fun, social, affection)
+        before = (satiety, energy, fun, social, affection, hygiene)
         satiety, energy, fun = after_needs.satiety, after_needs.energy, after_needs.fun
         social, affection, food = after_needs.social, after_needs.affection, next_food
-        target = calculate_mood_target(NeedMoodFactors(
-            satiety=satiety, energy=energy, fun=fun,
-            social=social, affection=affection,
-        ), calculate_moodlet_contributions(
-            moodlets, definitions=definitions,
-            long_term_policy=MOODLET_CATALOG.long_term_policy,
-        ))
+        hygiene = after_needs.hygiene
+        target = calculate_mood_target(
+            NeedMoodFactors(
+                satiety=satiety,
+                energy=energy,
+                fun=fun,
+                social=social,
+                affection=affection,
+                hygiene=hygiene,
+            ),
+            calculate_moodlet_contributions(
+                moodlets,
+                definitions=definitions,
+                long_term_policy=MOODLET_CATALOG.long_term_policy,
+            ),
+        )
         mood_before = mood
         mood = advance_mood(
-            mood, target, step_hours,
-            lowest_need=min(satiety, energy, fun, social, affection),
+            mood,
+            target,
+            step_hours,
+            lowest_need=min(satiety, energy, fun, social, affection, hygiene),
         )
         if relationship is not None:
             relationship = advance_friendship(
-                relationship, seconds, before,
-                (satiety, energy, fun, social, affection), sleeping=record.sleeping,
-                mood_before=mood_before, mood_after=mood, moodlets=moodlets,
+                relationship,
+                seconds,
+                before,
+                (satiety, energy, fun, social, affection, hygiene),
+                sleeping=record.sleeping,
+                mood_before=mood_before,
+                mood_after=mood,
+                moodlets=moodlets,
             )
         if moodlets.active and not represented:
             moodlets = advance_moodlets(
@@ -275,6 +311,10 @@ def calculate_pet_progression(
         elapsed = next_elapsed
         remaining = max(0.0, endpoint - elapsed)
     return PetProgress(
-        NeedLevels(satiety, energy, fun, social, affection), mood, food,
-        moodlets, endpoint, relationship,
+        NeedLevels(satiety, energy, fun, social, affection, hygiene),
+        mood,
+        food,
+        moodlets,
+        endpoint,
+        relationship,
     )

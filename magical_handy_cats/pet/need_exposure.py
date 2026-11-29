@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import cast
 
 from .balance import BALANCE
-from .friendship_history import CriticalBucket, NeedDurations
+from .friendship_history import NEED_NAMES, CriticalBucket, NeedDurations
 
 
 @dataclass(frozen=True, slots=True)
@@ -18,16 +18,17 @@ class ExposureMark:
 
 
 def exposure_totals(
-    buckets: tuple[CriticalBucket, ...], now: float,
+    buckets: tuple[CriticalBucket, ...],
+    now: float,
 ) -> tuple[NeedDurations, NeedDurations]:
     """Canonical rolling-window reader used by the existing friendship policy."""
     cutoff = now - BALANCE.number("friendship", "history_window_seconds")
-    critical, zero = [0.0] * 5, [0.0] * 5
+    critical, zero = [0.0] * len(NEED_NAMES), [0.0] * len(NEED_NAMES)
     for bucket in buckets:
         fraction = min(1.0, max(0.0, (
             bucket.start + bucket.width - cutoff
         ) / bucket.width))
-        for i in range(5):
+        for i in range(len(NEED_NAMES)):
             critical[i] += bucket.critical[i] * fraction
             zero[i] += bucket.zero[i] * fraction
     return cast(NeedDurations, tuple(critical)), cast(NeedDurations, tuple(zero))

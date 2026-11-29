@@ -128,6 +128,8 @@ class CareController:
             not in (
                 CareEffect.PLAY_TIRED,
                 CareEffect.DRINK_SATISFIED,
+                CareEffect.GROOM_SATISFIED,
+                CareEffect.GROOM_SLEEPING,
             )
             and not result.affection_refused
         ):

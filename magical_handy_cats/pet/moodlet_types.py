@@ -24,6 +24,7 @@ class MoodletId(StrEnum):
     UNSTIMULATED = "unstimulated"
     LONELY = "lonely"
     MISSING_CLOSENESS = "missing_closeness"
+    UNKEMPT = "unkempt"
     DISAPPOINTED = "disappointed"
     FOOD_WISH_DISREGARDED = "food_wish_disregarded"
     TRUSTING = "trusting"

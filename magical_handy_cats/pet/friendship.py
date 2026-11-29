@@ -20,7 +20,7 @@ from .value_rules import clamp_need_value
 # Retained only to validate/prune historical v1 reward metadata, never live budgets.
 FRIENDSHIP_REWARD_INTERVAL = BALANCE.integer("friendship", "reward_interval_seconds")
 FRIENDSHIP_DAILY_CAP = BALANCE.number("friendship", "daily_cap")
-CONTACT_ACTIONS = ("feed", "play", "pet", "talk", "energy_drink")
+CONTACT_ACTIONS = ("feed", "play", "pet", "talk", "energy_drink", "groom")
 REWARD_KINDS = frozenset((*CONTACT_ACTIONS, "wish"))
 LEGACY_REWARD_ACTIONS = ("sleep",)
 

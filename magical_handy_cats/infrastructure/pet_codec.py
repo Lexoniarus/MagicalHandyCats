@@ -82,6 +82,10 @@ def decode_pet_state(value: Any, *, now: float | None = None) -> PetState:
         social=clamp_need_value(
             value.get("social"), BALANCE.number("initial", "social")
         ),
+        hygiene=clamp_need_value(
+            value.get("hygiene"),
+            BALANCE.number("initial", "hygiene"),
+        ),
         affection=clamp_need_value(
             value.get("affection"), BALANCE.number("initial", "affection")
         ),
@@ -111,7 +115,8 @@ def decode_pet_state(value: Any, *, now: float | None = None) -> PetState:
         if isinstance(value.get("auto_nap_day"), str)
         and len(value.get("auto_nap_day", "")) == 10
         else "",
-        lived_seconds=elapsed, relationship=relationship,
+        lived_seconds=elapsed,
+        relationship=relationship,
         moodlets=moodlets,
         wishes=wishes,
         sleep_episode=decode_sleep(value["sleep_episode"], elapsed)
@@ -127,6 +132,7 @@ def encode_pet_state(state: PetState) -> dict[str, Any]:
         "energy": state.energy,
         "social": state.social,
         "affection": state.affection,
+        "hygiene": state.hygiene,
         "friendship": state.friendship,
         "friendship_day": state.friendship_day,
         "friendship_gained_today": round(state.friendship_gained_today, 4),

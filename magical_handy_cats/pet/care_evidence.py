@@ -24,6 +24,7 @@ class CareActivity(StrEnum):
     PLAY = "play"
     SOCIAL = "social"
     PETTING = "petting"
+    GROOMING = "grooming"
     FOOD_HANDOVER = "food_handover"
     POKING = "poking"
     WITHHOLDING = "withholding"

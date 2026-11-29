@@ -15,7 +15,7 @@ from magical_handy_cats.pet.mood import (
 from magical_handy_cats.pet.state import PetState
 
 NOW = datetime(2026, 10, 19, 7).timestamp()
-NEEDS = ("satiety", "energy", "fun", "social", "affection")
+NEEDS = ("satiety", "energy", "fun", "social", "affection", "hygiene")
 
 
 DOMAIN_NOW = datetime(2026, 10, 13, 12).timestamp()
@@ -24,10 +24,12 @@ DOMAIN_NOW = datetime(2026, 10, 13, 12).timestamp()
 class NeedMoodBalanceTests(unittest.TestCase):
     def test_documented_targets_and_combined_shortages(self) -> None:
         self.assertEqual(
-            calculate_need_mood_target(NeedMoodFactors(100, 100, 100, 100, 100)), 80,
+            calculate_need_mood_target(NeedMoodFactors(100, 100, 100, 100, 100, 100)),
+            80,
         )
         self.assertEqual(
-            calculate_need_mood_target(NeedMoodFactors(80, 80, 80, 80, 80)), 64,
+            calculate_need_mood_target(NeedMoodFactors(80, 80, 80, 80, 80, 80)),
+            64,
         )
         for key in NEEDS:
             for value, expected in ((25, 60), (10, 45), (0, 30), (5, 37.5),
@@ -37,13 +39,17 @@ class NeedMoodBalanceTests(unittest.TestCase):
                 with self.subTest(need=key, value=value):
                     self.assertAlmostEqual(calculate_need_mood_target(NeedMoodFactors(**values)),
                                            expected)
-        self.assertEqual(
-            calculate_need_mood_target(NeedMoodFactors(0, 0, 100, 100, 100)), 8,
+        self.assertAlmostEqual(
+            calculate_need_mood_target(NeedMoodFactors(0, 0, 100, 100, 100, 100)),
+            40 / 3,
+        )
+        self.assertAlmostEqual(
+            calculate_need_mood_target(NeedMoodFactors(0, 50, 50, 50, 50, 50)),
+            40 / 3,
         )
         self.assertEqual(
-            calculate_need_mood_target(NeedMoodFactors(0, 50, 50, 50, 50)), 12,
+            calculate_need_mood_target(NeedMoodFactors(0, 0, 0, 0, 0, 0)), 0
         )
-        self.assertEqual(calculate_need_mood_target(NeedMoodFactors(0, 0, 0, 0, 0)), 0)
 
     def test_constant_target_decline_and_recovery_have_real_minute_rates(self) -> None:
         for need, rate in ((40, 1), (25, 3), (10, 6), (0, 10), (17.5, 4.5)):
@@ -143,7 +149,7 @@ class NeedMoodBalanceTests(unittest.TestCase):
         state = PetState(updated_at=DOMAIN_NOW + 1000)
         state.advance(DOMAIN_NOW + 1000 + 3600)
         self.assertAlmostEqual(state.satiety, 67)
-        self.assertAlmostEqual(state.mood, 55.52)
+        self.assertAlmostEqual(state.mood, 56.0)
         self.assertAlmostEqual(state.fun, 72)
         self.assertAlmostEqual(state.energy, 72)
 

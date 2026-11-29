@@ -4,7 +4,8 @@ Status: implemented and verified headlessly on November 29, 2026.
 Source: Shared Room PWA commit
 `172309c77f2d71f99970aade8c47f2c345a8bb1e`.
 
-This stage completes the functional backend composition before adding hygiene.
+This stage completes the functional backend composition. Hygiene has since been
+added as a sixth need; see [HYGIENE.md](HYGIENE.md).
 The original domain/application owners perform calculations and effects. The
 new host does not recreate a smaller pet simulation. This is a Python backend,
 without a running server, browser worker, visible room or PWA package.
@@ -13,7 +14,7 @@ without a running server, browser worker, visible room or PWA package.
 
 | Capability | Existing owners retained | Current host integration |
 |---|---|---|
-| Satiety, energy, fun, company, affection | PetState, care/lifecycle policies | Care commands, ticking and closed-time restoration |
+| Satiety, energy, fun, company, affection, hygiene | PetState, care/lifecycle policies | Care commands, ticking and closed-time restoration |
 | Mood, moodlets, friendship, care history | PetState and interaction policies | One shared aggregate, persisted with every accepted mutation |
 | Food, digestion, variety, drinks | CareController, ObjectConsumption | Explicit food selection and staged item consumption |
 | Sleep, waking, routines | Sleep policies, RoomRoutine, ActiveSessionClock | Manual sleep, contact waking, opt-in source room routine, suspend/resume |
@@ -141,7 +142,7 @@ quota/consent failures, local joke admission, unread dialogue, all horoscope
 signs, reading rollback/resume/expiry, item inspection/intake, wishes, forecast,
 and suspend/resume. See [TESTING.md](TESTING.md).
 
-The next functional addition is hygiene, with its own state, balancing, care,
-wish and persistence decisions. It is deliberately absent from this change.
+Hygiene now has its own configurable decay, grooming action, mood/care-quality
+effects and save migration, documented in [HYGIENE.md](HYGIENE.md).
 The portrait frontend, real animation mapping, PWA/browser transport, delivery
 and actual phone/visual/listening acceptance remain future work.

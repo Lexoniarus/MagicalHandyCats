@@ -17,7 +17,16 @@ from .pet_codec import decode_pet_state, encode_pet_state, valid_pet_time
 from .sleep_codec import decode_sleep
 from .wish_codec import decode_wishes
 
-_NEEDS = ("satiety", "mood", "energy", "social", "affection", "friendship", "fun")
+_NEEDS = (
+    "satiety",
+    "mood",
+    "energy",
+    "social",
+    "affection",
+    "hygiene",
+    "friendship",
+    "fun",
+)
 _HISTORIES = ("relationship", "sleep_episode", "moodlets", "wishes")
 
 

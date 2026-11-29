@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add hygiene as a sixth need with elapsed awake/sleeping decay, grooming,
+  low-need advice and existing mood/care-quality effects.
+- Add safe schema-eight migration and six-need relationship JSON while preserving
+  old progress, backups, atomic rollback and pending-save retry.
+
 - Complete all six source minigame flows with round evidence, hidden-information
   projections, cancellation and canonical rewards.
 - Add reviewed local jokes, opt-in social providers, durable request caps,
@@ -11,7 +16,7 @@
 - Connect feeding, semantic item custody/inspection/consumption, wishes,
   forecasts, settings, intentional contact and suspend/resume.
 - Extend closed-time restoration with wish evaluation and fix object-memory
-  clock anchoring. Keep hygiene and the visible frontend for later increments.
+  clock anchoring. Keep the visible frontend for a later increment.
 - Add original German cat framing/recollections and pinned dependency notices.
 
 - Derive the portable core from Aiko Shared Room PWA with source provenance and

@@ -9,6 +9,7 @@ from typing import cast
 from .balance import BALANCE
 from .friendship import prune_history
 from .friendship_history import (
+    NEED_NAMES,
     CriticalBucket,
     FriendshipProgress,
     NeedDurations,
@@ -184,11 +185,17 @@ def _append(
         bucket_start,
         cast(
             NeedDurations,
-            tuple(previous.critical[i] + (end - start) * critical[i] for i in range(5)),
+            tuple(
+                previous.critical[i] + (end - start) * critical[i]
+                for i in range(len(NEED_NAMES))
+            ),
         ),
         cast(
             NeedDurations,
-            tuple(previous.zero[i] + (end - start) * zero[i] for i in range(5)),
+            tuple(
+                previous.zero[i] + (end - start) * zero[i]
+                for i in range(len(NEED_NAMES))
+            ),
         ),
         size,
     )

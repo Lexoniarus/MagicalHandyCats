@@ -121,3 +121,10 @@ CatItems composes World custody, ObjectMemory inspection and ObjectConsumption.
 Physical placement is not subjective identification or nutrition. Inspection is
 an explicit trusted completion port for the future renderer. The existing spatial
 policies remain available for its eventual floor/input adapter.
+
+## Sixth-need extension
+
+Hygiene uses the same aggregate, pure care transition, chronological progression,
+read snapshot and SQLite transaction as the original five needs. It participates
+in mood and bounded exposure/recovery rather than adding an independent timer or
+reward path. See [HYGIENE.md](HYGIENE.md) for tuning and migration contracts.

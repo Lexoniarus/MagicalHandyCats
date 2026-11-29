@@ -60,6 +60,18 @@ def parse_balance(raw: Any) -> BalanceCatalog:
                 raise ValueError(f"balance.{section}: {key} exceeds {upper}")
         sections[section] = MappingProxyType(values)
     catalog = BalanceCatalog(MappingProxyType(sections))
+    if (
+        not 0 < catalog.number("care", "groom_hygiene_gain") <= 100
+        or catalog.number("care", "groom_energy_cost") > 100
+        or not 0 < catalog.number("mind", "care_low_hygiene")
+        < catalog.number("care", "groom_satisfied_hygiene") <= 100
+        or catalog.number("care", "groom_satisfied_hygiene")
+        < catalog.number("moodlets", "recovery_need_threshold")
+        or catalog.number("needs", "awake_hygiene_loss_per_hour") <= 0
+        or catalog.number("needs", "sleeping_hygiene_loss_per_hour")
+        > catalog.number("needs", "awake_hygiene_loss_per_hour")
+    ):
+        raise ValueError("Invalid hygiene decay or grooming balance")
     if any(value <= 0 for key, value in sections["idle_behaviour"].items()
            if not key.endswith("_probability")):
         raise ValueError("Idle behaviour requires positive durations and cadence")

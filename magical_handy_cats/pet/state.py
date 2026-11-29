@@ -132,28 +132,43 @@ class PetState:
         sleep_episode: SleepEpisode | None = None,
         moodlets: MoodletState | None = None,
         wishes: WishState | None = None,
+        hygiene: float = BALANCE.number("initial", "hygiene"),
     ) -> None:
         self._values = PetValues(
-            satiety=satiety, mood=mood, energy=energy, social=social,
-            affection=affection, friendship=friendship,
+            satiety=satiety,
+            mood=mood,
+            energy=energy,
+            social=social,
+            hygiene=clamp_need_value(hygiene, BALANCE.number("initial", "hygiene")),
+            affection=affection,
+            friendship=friendship,
             friendship_day=friendship_day,
             friendship_gained_today=friendship_gained_today,
             care_types_today=tuple(care_types_today or ()),
             care_last_rewards=tuple((care_last_rewards or {}).items()),
             sleeping=sleeping,
             updated_at=time.time() if updated_at is None else updated_at,
-            meals_date=meals_date, meals_today=tuple(meals_today or ()),
-            sleep_origin=sleep_origin, auto_sleep_night=auto_sleep_night,
-            nap_until=nap_until, auto_nap_day=auto_nap_day,
-            food=FoodState() if food is None else food, fun=fun,
+            meals_date=meals_date,
+            meals_today=tuple(meals_today or ()),
+            sleep_origin=sleep_origin,
+            auto_sleep_night=auto_sleep_night,
+            nap_until=nap_until,
+            auto_nap_day=auto_nap_day,
+            food=FoodState() if food is None else food,
+            fun=fun,
             lived_seconds=lived_seconds,
             sleep_episode=sleep_episode or SleepEpisode(),
-            moodlets=(MoodletState(baseline=lived_seconds)
-                      if moodlets is None else moodlets),
+            moodlets=(
+                MoodletState(baseline=lived_seconds) if moodlets is None else moodlets
+            ),
             wishes=WishState() if wishes is None else wishes,
-            relationship=(FriendshipHistory(baseline=lived_seconds,
-                                            continuous_since=lived_seconds)
-                          if relationship is None else relationship),
+            relationship=(
+                FriendshipHistory(
+                    baseline=lived_seconds, continuous_since=lived_seconds
+                )
+                if relationship is None
+                else relationship
+            ),
         )
 
     def __repr__(self) -> str:
@@ -191,13 +206,14 @@ class PetState:
 
     @property
     def needs(self) -> NeedLevels:
-        """Detached five-need read; mood and relationship remain separate."""
+        """Detached six-need read; mood and relationship remain separate."""
         return NeedLevels(
             self.satiety,
             self.energy,
             self.fun,
             self.social,
             self.affection,
+            self.hygiene,
         )
 
     @property
@@ -215,6 +231,10 @@ class PetState:
     @property
     def social(self) -> float:
         return self._values.social
+
+    @property
+    def hygiene(self) -> float:
+        return self._values.hygiene
 
     @property
     def affection(self) -> float:
@@ -303,8 +323,12 @@ class PetState:
     def _set_needs(self, values: NeedLevels) -> None:
         """Commit validated need values together inside the pet aggregate."""
         self._change(
-            satiety=values.satiety, energy=values.energy, fun=values.fun,
-            social=values.social, affection=values.affection,
+            satiety=values.satiety,
+            energy=values.energy,
+            fun=values.fun,
+            social=values.social,
+            affection=values.affection,
+            hygiene=values.hygiene,
         )
 
     def update_daily_routine(
@@ -340,7 +364,8 @@ class PetState:
         end_elapsed: float,
         effort: float | None = None,
         food_activity: FoodActivity | None = None,
-        *, observed: bool = True,
+        *,
+        observed: bool = True,
     ) -> None:
         """Commit the pure policy's immutable result as one aggregate update."""
         progress = calculate_pet_progression(
@@ -356,18 +381,30 @@ class PetState:
             raise ValueError("Relationship does not match the progression endpoint")
         needs = progress.needs
         self._change(
-            satiety=needs.satiety, mood=progress.mood, energy=needs.energy,
-            social=needs.social, affection=needs.affection,
-            food=progress.food, fun=needs.fun,
+            satiety=needs.satiety,
+            mood=progress.mood,
+            energy=needs.energy,
+            social=needs.social,
+            affection=needs.affection,
+            hygiene=needs.hygiene,
+            food=progress.food,
+            fun=needs.fun,
             moodlets=progress.moodlets,
-            friendship=relationship.points, relationship=relationship.history,
+            friendship=relationship.points,
+            relationship=relationship.history,
             lived_seconds=progress.elapsed,
             wishes=expire_wishes(self.wishes, elapsed=progress.elapsed),
-            sleep_episode=(replace(
-                self.sleep_episode,
-                slept_seconds=(self.sleep_episode.slept_seconds
-                               + (progress.elapsed - self.lived_seconds)),
-            ) if self.sleeping else self.sleep_episode),
+            sleep_episode=(
+                replace(
+                    self.sleep_episode,
+                    slept_seconds=(
+                        self.sleep_episode.slept_seconds
+                        + (progress.elapsed - self.lived_seconds)
+                    ),
+                )
+                if self.sleeping
+                else self.sleep_episode
+            ),
         )
 
     def evaluate_wishes(self, context: WishContext, *, rng: random.Random) -> None:
@@ -831,7 +868,11 @@ class PetState:
         ))
 
     def _apply_care_transition(
-        self, transition: CareTransition, stamp: float, *, personal: bool = True,
+        self,
+        transition: CareTransition,
+        stamp: float,
+        *,
+        personal: bool = True,
         object_id: str | None = None,
     ) -> CareResult:
         if transition.interaction is not None:
@@ -859,6 +900,24 @@ class PetState:
                 transition.contact_action,
                 stamp,
             )
+        if transition.result.effect == CareEffect.GROOMED:
+            self.experience_interaction(HelpfulInteraction("grooming"))
+            if personal:
+                moodlets, receipt = allocate_experience_receipt(
+                    self.moodlets,
+                    elapsed=self.lived_seconds,
+                    prefix="grooming",
+                )
+                self._change(moodlets=moodlets)
+                self._record_care_experience(
+                    CareExperience(
+                        receipt,
+                        self.lived_seconds,
+                        CareActivity.GROOMING,
+                        MoodletOutcome.COMPLETED,
+                        pleasant=True,
+                    )
+                )
         if transition.result.food_consumed:
             assert transition.result.food_id is not None
             self.experience_interaction(FoodConsumed(

@@ -7,6 +7,11 @@ from .moodlets import MoodletId
 from .wishes import GAME_GOAL_TEXT_VARIANTS, WishId, WishObjective, WishRestriction
 
 TEXT_FIELDS: dict[str, frozenset[str]] = {
+    "care.groom": frozenset(),
+    "care.groom_satisfied": frozenset(),
+    "care.groom_sleeping": frozenset(),
+    "status.needs_grooming": frozenset(),
+    "need.hygiene": frozenset(),
     "game.frontend.rps": frozenset(),
     "game.frontend.ttt": frozenset(),
     "game.frontend.c4": frozenset(),

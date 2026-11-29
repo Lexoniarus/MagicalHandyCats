@@ -67,7 +67,9 @@ _LOSS_FIELDS = (
 
 
 def _parameters(
-    key: MoodletId, value: Any, policy: LongTermMoodletPolicy,
+    key: MoodletId,
+    value: Any,
+    policy: LongTermMoodletPolicy,
 ) -> MoodletParameters:
     context = f"moodlets.{key}.parameters"
     if key in (MoodletId.CURSOR_CURIOSITY, MoodletId.CURSOR_FEAR):
@@ -143,11 +145,15 @@ def _parameters(
         row = object_fields(value, _LOSS_FIELDS, context=context)
         return RelocationParameters(*_loss(row, context))
     poor_care: dict[
-        MoodletId, Literal["satiety", "energy", "fun", "social", "affection"],
+        MoodletId,
+        Literal["satiety", "energy", "fun", "social", "affection", "hygiene"],
     ] = {
-        MoodletId.HUNGER_WORN: "satiety", MoodletId.EXHAUSTION_IRRITATED: "energy",
-        MoodletId.UNSTIMULATED: "fun", MoodletId.LONELY: "social",
+        MoodletId.HUNGER_WORN: "satiety",
+        MoodletId.EXHAUSTION_IRRITATED: "energy",
+        MoodletId.UNSTIMULATED: "fun",
+        MoodletId.LONELY: "social",
         MoodletId.MISSING_CLOSENESS: "affection",
+        MoodletId.UNKEMPT: "hygiene",
     }
     if key in poor_care:
         row = object_fields(value, ("need",), context=context)
