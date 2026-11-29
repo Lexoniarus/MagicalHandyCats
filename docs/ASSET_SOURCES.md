@@ -115,8 +115,9 @@ sheet would therefore be unreliable.
 
 These observations do not change the verified native 64 by 64 resolution.
 Before integration, define the actual clip source, regions, ordering, duration,
-loops, ground anchors and semantic events explicitly. No runtime animation
-catalog has been created and no application playback has been accepted.
+loops, ground anchors and semantic events explicitly. The backend now records available clip references in data/pochi.json. Timed
+playback, verified color-atlas crop definitions and animation acceptance remain
+future work.
 
 There is no dedicated `Eating.png` among the 19 Pochi strips. Mochi's additional
 eating, illness or bathtub graphics are a different family. Their availability

@@ -2,7 +2,8 @@
 
 MagicalHandyCats inherits Aiko's existing core, object-oriented architecture and
 engineering standards. The cat frontend and product-specific content are adapted
-around that core. The repository currently contains planning only.
+around that core. The repository currently contains the derived headless backend;
+the visible cat frontend remains future work.
 
 ## Source of the standards
 
@@ -75,8 +76,9 @@ Carry over the applicable source quality gates when code is transferred:
 
 Tool versions must follow the pinned source configuration unless an upgrade is
 separately justified. Preserve only exemptions required by actual transferred
-code. The initial planning repository does not yet contain runnable application
-tooling; adding dummy setup files is not part of this documentation correction.
+code. The implemented backend checker is python tools/check.py; see
+[the testing guide](docs/TESTING.md). Add TypeScript checks when the frontend
+code is introduced.
 
 ## Tests and verification
 

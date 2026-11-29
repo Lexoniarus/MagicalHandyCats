@@ -3,8 +3,12 @@
 Source:
 [Aiko Shared Room PWA at commit 172309c7](https://github.com/Lexoniarus/aiko-desktop-pet/tree/172309c77f2d71f99970aade8c47f2c345a8bb1e),
 branch `feature/shared-room-pwa`.
-Paths below refer to that source snapshot; application code has not yet been
-transferred into MagicalHandyCats.
+Source paths below refer to that snapshot. The derived backend is implemented
+under magical_handy_cats; [CORE_TRANSFER.md](CORE_TRANSFER.md) records the actual
+selection, changes and remaining boundaries. [BACKEND_PARITY.md](BACKEND_PARITY.md)
+records the completed functional composition, including all six minigame flows,
+reviewed jokes, social providers, quiz and horoscope content. Hygiene and the
+visible portrait room remain separate next stages.
 
 The agreed direction is to retain the existing core and build the cat frontend
 around it. Preserve its object-oriented architecture, coding standards, relevant
@@ -157,6 +161,6 @@ to rename an existing owner.
 - PWA: independent storage, offline startup and safe update activation.
 - Actual phone, visual, animation and any relevant audio acceptance.
 
-Adopt Ruff, strict Mypy, Pyright, TypeScript checks and the applicable source
-architecture tests when their code areas are transferred.
-The current planning repository has no application or executable test suite.
+Ruff, strict Mypy, Pyright, architecture guards and headless regression tests
+are active through python tools/check.py. TypeScript checks belong to the later
+frontend implementation. See [TESTING.md](TESTING.md).

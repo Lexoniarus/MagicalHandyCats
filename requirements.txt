@@ -1,0 +1,2 @@
+astronomy-engine==2.1.19
+pyjokes==0.8.3
