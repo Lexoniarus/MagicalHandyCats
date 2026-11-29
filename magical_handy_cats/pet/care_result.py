@@ -16,13 +16,18 @@ CareAction: TypeAlias = Literal[
     "energy_drink",
     "sleep",
     "groom",
+    "water",
 ]
 CARE_ACTIONS: frozenset[str] = frozenset(
-    ("feed", "play", "pet", "talk", "energy_drink", "sleep", "groom"),
+    ("feed", "play", "pet", "talk", "energy_drink", "sleep", "groom", "water"),
 )
 
 
 class CareEffect(StrEnum):
+    WATER_CONSUMED = "water_consumed"
+    WATER_SATISFIED = "water_satisfied"
+    WATER_SLEEPING = "water_sleeping"
+    INTAKE_COOLDOWN = "intake_cooldown"
     GROOMED = "groomed"
     GROOM_SATISFIED = "groom_satisfied"
     GROOM_SLEEPING = "groom_sleeping"
@@ -56,24 +61,30 @@ class CareResult:
     @property
     def affection_accepted(self) -> bool:
         return self.effect in (
-            CareEffect.AFFECTION, CareEffect.AFFECTION_ENOUGH,
+            CareEffect.AFFECTION,
+            CareEffect.AFFECTION_ENOUGH,
             CareEffect.AFFECTION_ENOUGH_FIRM,
         )
 
     @property
     def affection_refused(self) -> bool:
         return self.effect in (
-            CareEffect.AFFECTION_REFUSED, CareEffect.AFFECTION_BOUNDARY_IGNORED,
+            CareEffect.AFFECTION_REFUSED,
+            CareEffect.AFFECTION_BOUNDARY_IGNORED,
         )
 
     @property
     def food_consumed(self) -> bool:
         return self.effect in (
-            CareEffect.FOOD_REPEAT, CareEffect.FOOD_MEAL, CareEffect.FOOD_SNACK,
+            CareEffect.FOOD_REPEAT,
+            CareEffect.FOOD_MEAL,
+            CareEffect.FOOD_SNACK,
         )
 
     @property
     def consumed_item_id(self) -> str | None:
+        if self.effect == CareEffect.WATER_CONSUMED:
+            return "water"
         if self.food_consumed:
             return self.food_id
         if self.effect == CareEffect.DRINK_CONSUMED:

@@ -110,6 +110,7 @@ class WishForecastService:
             if preview.sleeping:
                 continue
             for kind, level, text in (
+                ("water", preview.hydration, GERMAN_TEXT.format("status.thirsty")),
                 ("food", preview.satiety, "Die Katze bekommt Hunger."),
                 ("rest", preview.energy, "Die Katze braucht Ruhe."),
                 (
@@ -117,14 +118,18 @@ class WishForecastService:
                     preview.social,
                     "Die Katze würde sich über Gesellschaft freuen.",
                 ),
-                ("hygiene", preview.hygiene,
-                 GERMAN_TEXT.format("status.needs_grooming")),
+                (
+                    "hygiene",
+                    preview.hygiene,
+                    GERMAN_TEXT.format("status.needs_grooming"),
+                ),
             ):
                 threshold = (
                     BALANCE.number("mind", "care_low_hygiene")
-                    if kind == "hygiene" else 30
+                    if kind == "hygiene"
+                    else 30
                 )
                 if level < threshold and kind not in emitted:
                     emitted.add(kind)
                     result.append(ForecastMessage(endpoint.wall_time, kind, text))
-        return tuple(result[:4])
+        return tuple(result[:7])

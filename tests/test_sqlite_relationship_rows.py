@@ -28,9 +28,13 @@ class SqliteRelationshipRowsTests(unittest.TestCase):
         with open_database(self.path, initialize=True) as connection:
             connection.execute("BEGIN IMMEDIATE")
             connection.execute("INSERT INTO save_state VALUES (1, 1, 1780000000, 7200)")
-            write_pet_core(connection, PetState(
-                updated_at=1780000000, lived_seconds=7200,
-            ).capture_checkpoint())
+            write_pet_core(
+                connection,
+                PetState(
+                    updated_at=1780000000,
+                    lived_seconds=7200,
+                ).capture_checkpoint(),
+            )
             connection.commit()
 
     def test_ordered_events_contact_and_compressed_exposure_round_trip(self) -> None:
@@ -46,7 +50,7 @@ class SqliteRelationshipRowsTests(unittest.TestCase):
             eligible=(("pet", 6999.5), ("talk", 7000.5)),
             critical=(
                 CriticalBucket(
-                    3600, (90, 120, 33, 0, 10, 0), (10, 20, 0, 0, 5, 0), 180
+                    3600, (90, 120, 33, 0, 10, 0, 0), (10, 20, 0, 0, 5, 0, 0), 180
                 ),
             ),
         )
@@ -70,6 +74,7 @@ class SqliteRelationshipRowsTests(unittest.TestCase):
                         "social",
                         "affection",
                         "hygiene",
+                        "hydration",
                     ))
                 ],
             )
@@ -77,9 +82,13 @@ class SqliteRelationshipRowsTests(unittest.TestCase):
     def test_unknown_and_known_empty_histories_remain_distinct(self) -> None:
         with open_database(self.path) as connection:
             connection.execute("BEGIN IMMEDIATE")
-            for history in (FriendshipHistory(), FriendshipHistory(
-                baseline=0, continuous_since=0,
-            )):
+            for history in (
+                FriendshipHistory(),
+                FriendshipHistory(
+                    baseline=0,
+                    continuous_since=0,
+                ),
+            ):
                 write_friendship(connection, history)
                 self.assertEqual(read_friendship(connection), history)
 
@@ -103,9 +112,10 @@ class SqliteRelationshipRowsTests(unittest.TestCase):
             empty = FriendshipHistory(baseline=0)
             write_friendship(connection, empty)
             self.assertEqual(read_friendship(connection), empty)
-            self.assertEqual(connection.execute(
-                "SELECT friendship FROM pet_state"
-            ).fetchone(), before)
+            self.assertEqual(
+                connection.execute("SELECT friendship FROM pet_state").fetchone(),
+                before,
+            )
 
 
 if __name__ == "__main__":

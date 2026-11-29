@@ -20,6 +20,7 @@ class StatusHint(StrEnum):
     SLEEP_NIGHT = "sleep_night"
     SLEEP_REST = "sleep_rest"
     NEEDS_GROOMING = "needs_grooming"
+    THIRSTY = "thirsty"
     HUNGRY = "hungry"
     TIRED = "tired"
     LONELY = "lonely"
@@ -55,6 +56,9 @@ class StatusHintValues(Protocol):
     def hygiene(self) -> float: ...
 
     @property
+    def hydration(self) -> float: ...
+
+    @property
     def fun(self) -> float: ...
 
     @property
@@ -75,6 +79,8 @@ def choose_status_hint(
             if context is not None and context.night
             else StatusHint.SLEEP_REST
         )
+    if pet.hydration < BALANCE.integer("status", "low_need"):
+        return StatusHint.THIRSTY
     if pet.satiety < BALANCE.integer("status", "low_need"):
         return StatusHint.HUNGRY
     if pet.energy < BALANCE.integer("status", "low_need"):

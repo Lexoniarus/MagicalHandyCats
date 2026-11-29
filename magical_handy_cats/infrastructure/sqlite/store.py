@@ -11,6 +11,7 @@ import time
 from collections.abc import Callable
 from copy import deepcopy
 from pathlib import Path
+from typing import Any
 
 from ...application.horoscope_models import HoroscopeHistory
 from ...application.session import LoadedPetData
@@ -25,12 +26,14 @@ from ...pet.food_catalog import DEFAULT_CATALOG
 from ...pet.mind.adaptive_models import AdaptiveMemory
 from ...pet.mind.object_knowledge import ObjectMemorySnapshot
 from ...pet.state import PetState
+from ...pet.station_models import StationSnapshot
 from ...world.contracts import ObjectDefinition, WorldSnapshot
 from ..world_catalog import build_domain_definitions
 from .connection import open_database
 from .errors import storage_failures
 from .publication import publish_database, temporary_database
 from .rows import nonnegative, read_rows
+from .runtime_rows import read_runtime, write_runtime
 from .session_rows import read_session_rows, write_session_rows
 
 
@@ -88,6 +91,8 @@ class SqliteStateStore:
         world: WorldSnapshot | None = None,
         world_recovery_x: float = 0,
         object_memory: ObjectMemorySnapshot | None = None,
+        stations: StationSnapshot | None = None,
+        runtime: dict[str, Any] | None = None,
     ) -> SaveRevision:
         return self._save_snapshot(
             LoadedPetData(
@@ -100,12 +105,25 @@ class SqliteStateStore:
                 social_history,
                 expected_revision,
                 horoscope=horoscope,
+                stations=stations,
             ),
             world_recovery_x=world_recovery_x,
+            runtime=runtime,
         )
 
+    def load_runtime(self) -> dict[str, Any]:
+        """Read private owner checkpoints without advancing the simulation."""
+        if not self._exists():
+            return {}
+        with storage_failures(self.path):
+            with open_database(self.path, transaction="read") as connection:
+                return read_runtime(connection)
+
     def initialize_legacy_session(
-        self, session: LoadedPetData, *, imported_at: float,
+        self,
+        session: LoadedPetData,
+        *,
+        imported_at: float,
     ) -> SaveRevision:
         """Publish a checked, backed-up import through the existing first writer.
 
@@ -124,6 +142,7 @@ class SqliteStateStore:
         *,
         world_recovery_x: float,
         imported_at: float | None = None,
+        runtime: dict[str, Any] | None = None,
     ) -> SaveRevision:
         with storage_failures(self.path):
             expected_revision = session.revision
@@ -175,7 +194,10 @@ class SqliteStateStore:
                     world=session.world,
                     object_memory=session.object_memory,
                     world_recovery_x=world_recovery_x,
+                    stations=session.stations,
                 )
+                if runtime is not None:
+                    write_runtime(connection, runtime)
                 # Validate the complete result before commit or first publication.
                 read_session_rows(connection, self._world_definitions())
                 if read_rows(connection, "PRAGMA foreign_key_check"):

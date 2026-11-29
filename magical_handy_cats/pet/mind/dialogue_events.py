@@ -5,6 +5,11 @@ from typing import get_args
 from .object_events import ObjectEvent
 
 DIALOGUE_EVENTS = frozenset({
+    "water",
+    "water_satisfied",
+    "water_sleeping",
+    "intake_cooldown",
+    "care_request_water",
     "groom",
     "groom_satisfied",
     "groom_sleeping",

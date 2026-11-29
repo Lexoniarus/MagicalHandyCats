@@ -563,3 +563,23 @@ BALANCE_FIELDS: dict[str, dict[str, str]] = {
         "minimum_input_events": "integer",
     },
 }
+
+BALANCE_FIELDS["initial"]["hydration"] = "number"
+BALANCE_FIELDS["needs"].update(
+    awake_hydration_loss_per_hour="number", sleeping_hydration_loss_per_hour="number"
+)
+BALANCE_FIELDS["care"].update(water_gain="number", water_satisfied="number")
+BALANCE_FIELDS["mind"]["care_low_hydration"] = "number"
+BALANCE_FIELDS["stations"] = {
+    "capacity": "integer",
+    "intake_cooldown_seconds": "integer",
+    "seek_hydration": "integer",
+    "play_unit_seconds": "integer",
+    "play_maximum_units": "integer",
+    "play_fun_gain": "number",
+    "play_energy_cost": "number",
+    "play_joint_social_gain": "number",
+    "play_cooldown_seconds": "integer",
+    "play_seek_fun": "integer",
+    "play_minimum_energy": "integer",
+}

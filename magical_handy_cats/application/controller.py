@@ -62,11 +62,17 @@ class CareController:
 
     def advance_time(self, inputs: SessionInputs) -> None:
         advance_session_time(
-            self._state, self._clock, inputs, progression=self._progression,
+            self._state,
+            self._clock,
+            inputs,
+            progression=self._progression,
         )
 
     def set_wish_pinned(
-        self, instance_id: int, pinned: bool, inputs: SessionInputs,
+        self,
+        instance_id: int,
+        pinned: bool,
+        inputs: SessionInputs,
     ) -> None:
         self.advance_time(inputs)
         self._state.set_wish_pinned(instance_id, pinned)
@@ -76,12 +82,16 @@ class CareController:
         self._state.dismiss_wish(instance_id)
 
     def complete_social(
-        self, completion: SocialCompletion, inputs: SessionInputs, *,
+        self,
+        completion: SocialCompletion,
+        inputs: SessionInputs,
+        *,
         arrangement_ready: bool,
     ) -> None:
         self.advance_time(inputs)
         self._state.complete_social_experience(
-            completion, arrangement_ready=arrangement_ready,
+            completion,
+            arrangement_ready=arrangement_ready,
         )
 
     def execute(self, command: CareCommand, inputs: SessionInputs) -> CareOutcome:
@@ -130,6 +140,9 @@ class CareController:
                 CareEffect.DRINK_SATISFIED,
                 CareEffect.GROOM_SATISFIED,
                 CareEffect.GROOM_SLEEPING,
+                CareEffect.WATER_SATISFIED,
+                CareEffect.WATER_SLEEPING,
+                CareEffect.INTAKE_COOLDOWN,
             )
             and not result.affection_refused
         ):

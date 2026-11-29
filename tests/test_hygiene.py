@@ -49,7 +49,7 @@ class HygienePolicyTests(unittest.TestCase):
         view = snapshot_pet(pet)
         self.assertEqual(pet.hygiene, 75)
         self.assertEqual(view.needs.hygiene, 75)
-        self.assertEqual(len(view.needs.__dataclass_fields__), 6)
+        self.assertEqual(len(view.needs.__dataclass_fields__), 7)
         with self.assertRaises(FrozenInstanceError):
             setattr(view, "hygiene", 0)
         self.assertEqual(pet.hygiene, 75)
@@ -123,7 +123,7 @@ class HygienePolicyTests(unittest.TestCase):
 
     def test_low_hygiene_contributes_to_mood_and_semantic_care_advice(self) -> None:
         clean = calculate_need_mood_target(
-            NeedMoodFactors(100, 100, 100, 100, 100, 100)
+            NeedMoodFactors(100, 100, 100, 100, 100, 100, 100)
         )
         dirty = calculate_need_mood_target(NeedMoodFactors(100, 100, 100, 100, 100, 0))
         self.assertAlmostEqual(clean, 80)
@@ -251,5 +251,5 @@ class HygieneSessionTests(unittest.TestCase):
         before = session.snapshot()
         messages = session.forecast(hours=24)
         self.assertIn("hygiene", {m.kind for m in messages})
-        self.assertLessEqual(len(messages), 4)
+        self.assertLessEqual(len(messages), 7)
         self.assertEqual(session.snapshot(), before)

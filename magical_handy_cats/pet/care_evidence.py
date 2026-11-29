@@ -22,6 +22,7 @@ MAX_CARE_EXPERIENCES = 512
 
 class CareActivity(StrEnum):
     PLAY = "play"
+    WATER = "water"
     SOCIAL = "social"
     PETTING = "petting"
     GROOMING = "grooming"

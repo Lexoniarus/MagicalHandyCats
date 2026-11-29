@@ -46,6 +46,10 @@ class PetValues:
     moodlets: MoodletState = MoodletState()
     wishes: WishState = WishState()
     hygiene: float = 75.0
+    hydration: float = 75.0
+    hydration_since: float | None = 0.0
+    food_intake_available_at: float = 0.0
+    water_intake_available_at: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)

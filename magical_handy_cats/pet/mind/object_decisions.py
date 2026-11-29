@@ -26,7 +26,13 @@ class ObjectUseContext(Enum):
 class ObjectUseDecision:
     consume: bool
     reason: Literal[
-        "hungry", "low_energy", "not_needed", "unrecognized", "unavailable", "read"
+        "hungry",
+        "low_energy",
+        "thirsty",
+        "not_needed",
+        "unrecognized",
+        "unavailable",
+        "read",
     ]
     read: bool = False
 
@@ -49,6 +55,18 @@ def decide_object_use(
     drink = known.kind == "drink"
     if drink and state.sleep_episode.care_break:
         return ObjectUseDecision(False, "not_needed")
+    if drink and known.identity == "water":
+        threshold = (
+            BALANCE.number("stations", "seek_hydration")
+            if context == ObjectUseContext.SUPPLY
+            else BALANCE.number("care", "water_satisfied")
+        )
+        wanted = (
+            state.hydration < BALANCE.number("care", "water_satisfied")
+            and state.hydration <= threshold
+            and state.lived_seconds >= state.water_intake_available_at
+        )
+        return ObjectUseDecision(wanted, "thirsty" if wanted else "not_needed")
     level = state.energy if drink else state.satiety
     if state.sleep_episode.care_break and level >= BALANCE.number(
         "sleep", "food_target"

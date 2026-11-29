@@ -38,12 +38,19 @@ class MoodletCatalogTests(unittest.TestCase):
     def test_packaged_families_preserve_approved_strengths_and_durations(self):
         catalog = load_packaged_moodlet_catalog()
         self.assertEqual(catalog, MOODLET_CATALOG)
-        self.assertEqual(len(catalog.definitions), 29)
-        self.assertEqual(sum(d.polarity == MoodletPolarity.POSITIVE
-                             for d in catalog.definitions.values()), 12)
+        self.assertEqual(len(catalog.definitions), 30)
+        self.assertEqual(
+            sum(
+                d.polarity == MoodletPolarity.POSITIVE
+                for d in catalog.definitions.values()
+            ),
+            12,
+        )
         for key, seconds in (
-            (MoodletId.POKING, 1200), (MoodletId.CROWDED, 1200),
-            (MoodletId.WITHHELD, 1200), (MoodletId.DISRUPTED, 1800),
+            (MoodletId.POKING, 1200),
+            (MoodletId.CROWDED, 1200),
+            (MoodletId.WITHHELD, 1200),
+            (MoodletId.DISRUPTED, 1800),
             (MoodletId.FOOD_MONOTONY, 14400),
             (MoodletId.DISAPPOINTED, 1800),
             (MoodletId.FOOD_WISH_DISREGARDED, 1800),
@@ -52,14 +59,16 @@ class MoodletCatalogTests(unittest.TestCase):
             self.assertEqual(definition.decay_stage_seconds, seconds)
             self.assertEqual(definition.level_points, (-5, -10, -15))
         for definition in catalog.definitions.values():
-            if (definition.polarity == MoodletPolarity.POSITIVE
-                    and definition.group != MoodletGroup.CURSOR
-                    and not isinstance(definition.parameters,
-                                       LongTermPatternParameters)):
+            if (
+                definition.polarity == MoodletPolarity.POSITIVE
+                and definition.group != MoodletGroup.CURSOR
+                and not isinstance(definition.parameters, LongTermPatternParameters)
+            ):
                 self.assertEqual(definition.decay_stage_seconds, 7200)
-                self.assertEqual(definition.level_points,
-                                 (5,) if definition.id == MoodletId.FOOD_FULFILLED
-                                 else (5, 10, 15))
+                self.assertEqual(
+                    definition.level_points,
+                    (5,) if definition.id == MoodletId.FOOD_FULFILLED else (5, 10, 15),
+                )
 
     def test_boundaries_and_poor_care_are_typed_separate_parameters(self):
         entries = MOODLET_CATALOG.definitions
@@ -69,11 +78,21 @@ class MoodletCatalogTests(unittest.TestCase):
         self.assertEqual(crowded.refusal_seconds, (300, 600, 1200))
         self.assertEqual(crowded.accepted_excess_attempts, 2)
         self.assertEqual(crowded.trusted_friendship_level, 10)
-        self.assertEqual([(t.maximum_friendship_level, t.affection_threshold)
-                          for t in crowded.tolerances], [(2, 60), (5, 80), (10, 90)])
-        self.assertEqual((crowded.friendship_loss_points,
-                          crowded.friendship_loss_cap_points,
-                          crowded.friendship_loss_window_seconds), (.25, 1, 600))
+        self.assertEqual(
+            [
+                (t.maximum_friendship_level, t.affection_threshold)
+                for t in crowded.tolerances
+            ],
+            [(2, 60), (5, 80), (10, 90)],
+        )
+        self.assertEqual(
+            (
+                crowded.friendship_loss_points,
+                crowded.friendship_loss_cap_points,
+                crowded.friendship_loss_window_seconds,
+            ),
+            (0.25, 1, 600),
+        )
         monotony = entries[MoodletId.FOOD_MONOTONY].parameters
         assert isinstance(monotony, FoodMonotonyParameters)
         self.assertEqual(monotony.free_ignored_portions, 1)
@@ -84,12 +103,14 @@ class MoodletCatalogTests(unittest.TestCase):
                 for d in entries.values()
                 if isinstance(d.parameters, PoorCareParameters)
             },
-            {"satiety", "energy", "fun", "social", "affection", "hygiene"},
+            {"satiety", "energy", "fun", "social", "affection", "hygiene", "hydration"},
         )
-        self.assertEqual(entries[MoodletId.HUNGER_WORN].decay,
-                         MoodletDecay.STABLE_RECOVERY)
-        self.assertEqual(entries[MoodletId.WITHHELD].decay,
-                         MoodletDecay.RESOLVED_QUIET_TIME)
+        self.assertEqual(
+            entries[MoodletId.HUNGER_WORN].decay, MoodletDecay.STABLE_RECOVERY
+        )
+        self.assertEqual(
+            entries[MoodletId.WITHHELD].decay, MoodletDecay.RESOLVED_QUIET_TIME
+        )
         self.assertEqual(entries[MoodletId.EXHAUSTION_IRRITATED].relief_seconds, 0)
         self.assertEqual(entries[MoodletId.FOOD_MONOTONY].relief_seconds, 3600)
 
@@ -105,7 +126,13 @@ class MoodletCatalogTests(unittest.TestCase):
             "proud": {"pride"},
             "relieved": {"relief"},
             "affectionate": {"connection", "secure", "appreciated"},
-            "irritated": {"poking", "food_monotony", "exhaustion_irritated", "unkempt"},
+            "irritated": {
+                "poking",
+                "food_monotony",
+                "exhaustion_irritated",
+                "unkempt",
+                "thirsty",
+            },
             "crowded": {"crowded"},
             "frustrated": {"withheld", "disrupted", "unstimulated"},
             "downcast": {"hunger_worn", "disappointed", "food_wish_disregarded"},
@@ -115,10 +142,17 @@ class MoodletCatalogTests(unittest.TestCase):
             "uncertain": {"uncertain", "cursor_fear"},
             "guarded": {"guarded"},
         }
-        self.assertEqual({direction.value: {
-            d.id.value for d in MOODLET_CATALOG.definitions.values()
-            if d.direction == direction
-        } for direction in EmotionalDirection}, expected)
+        self.assertEqual(
+            {
+                direction.value: {
+                    d.id.value
+                    for d in MOODLET_CATALOG.definitions.values()
+                    if d.direction == direction
+                }
+                for direction in EmotionalDirection
+            },
+            expected,
+        )
 
     def test_catalogue_and_nested_values_are_immutable(self):
         entries = MOODLET_CATALOG.definitions
@@ -133,14 +167,18 @@ class MoodletCatalogTests(unittest.TestCase):
         for version in (True, 2.0, 1, 3):
             with self.subTest(version=version), self.assertRaises(ValueError):
                 parse_moodlet_catalog({**self.raw, "version": version})
-        for rows in ([], self.raw["moodlets"][:-1],
-                     [*self.raw["moodlets"], self.raw["moodlets"][0]]):
+        for rows in (
+            [],
+            self.raw["moodlets"][:-1],
+            [*self.raw["moodlets"], self.raw["moodlets"][0]],
+        ):
             with self.subTest(rows=len(rows)), self.assertRaises(ValueError):
                 parse_moodlet_catalog({**self.raw, "moodlets": rows})
 
     def test_bad_types_signs_units_fields_and_prerequisites_are_rejected(self):
         for key, field, bad in (
-            ("poking", "id", "unknown"), ("poking", "direction", []),
+            ("poking", "id", "unknown"),
+            ("poking", "direction", []),
             ("poking", "direction", "cheerful"),
             ("poking", "group", "game_wish"),
             ("poking", "level_points", [-5, -10, True]),
@@ -167,11 +205,15 @@ class MoodletCatalogTests(unittest.TestCase):
         for key, field, bad in (
             ("poking", "escalation_pokes", True),
             ("crowded", "tolerances", []),
-            ("crowded", "tolerances", [
-                {"maximum_friendship_level": 9, "affection_threshold": 90},
-            ]),
+            (
+                "crowded",
+                "tolerances",
+                [
+                    {"maximum_friendship_level": 9, "affection_threshold": 90},
+                ],
+            ),
             ("crowded", "refusal_seconds", [300, 200, 1200]),
-            ("crowded", "friendship_loss_cap_points", .1),
+            ("crowded", "friendship_loss_cap_points", 0.1),
             ("food_monotony", "sequence_window_seconds", float("inf")),
             ("hunger_worn", "need", "energy"),
             ("withheld", "escalation_seconds", -1),
@@ -194,9 +236,12 @@ class MoodletCatalogTests(unittest.TestCase):
         self.assertEqual(BALANCE.number("moodlets", "recovery_stable_seconds"), 1800)
         original = load_json(DATA / "balance.json")
         for key, bad in (
-            ("game_wish_cap_points", 21), ("poor_care_cap_points", 31),
-            ("recovery_need_threshold", 20), ("critical_level_two_seconds", 7200),
-            ("zero_level_one_seconds", 10000), ("relief_shared_play_rounds", True),
+            ("game_wish_cap_points", 21),
+            ("poor_care_cap_points", 31),
+            ("recovery_need_threshold", 20),
+            ("critical_level_two_seconds", 7200),
+            ("zero_level_one_seconds", 10000),
+            ("relief_shared_play_rounds", True),
         ):
             raw = copy.deepcopy(original)
             raw["moodlets"][key] = bad

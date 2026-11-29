@@ -32,7 +32,7 @@
     "awake_fun_loss_points_per_hour": 3.0
   },
   "mood": {
-    "need_weight": 0.13333333333333333,
+    "need_weight": 0.1142857142857143,
     "healthy_need_threshold": 40.0,
     "low_need_threshold": 25.0,
     "critical_need_threshold": 10.0,
@@ -70,7 +70,8 @@
     "affection": 75.0,
     "friendship": 15.0,
     "fun": 75.0,
-    "hygiene": 75.0
+    "hygiene": 75.0,
+    "hydration": 75.0
   },
   "needs": {
     "sleeping_energy_gain_per_hour": 7.5,
@@ -83,7 +84,9 @@
     "hardware_intensity_baseline": 0.3,
     "hardware_intensity_span": 0.7,
     "awake_hygiene_loss_per_hour": 2.0,
-    "sleeping_hygiene_loss_per_hour": 0.5
+    "sleeping_hygiene_loss_per_hour": 0.5,
+    "awake_hydration_loss_per_hour": 4.0,
+    "sleeping_hydration_loss_per_hour": 1.0
   },
   "care": {
     "play_minimum_energy": 8,
@@ -95,7 +98,9 @@
     "feed_social_gain": 1,
     "groom_hygiene_gain": 35,
     "groom_energy_cost": 2,
-    "groom_satisfied_hygiene": 90
+    "groom_satisfied_hygiene": 90,
+    "water_gain": 25,
+    "water_satisfied": 95
   },
   "object_withholding": {
     "request_interval_seconds": 10.0,
@@ -290,7 +295,8 @@
     "work_comment_strain": 35,
     "work_comment_energy": 45,
     "prolonged_work_seconds": 1200,
-    "care_low_hygiene": 30
+    "care_low_hygiene": 30,
+    "care_low_hydration": 25
   },
   "idle_emotes": {
     "tired_energy": 20,
@@ -561,5 +567,18 @@
     "playful_minimum_mood": 45.0,
     "playful_score": 75.0,
     "playful_friendship_weight": 3.0
+  },
+  "stations": {
+    "capacity": 4,
+    "intake_cooldown_seconds": 30,
+    "seek_hydration": 60,
+    "play_unit_seconds": 5,
+    "play_maximum_units": 2,
+    "play_fun_gain": 6.0,
+    "play_energy_cost": 0.5,
+    "play_joint_social_gain": 0.6,
+    "play_cooldown_seconds": 60,
+    "play_seek_fun": 70,
+    "play_minimum_energy": 20
   }
 }

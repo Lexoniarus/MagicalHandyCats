@@ -186,18 +186,32 @@ class PetMind:
         if event == "talk" and not snapshot.sleeping:
             # Current wishes remain present-tense and may only repeat a wish
             # already disclosed under the existing relationship rules.
-            disclosed = state.wishes.active if (
-                state.friendship_level >= BALANCE.integer(
-                    "wishes", "disclosure_friendship_level",
-                ) and state.mood >= BALANCE.number(
-                    "wishes", "disclosure_mood_threshold",
+            disclosed = (
+                state.wishes.active
+                if (
+                    state.friendship_level
+                    >= BALANCE.integer(
+                        "wishes",
+                        "disclosure_friendship_level",
+                    )
+                    and state.mood
+                    >= BALANCE.number(
+                        "wishes",
+                        "disclosure_mood_threshold",
+                    )
+                    and supports_positive_expression(snapshot.emotions)
                 )
-                and supports_positive_expression(snapshot.emotions)
-            ) else ()
-            snapshot = replace(snapshot, conversation_topic=select_conversation_topic(
-                state.moodlets, rng=self.rng, elapsed=state.lived_seconds,
-                disclosed_wishes=disclosed,
-            ))
+                else ()
+            )
+            snapshot = replace(
+                snapshot,
+                conversation_topic=select_conversation_topic(
+                    state.moodlets,
+                    rng=self.rng,
+                    elapsed=state.lived_seconds,
+                    disclosed_wishes=disclosed,
+                ),
+            )
         reaction = self.book.choose(
             event,
             snapshot,
@@ -207,9 +221,12 @@ class PetMind:
         if reaction is None and presentation == "story":
             # A topic with no authored story yet may fall back only to a truthful
             # current-state response, never to the retired general-chat pool.
-            snapshot = replace(snapshot, conversation_topic=ConversationTopic(
-                ConversationKind.STATE,
-            ))
+            snapshot = replace(
+                snapshot,
+                conversation_topic=ConversationTopic(
+                    ConversationKind.STATE,
+                ),
+            )
             reaction = self.book.choose(event, snapshot, now, presentation="story")
         if reaction is not None and reaction.presentation == "story":
             self.clicks.clear()
@@ -332,6 +349,14 @@ class PetMind:
         """Interpret the one committed effect without deciding acceptance again."""
         action = result.action
         effect = result.effect
+        if effect == CareEffect.INTAKE_COOLDOWN:
+            return "intake_cooldown"
+        if action == "water":
+            return {
+                CareEffect.WATER_CONSUMED: "water",
+                CareEffect.WATER_SATISFIED: "water_satisfied",
+                CareEffect.WATER_SLEEPING: "water_sleeping",
+            }[effect]
         if action == "groom":
             return {
                 CareEffect.GROOMED: "groom",

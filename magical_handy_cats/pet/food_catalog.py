@@ -46,7 +46,7 @@ def parse_food_catalog(data: Any) -> FoodCatalog:
     )
     if not isinstance(data, dict) or type(data.get("version")) is not int:
         raise ValueError("Food catalogue must have an integer version")
-    if data["version"] != 1:
+    if data["version"] not in (1, 2):
         raise ValueError("Unsupported food catalogue version")
     rows = data.get("foods")
     if not isinstance(rows, list) or not rows:
@@ -100,7 +100,11 @@ def parse_food_catalog(data: Any) -> FoodCatalog:
         not isinstance(order, list)
         or any(not isinstance(key, str) for key in order)
         or len(set(order)) != len(order)
-        or set(order) != set(profiles) | {"energy_drink"}
+        or not order
+        or not set(order) <= set(profiles) | {"energy_drink"}
+        or default not in order
+        or data["version"] == 1
+        and set(order) != set(profiles) | {"energy_drink"}
     ):
         raise ValueError("Menu order must list each food and the energy drink")
     return FoodCatalog(MappingProxyType(profiles), default, tuple(order))

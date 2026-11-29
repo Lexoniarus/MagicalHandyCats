@@ -6,6 +6,7 @@ import math
 from dataclasses import dataclass
 
 from .balance import BALANCE
+from .friendship_history import NEED_NAMES
 from .moodlets import MoodletContributions
 from .value_rules import clamp_need_value
 
@@ -22,7 +23,8 @@ class NeedMoodAnchor:
 class MoodBalance:
     need_weight: float = BALANCE.number("mood", "need_weight")
     recovery_points_per_minute: float = BALANCE.number(
-        "mood", "recovery_points_per_minute",
+        "mood",
+        "recovery_points_per_minute",
     )
     anchors: tuple[NeedMoodAnchor, ...] = tuple(
         NeedMoodAnchor(
@@ -48,6 +50,7 @@ class NeedMoodFactors:
     social: float
     affection: float
     hygiene: float = BALANCE.number("initial", "hygiene")
+    hydration: float = BALANCE.number("initial", "hydration")
 
     @property
     def needs(self) -> tuple[float, ...]:
@@ -60,6 +63,7 @@ class NeedMoodFactors:
                 self.social,
                 self.affection,
                 self.hygiene,
+                self.hydration,
             )
         )
 
@@ -77,38 +81,46 @@ def need_mood_factors(value: float) -> NeedMoodAnchor:
                 value,
                 low.deduction + progress * (high.deduction - low.deduction),
                 low.target_limit + progress * (high.target_limit - low.target_limit),
-                low.decline_points_per_minute + progress * (
-                    high.decline_points_per_minute - low.decline_points_per_minute
-                ),
+                low.decline_points_per_minute
+                + progress
+                * (high.decline_points_per_minute - low.decline_points_per_minute),
             )
     return anchors[-1]
 
 
-def calculate_need_mood_target(factors: NeedMoodFactors) -> float:
+def calculate_need_mood_target(
+    factors: NeedMoodFactors, *, hydration_active: bool = True
+) -> float:
     """Calculate the need-only target under the strongest deficit limit."""
-    needs = factors.needs
+    needs = factors.needs if hydration_active else factors.needs[:-1]
     impacts = tuple(need_mood_factors(value) for value in needs)
-    target = sum(needs) * MOOD_BALANCE.need_weight - sum(
-        impact.deduction for impact in impacts
-    )
+    target = sum(needs) * MOOD_BALANCE.need_weight * (
+        len(NEED_NAMES) / len(needs)
+    ) - sum(impact.deduction for impact in impacts)
     return max(0.0, min(target, *(impact.target_limit for impact in impacts)))
 
 
 def calculate_mood_target(
     factors: NeedMoodFactors,
     contributions: MoodletContributions = MoodletContributions(),
+    *,
+    hydration_active: bool = True,
 ) -> float:
     """Compose capped emotional effects, retaining the final need-deficit ceiling."""
-    target = calculate_need_mood_target(factors)
+    target = calculate_need_mood_target(factors, hydration_active=hydration_active)
     if contributions.positive_points == 0 and contributions.negative_points == 0:
         return target
     target += contributions.positive_points + contributions.negative_points
-    return max(0, min(100, target, *(need_mood_factors(v).target_limit
-                                   for v in factors.needs)))
+    needs = factors.needs if hydration_active else factors.needs[:-1]
+    return max(0, min(100, target, *(need_mood_factors(v).target_limit for v in needs)))
 
 
 def advance_mood(
-    current_mood: float, target_mood: float, hours: float, *, lowest_need: float,
+    current_mood: float,
+    target_mood: float,
+    hours: float,
+    *,
+    lowest_need: float,
 ) -> float:
     """Approach a constant target at bounded points/minute, without overshoot.
 

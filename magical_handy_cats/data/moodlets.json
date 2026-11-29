@@ -528,6 +528,23 @@
       "parameters": {
         "need": "hygiene"
       }
+    },
+    {
+      "id": "thirsty",
+      "polarity": "negative",
+      "direction": "irritated",
+      "group": "poor_care",
+      "level_points": [
+        -5,
+        -10,
+        -15
+      ],
+      "decay": "stable_recovery",
+      "decay_stage_seconds": 7200,
+      "relief_seconds": 1800,
+      "parameters": {
+        "need": "hydration"
+      }
     }
   ],
   "long_term_policy": {

@@ -171,6 +171,7 @@ class PetReadSnapshot:
     food_digest_minutes: float = 0.0
     fun: float = BALANCE.number("initial", "fun")
     hygiene: float = BALANCE.number("initial", "hygiene")
+    hydration: float = BALANCE.number("initial", "hydration")
 
     @property
     def needs(self) -> NeedLevels:
@@ -182,6 +183,7 @@ class PetReadSnapshot:
             self.social,
             self.affection,
             self.hygiene,
+            self.hydration,
         )
 
 
@@ -198,6 +200,7 @@ def snapshot_pet(
         social=state.social,
         affection=state.affection,
         hygiene=state.hygiene,
+        hydration=state.hydration,
         friendship=state.friendship,
         friendship_level=state.friendship_level,
         sleeping=state.sleeping,
@@ -220,6 +223,7 @@ def snapshot_pet(
                 state.social,
                 state.affection,
                 state.hygiene,
+                state.hydration,
             ),
             calculate_moodlet_contributions(
                 state.moodlets,

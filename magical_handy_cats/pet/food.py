@@ -125,13 +125,16 @@ def eat_food(
     food: FoodState,
     current_satiety: float,
     food_id: FoodId,
-    *, requested: bool = False,
+    *,
+    requested: bool = False,
 ) -> FoodIntake:
     """Add satiety and digest reserve; a snack does not count as a full meal."""
     profile = FOOD_CATALOG[food_id]
     if not requested and current_satiety >= FOOD_BALANCE.too_full_to_eat_threshold:
         return FoodIntake(False, current_satiety, food, False)
-    repetitive = is_repeated_food(food, food_id)
+    repetitive = food_id not in ("dry_food", "wet_food") and is_repeated_food(
+        food, food_id
+    )
     history = (*food.recent_food_ids, food_id)
     updated = replace(
         food,
@@ -194,26 +197,33 @@ def advance_food(
     reserve = max(0.0, food.remaining_digest_minutes)
     if sleeping:
         loss = hours * FOOD_BALANCE.sleeping_hunger_points_per_hour
-        result = replace(food, remaining_digest_minutes=max(
-            0.0, reserve - minutes * FOOD_BALANCE.digestion_speed_during_sleep,
-        ))
+        result = replace(
+            food,
+            remaining_digest_minutes=max(
+                0.0,
+                reserve - minutes * FOOD_BALANCE.digestion_speed_during_sleep,
+            ),
+        )
     else:
         anchor = FOOD_BALANCE.digest_minutes_for_full_hunger_reduction
         full_minutes = min(minutes, max(0.0, reserve - anchor))
         fade_reserve = min(reserve, anchor)
         fade_minutes = min(minutes - full_minutes, fade_reserve)
-        protected_minutes = full_minutes + (
-            fade_reserve * fade_minutes - fade_minutes * fade_minutes / 2
-        ) / anchor
+        protected_minutes = (
+            full_minutes
+            + (fade_reserve * fade_minutes - fade_minutes * fade_minutes / 2) / anchor
+        )
         effective_hours = (
             minutes - FOOD_BALANCE.maximum_digest_hunger_reduction * protected_minutes
         ) / 60.0
         loss = (
             FOOD_BALANCE.awake_hunger_points_per_hour
-            * hunger_activity_multiplier(observed) * effective_hours
+            * hunger_activity_multiplier(observed)
+            * effective_hours
         )
         result = replace(
-            food, remaining_digest_minutes=max(0.0, reserve - minutes),
+            food,
+            remaining_digest_minutes=max(0.0, reserve - minutes),
             awake_hours_since_last_food=food.awake_hours_since_last_food + hours,
             awake_hours_since_main_meal=food.awake_hours_since_main_meal + hours,
         )

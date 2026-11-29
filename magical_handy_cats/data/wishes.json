@@ -15,7 +15,10 @@
         "cookie",
         "melonpan",
         "cupcake",
-        "dorayaki"
+        "dorayaki",
+        "dry_food",
+        "wet_food",
+        "cat_treat"
       ],
       "fulfillment_moodlet": "food_fulfilled",
       "fulfillment_level": 1,
@@ -39,7 +42,10 @@
         "cookie",
         "melonpan",
         "cupcake",
-        "dorayaki"
+        "dorayaki",
+        "dry_food",
+        "wet_food",
+        "cat_treat"
       ],
       "fulfillment_moodlet": "food_fulfilled",
       "fulfillment_level": 1,
@@ -326,6 +332,37 @@
       "objective": "activity",
       "selection_weight": 30,
       "target_mode": "any",
+      "experience": null
+    },
+    {
+      "id": "water",
+      "area": "water",
+      "target_kind": "care",
+      "targets": [
+        "water"
+      ],
+      "fulfillment_moodlet": "food_fulfilled",
+      "fulfillment_level": 1,
+      "round_count": 0,
+      "objective": "activity",
+      "selection_weight": 30,
+      "target_mode": "exact",
+      "experience": null
+    },
+    {
+      "id": "physical_play",
+      "area": "physical_play",
+      "target_kind": "care",
+      "targets": [
+        "mouse_play",
+        "scratch_post"
+      ],
+      "fulfillment_moodlet": "shared_play",
+      "fulfillment_level": 1,
+      "round_count": 0,
+      "objective": "activity",
+      "selection_weight": 30,
+      "target_mode": "exact",
       "experience": null
     }
   ]

@@ -39,6 +39,15 @@
     "horoscope_book": {
       "gender": "neuter",
       "spoken_name": "Horoskopbuch"
+    },
+    "dry_food": {
+      "gender": "neuter"
+    },
+    "wet_food": {
+      "gender": "neuter"
+    },
+    "cat_treat": {
+      "gender": "neuter"
     }
   }
 }

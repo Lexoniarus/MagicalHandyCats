@@ -2628,6 +2628,71 @@
         }
       ],
       "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-water",
+      "event": "water",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Ein Schluck. Dann wieder wichtige Katzendinge."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": []
+    },
+    {
+      "id": "cat-water-satisfied",
+      "event": "water_satisfied",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Mein Wasservorrat innen ist gerade gut."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": []
+    },
+    {
+      "id": "cat-water-sleeping",
+      "event": "water_sleeping",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Psst. Das Wasser wartet."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": []
+    },
+    {
+      "id": "cat-intake-cooldown",
+      "event": "intake_cooldown",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Erst mal kurz die Schnurrhaare sortieren."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": []
+    },
+    {
+      "id": "cat-care-request-water",
+      "event": "care_request_water",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Mein Napf und ich hätten gern frisches Wasser."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": []
     }
   ]
 }
