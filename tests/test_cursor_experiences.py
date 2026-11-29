@@ -4,7 +4,10 @@ import unittest
 from dataclasses import replace
 from typing import Literal
 
-from magical_handy_cats.infrastructure.moodlet_codec import decode_moodlets, encode_moodlets
+from magical_handy_cats.infrastructure.moodlet_codec import (
+    decode_moodlets,
+    encode_moodlets,
+)
 from magical_handy_cats.pet.cursor_experiences import (
     active_cursor_feeling,
     apply_cursor_experience,

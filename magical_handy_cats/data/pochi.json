@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "family": "pochi",
+  "frame_size": [
+    64,
+    64
+  ],
+  "clips": {
+    "idle": {
+      "source": "Cats/Sprites/Idle.png",
+      "frames": 6
+    },
+    "running": {
+      "source": "Cats/Sprites/Running.png",
+      "frames": 6
+    },
+    "jump": {
+      "source": "Cats/Sprites/Jump.png",
+      "frames": 12
+    },
+    "sleeping": {
+      "source": "Cats/Sprites/Sleeping.png",
+      "frames": 4
+    },
+    "happy": {
+      "source": "Cats/Sprites/Happy.png",
+      "frames": 10
+    },
+    "crying": {
+      "source": "Cats/Sprites/Crying.png",
+      "frames": 4
+    },
+    "tickle": {
+      "source": "Cats/Sprites/Tickle.png",
+      "frames": 4
+    },
+    "chilling": {
+      "source": "Cats/Sprites/Chilling.png",
+      "frames": 8
+    },
+    "dance": {
+      "source": "Cats/Sprites/Dance.png",
+      "frames": 4
+    },
+    "surprised": {
+      "source": "Cats/Sprites/Surprised.png",
+      "frames": 4
+    },
+    "excited": {
+      "source": "Cats/Sprites/Excited.png",
+      "frames": 3
+    },
+    "box_1": {
+      "source": "Cats/Sprites/Box1.png",
+      "frames": 12
+    },
+    "box_2": {
+      "source": "Cats/Sprites/Box2.png",
+      "frames": 10
+    },
+    "box_3": {
+      "source": "Cats/Sprites/Box3.png",
+      "frames": 12
+    },
+    "attack": {
+      "source": "Cats/Sprites/Attack.png",
+      "frames": 7
+    },
+    "hurt": {
+      "source": "Cats/Sprites/Hurt.png",
+      "frames": 8
+    },
+    "dead_1": {
+      "source": "Cats/Sprites/Dead1.png",
+      "frames": 6
+    },
+    "dead_2": {
+      "source": "Cats/Sprites/Dead2.png",
+      "frames": 5
+    },
+    "dead": {
+      "source": "Cats/Sprites/Dead.png",
+      "frames": 1
+    }
+  },
+  "intents": {
+    "idle": "idle",
+    "move": "running",
+    "petting": "tickle",
+    "sleep": "sleeping",
+    "joy": "happy",
+    "feed": null
+  }
+}

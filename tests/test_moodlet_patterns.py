@@ -8,7 +8,10 @@ from typing import Any, cast
 
 from magical_handy_cats.pet.catalog_validation import load_json
 from magical_handy_cats.pet.content import GERMAN_TEXT
-from magical_handy_cats.pet.moodlet_catalog import MOODLET_CATALOG, parse_moodlet_catalog
+from magical_handy_cats.pet.moodlet_catalog import (
+    MOODLET_CATALOG,
+    parse_moodlet_catalog,
+)
 from magical_handy_cats.pet.moodlet_patterns import (
     AppreciationParameters,
     GuardedParameters,

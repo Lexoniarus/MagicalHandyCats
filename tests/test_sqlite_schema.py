@@ -9,7 +9,10 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from magical_handy_cats.application.storage_contracts import StorageError, StorageFailureKind
+from magical_handy_cats.application.storage_contracts import (
+    StorageError,
+    StorageFailureKind,
+)
 from magical_handy_cats.infrastructure.sqlite import schema
 from magical_handy_cats.infrastructure.sqlite.connection import open_database
 from magical_handy_cats.infrastructure.sqlite.errors import translate_storage_error

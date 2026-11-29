@@ -31,9 +31,9 @@ class QuizCatalogue:
     questions: tuple[Question, ...]
 
     @classmethod
-    def load(cls, path: Path | None = None) -> QuizCatalogue:
-        source = path or Path(__file__).resolve().parents[1] / "data/quiz.de.json"
-        raw = json.loads(source.read_text(encoding="utf-8"))
+    def load(cls, path: Path) -> QuizCatalogue:
+        """Read an explicit product catalogue; no character's questions are implicit."""
+        raw = json.loads(path.read_text(encoding="utf-8"))
         if (not isinstance(raw, dict) or type(raw.get("version")) is not int
                 or raw["version"] != 1):
             raise ValueError("Unsupported quiz catalogue")

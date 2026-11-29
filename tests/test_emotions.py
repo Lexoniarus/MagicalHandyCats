@@ -3,7 +3,10 @@
 import unittest
 from dataclasses import replace
 
-from magical_handy_cats.infrastructure.moodlet_codec import decode_moodlets, encode_moodlets
+from magical_handy_cats.infrastructure.moodlet_codec import (
+    decode_moodlets,
+    encode_moodlets,
+)
 from magical_handy_cats.pet.emotions import EmotionalState, derive_emotional_state
 from magical_handy_cats.pet.moodlet_catalog import MOODLET_CATALOG
 from magical_handy_cats.pet.moodlets import (
@@ -12,7 +15,11 @@ from magical_handy_cats.pet.moodlets import (
     MoodletId,
     MoodletState,
 )
-from magical_handy_cats.pet.needs import NeedCondition, NeedLevels, assess_need_conditions
+from magical_handy_cats.pet.needs import (
+    NeedCondition,
+    NeedLevels,
+    assess_need_conditions,
+)
 
 DEFINITIONS = MOODLET_CATALOG.definitions
 

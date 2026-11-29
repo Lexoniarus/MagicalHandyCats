@@ -1,10 +1,33 @@
-"""Compose World definitions from validated food and visual catalogs."""
+"""Compose domain identities independently from optional visual catalogs."""
 
 from __future__ import annotations
 
 from ..pet.animation.item_assets import ItemCatalog
 from ..pet.food_catalog import FoodCatalog
 from ..world.contracts import ObjectDefinition, ObjectInteraction
+
+
+def build_domain_definitions(foods: FoodCatalog) -> tuple[ObjectDefinition, ...]:
+    """Retain core capabilities without loading a character's artwork."""
+    definitions: list[ObjectDefinition] = []
+    for identity, profile in foods.foods.items():
+        if identity != profile.id:
+            raise ValueError(f"Inconsistent food identity: {identity}")
+        definitions.append(ObjectDefinition(
+            identity, identity, food_id=identity,
+            interactions=frozenset((ObjectInteraction.EAT,)),
+        ))
+    return (
+        *definitions,
+        ObjectDefinition(
+            "energy_drink", "energy_drink",
+            interactions=frozenset((ObjectInteraction.DRINK,)),
+        ),
+        ObjectDefinition(
+            "horoscope_book", "horoscope_book",
+            interactions=frozenset((ObjectInteraction.READ,)),
+        ),
+    )
 
 
 def build_food_object_definitions(

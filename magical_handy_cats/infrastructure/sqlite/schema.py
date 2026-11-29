@@ -29,7 +29,7 @@ from .social_schema import SOCIAL_SCHEMA
 from .wish_schema import WISH_SCHEMA
 from .world_schema import WORLD_SCHEMA
 
-APPLICATION_ID = 0x41494B4F  # COMPANION, independent of schema version.
+APPLICATION_ID = 0x4D484353  # MHCS, independent of schema version.
 SCHEMA_VERSION = 7
 SnapshotTransaction = Literal["read", "write"]
 

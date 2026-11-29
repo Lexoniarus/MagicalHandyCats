@@ -3,7 +3,10 @@
 import unittest
 from dataclasses import replace
 
-from magical_handy_cats.pet.mind.cursor_attention import CursorAttention, CursorPerception
+from magical_handy_cats.pet.mind.cursor_attention import (
+    CursorAttention,
+    CursorPerception,
+)
 
 
 class CursorAttentionTests(unittest.TestCase):

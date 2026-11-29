@@ -7,7 +7,11 @@ from datetime import datetime
 
 from magical_handy_cats.pet.food import FoodActivity, FoodState, advance_food
 from magical_handy_cats.pet.fun import GameExperience
-from magical_handy_cats.pet.mood import NeedMoodFactors, advance_mood, calculate_need_mood_target
+from magical_handy_cats.pet.mood import (
+    NeedMoodFactors,
+    advance_mood,
+    calculate_need_mood_target,
+)
 from magical_handy_cats.pet.state import PetState
 
 NOW = datetime(2026, 10, 19, 7).timestamp()

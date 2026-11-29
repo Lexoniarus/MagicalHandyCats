@@ -1,0 +1,87 @@
+{
+  "catalogue_version": 3,
+  "language": "de",
+  "lines": [
+    {
+      "id": "cat-pet",
+      "event": "pet",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Genau da. Du lernst schnell."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": []
+    },
+    {
+      "id": "cat-pet-needed",
+      "event": "pet_needs_affection",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Ein bisschen Kraulen. Aber nur, weil du es bist."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": []
+    },
+    {
+      "id": "cat-wake",
+      "event": "click_wake",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Ich bin wach. Du trägst die Verantwortung."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": []
+    },
+    {
+      "id": "cat-talk-one",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du darfst erzählen. Das letzte Miau gehört mir."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "state"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat-talk-two",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Das hier ist mein Revier. Du darfst bleiben."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "state"
+          ]
+        }
+      ]
+    }
+  ]
+}

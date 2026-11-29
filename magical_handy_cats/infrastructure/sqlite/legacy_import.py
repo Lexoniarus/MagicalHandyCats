@@ -7,10 +7,9 @@ import time
 from ...application.session import LoadedPetData
 from ...pet.food_catalog import DEFAULT_CATALOG
 from ...world.contracts import ObjectDefinition
-from ..item_assets import load_item_catalog
 from ..legacy_json_codec import decode_legacy_session
 from ..save_paths import SavePaths
-from ..world_catalog import build_consumable_definitions
+from ..world_catalog import build_domain_definitions
 from .backups import backup_legacy_json
 from .errors import storage_failures
 from .rows import nonnegative
@@ -44,7 +43,7 @@ def load_or_import_session(
     with storage_failures(paths.legacy_json):
         current = nonnegative(time.time() if now is None else now, "import UTC time")
         catalog = (definitions if definitions is not None else
-                   build_consumable_definitions(DEFAULT_CATALOG, load_item_catalog()))
+                   build_domain_definitions(DEFAULT_CATALOG))
         loaded = decode_legacy_session(contents, catalog, now=current)
         backup_legacy_json(paths.legacy_json, contents)
     store.initialize_legacy_session(loaded, imported_at=current)

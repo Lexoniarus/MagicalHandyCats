@@ -1,1 +1,1 @@
-"""companion Desktop Pet - a tiny, fully local Tamagotchi companion."""
+"""MagicalHandyCats core and independent character composition."""

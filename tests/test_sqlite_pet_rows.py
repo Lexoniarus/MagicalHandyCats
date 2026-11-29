@@ -9,8 +9,14 @@ from pathlib import Path
 
 from magical_handy_cats.application.settings import PetSettings
 from magical_handy_cats.infrastructure.sqlite.connection import open_database
-from magical_handy_cats.infrastructure.sqlite.pet_rows import read_pet_core, write_pet_core
-from magical_handy_cats.infrastructure.sqlite.settings_rows import read_settings, write_settings
+from magical_handy_cats.infrastructure.sqlite.pet_rows import (
+    read_pet_core,
+    write_pet_core,
+)
+from magical_handy_cats.infrastructure.sqlite.settings_rows import (
+    read_settings,
+    write_settings,
+)
 from magical_handy_cats.pet.food import FoodState
 from magical_handy_cats.pet.sleep import SleepEpisode
 from magical_handy_cats.pet.state import PetState

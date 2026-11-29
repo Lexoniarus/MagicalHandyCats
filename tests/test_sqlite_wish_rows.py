@@ -9,7 +9,10 @@ from pathlib import Path
 
 from magical_handy_cats.infrastructure.sqlite.connection import open_database
 from magical_handy_cats.infrastructure.sqlite.pet_rows import write_pet_core
-from magical_handy_cats.infrastructure.sqlite.wish_rows import read_wish_core, write_wish_core
+from magical_handy_cats.infrastructure.sqlite.wish_rows import (
+    read_wish_core,
+    write_wish_core,
+)
 from magical_handy_cats.pet.food_handover import FoodHandoverReceipt
 from magical_handy_cats.pet.state import PetState
 from magical_handy_cats.pet.wish_catalog import WISH_CATALOG

@@ -4,15 +4,25 @@ import copy
 import unittest
 from dataclasses import replace
 
-from magical_handy_cats.infrastructure.moodlet_codec import decode_moodlets, encode_moodlets
-from magical_handy_cats.infrastructure.pet_codec import decode_pet_state, encode_pet_state
+from magical_handy_cats.infrastructure.moodlet_codec import (
+    decode_moodlets,
+    encode_moodlets,
+)
+from magical_handy_cats.infrastructure.pet_codec import (
+    decode_pet_state,
+    encode_pet_state,
+)
 from magical_handy_cats.pet.friendship_decay import advance_friendship
 from magical_handy_cats.pet.friendship_history import (
     CriticalBucket,
     FriendshipHistory,
     FriendshipProgress,
 )
-from magical_handy_cats.pet.moodlets import MoodletState, PoorCareCursor, PoorCareEvidence
+from magical_handy_cats.pet.moodlets import (
+    MoodletState,
+    PoorCareCursor,
+    PoorCareEvidence,
+)
 from magical_handy_cats.pet.need_exposure import (
     ExposureMark,
     exposure_totals,

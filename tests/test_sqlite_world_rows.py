@@ -10,12 +10,18 @@ from pathlib import Path
 from magical_handy_cats.application.settings import PetSettings
 from magical_handy_cats.application.storage_contracts import StorageError
 from magical_handy_cats.infrastructure.sqlite.connection import open_database
-from magical_handy_cats.infrastructure.sqlite.pet_rows import read_pet_core, write_pet_core
+from magical_handy_cats.infrastructure.sqlite.pet_rows import (
+    read_pet_core,
+    write_pet_core,
+)
 from magical_handy_cats.infrastructure.sqlite.relationship_rows import (
     read_friendship,
     write_friendship,
 )
-from magical_handy_cats.infrastructure.sqlite.settings_rows import read_settings, write_settings
+from magical_handy_cats.infrastructure.sqlite.settings_rows import (
+    read_settings,
+    write_settings,
+)
 from magical_handy_cats.infrastructure.sqlite.world_rows import (
     read_world_memory,
     write_world_memory,

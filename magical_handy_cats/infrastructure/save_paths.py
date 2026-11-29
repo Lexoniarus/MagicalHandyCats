@@ -42,11 +42,16 @@ class SavePaths:
 def resolve_save_paths(path: Path | None = None) -> SavePaths:
     """Resolve exactly one database and its designated one-time import candidate.
 
-    An explicit path takes precedence over MAGICAL_HANDY_CATS_SAVE_PATH. Matching outer quotes
+    An explicit path takes precedence over MAGICAL_HANDY_CATS_SAVE_PATH.
+    Matching outer quotes
     support environment overrides as well as values already unquoted by config.
     Existence, supported JSON content and publication are later import decisions.
     """
-    custom = str(path) if path is not None else os.environ.get("MAGICAL_HANDY_CATS_SAVE_PATH", "")
+    custom = (
+        str(path)
+        if path is not None
+        else os.environ.get("MAGICAL_HANDY_CATS_SAVE_PATH", "")
+    )
     custom = custom.strip()
     if len(custom) >= 2 and custom[0] == custom[-1] and custom[0] in ("'", '"'):
         custom = custom[1:-1]

@@ -38,8 +38,9 @@ class RockPaperScissorsDetails:
     companion_move: RockPaperScissorsMove
 
     def __post_init__(self) -> None:
-        if (not isinstance(self.player_move, RockPaperScissorsMove)
-                or not isinstance(self.companion_move, RockPaperScissorsMove)):
+        if not isinstance(self.player_move, RockPaperScissorsMove) or not isinstance(
+            self.companion_move, RockPaperScissorsMove
+        ):
             raise ValueError("Rock Paper Scissors details require typed moves")
 
     @property
@@ -51,7 +52,9 @@ class RockPaperScissorsDetails:
         if self.player_move == self.companion_move:
             return "draw"
         return (
-            "win" if (self.player_move, self.companion_move) in RPS_WINNING_MOVES else "loss"
+            "win"
+            if (self.player_move, self.companion_move) in RPS_WINNING_MOVES
+            else "loss"
         )
 
     @property
@@ -79,22 +82,27 @@ class BlackjackDetails:
     reason: BlackjackDecisionReason
 
     def __post_init__(self) -> None:
-        if (type(self.player_total) is not int or type(self.companion_total) is not int
-                or not 4 <= self.player_total <= 30
-                or not 4 <= self.companion_total <= 26
-                or not isinstance(self.reason, BlackjackDecisionReason)):
+        if (
+            type(self.player_total) is not int
+            or type(self.companion_total) is not int
+            or not 4 <= self.player_total <= 30
+            or not 4 <= self.companion_total <= 26
+            or not isinstance(self.reason, BlackjackDecisionReason)
+        ):
             raise ValueError("Invalid Blackjack totals or decision reason")
         player, companion = self.player_total, self.companion_total
         valid = {
             BlackjackDecisionReason.COMPANION_BUST: companion > 21 and player <= 21,
             BlackjackDecisionReason.PLAYER_BUST: player > 21 and companion < 21,
-            BlackjackDecisionReason.COMPANION_BLACKJACK: companion == 21 and player < 21,
+            BlackjackDecisionReason.COMPANION_BLACKJACK: companion == 21
+            and player < 21,
             BlackjackDecisionReason.PLAYER_BLACKJACK: player == 21 and companion < 21,
             BlackjackDecisionReason.BOTH_BLACKJACK: player == companion == 21,
             BlackjackDecisionReason.HIGHER_TOTAL: (
                 player <= 21 and 17 <= companion <= 21 and player != companion
             ),
-            BlackjackDecisionReason.EQUAL_TOTAL: player == companion and 17 <= companion <= 21,
+            BlackjackDecisionReason.EQUAL_TOTAL: player == companion
+            and 17 <= companion <= 21,
         }
         if not valid[self.reason]:
             raise ValueError("Blackjack totals contradict the decision reason")
@@ -106,15 +114,18 @@ class BlackjackDetails:
     @property
     def player_outcome(self) -> RoundOutcome:
         if self.reason in (
-            BlackjackDecisionReason.COMPANION_BUST, BlackjackDecisionReason.PLAYER_BLACKJACK,
+            BlackjackDecisionReason.COMPANION_BUST,
+            BlackjackDecisionReason.PLAYER_BLACKJACK,
         ):
             return "win"
         if self.reason in (
-            BlackjackDecisionReason.PLAYER_BUST, BlackjackDecisionReason.COMPANION_BLACKJACK,
+            BlackjackDecisionReason.PLAYER_BUST,
+            BlackjackDecisionReason.COMPANION_BLACKJACK,
         ):
             return "loss"
         if self.reason in (
-            BlackjackDecisionReason.BOTH_BLACKJACK, BlackjackDecisionReason.EQUAL_TOTAL,
+            BlackjackDecisionReason.BOTH_BLACKJACK,
+            BlackjackDecisionReason.EQUAL_TOTAL,
         ):
             return "draw"
         return "win" if self.player_total > self.companion_total else "loss"
@@ -162,14 +173,18 @@ class GameRoundEvent:
     details: GameResultDetails | None = None
 
     def __post_init__(self) -> None:
-        if (not isinstance(self.game_id, GameId)
-                or not isinstance(self.session_id, str)
-                or not 1 <= len(self.session_id) <= 64
-                or type(self.number) is not int or not 1 <= self.number < 2**63
-                or self.outcome not in (None, "win", "loss", "draw", "completed")
-                or self.outcome == "completed" and self.game_id is not GameId.QUIZ
-                or self.game_id is GameId.QUIZ
-                and self.outcome not in (None, "completed")):
+        if (
+            not isinstance(self.game_id, GameId)
+            or not isinstance(self.session_id, str)
+            or not 1 <= len(self.session_id) <= 64
+            or type(self.number) is not int
+            or not 1 <= self.number < 2**63
+            or self.outcome not in (None, "win", "loss", "draw", "completed")
+            or self.outcome == "completed"
+            and self.game_id is not GameId.QUIZ
+            or self.game_id is GameId.QUIZ
+            and self.outcome not in (None, "completed")
+        ):
             raise ValueError("Invalid game round evidence")
         if self.details is not None and (
             not isinstance(self.details, (RockPaperScissorsDetails, BlackjackDetails))

@@ -4,7 +4,10 @@ import copy
 import unittest
 from dataclasses import replace
 
-from magical_handy_cats.infrastructure.pet_codec import decode_pet_state, encode_pet_state
+from magical_handy_cats.infrastructure.pet_codec import (
+    decode_pet_state,
+    encode_pet_state,
+)
 from magical_handy_cats.infrastructure.wish_codec import decode_wishes, encode_wishes
 from magical_handy_cats.pet.food_handover import (
     MAX_FOOD_HANDOVERS,

@@ -3,9 +3,15 @@
 import copy
 import unittest
 
-from magical_handy_cats.infrastructure.moodlet_codec import decode_moodlets, encode_moodlets
+from magical_handy_cats.infrastructure.moodlet_codec import (
+    decode_moodlets,
+    encode_moodlets,
+)
 from magical_handy_cats.pet.emotions import derive_emotional_state
-from magical_handy_cats.pet.friendship_decay import balance_friendship, emotional_friendship_rates
+from magical_handy_cats.pet.friendship_decay import (
+    balance_friendship,
+    emotional_friendship_rates,
+)
 from magical_handy_cats.pet.friendship_history import FriendshipHistory
 from magical_handy_cats.pet.moodlet_catalog import MOODLET_CATALOG
 from magical_handy_cats.pet.moodlets import (

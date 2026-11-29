@@ -1,0 +1,7 @@
+{
+  "include": ["magical_handy_cats", "tests", "tools"],
+  "exclude": [".venv", "magical_handy_cats/data"],
+  "pythonVersion": "3.11",
+  "typeCheckingMode": "standard",
+  "reportMissingTypeStubs": "none"
+}

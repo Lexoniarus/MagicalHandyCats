@@ -110,7 +110,11 @@ class WishForecastService:
             for kind, level, text in (
                 ("food", preview.satiety, "companion bekommt Hunger."),
                 ("rest", preview.energy, "companion braucht Ruhe."),
-                ("social", preview.social, "companion würde sich über Gesellschaft freuen."),
+                (
+                    "social",
+                    preview.social,
+                    "companion würde sich über Gesellschaft freuen.",
+                ),
             ):
                 if level < 30 and kind not in emitted:
                     emitted.add(kind)

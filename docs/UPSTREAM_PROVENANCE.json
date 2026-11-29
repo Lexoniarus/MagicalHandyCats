@@ -2,7 +2,7 @@
   "source_repository": "https://github.com/Lexoniarus/aiko-desktop-pet",
   "source_commit": "172309c77f2d71f99970aade8c47f2c345a8bb1e",
   "source_branch": "feature/shared-room-pwa",
-  "selection": "Full pet, application, world and games rule packages plus their transitive storage dependencies; no UI, desktop, browser, frontend, artwork or authored dialogue corpus.",
+  "selection": "Full pet, application, world and games rule packages with transitive storage dependencies; two portable care presentation modules selected separately. Native/UI/browser hosts, web frontend, artwork and authored Aiko dialogue corpus excluded.",
   "files": [
     {
       "source_path": "aiko_pet/__init__.py",
@@ -262,7 +262,9 @@
     {
       "source_path": "aiko_pet/asset_paths.py",
       "target_path": "magical_handy_cats/asset_paths.py",
-      "source_sha256": "7634d0c96510bfa4eb9ffbdd7cdb07a296af4fd81d896b4d65a12e67cdf0634c"
+      "source_sha256": "7634d0c96510bfa4eb9ffbdd7cdb07a296af4fd81d896b4d65a12e67cdf0634c",
+      "status": "removed_after_decoupling",
+      "reason": "Character artwork loader or Aiko panorama migration; product composition supplies domain definitions."
     },
     {
       "source_path": "aiko_pet/games/__init__.py",
@@ -352,7 +354,9 @@
     {
       "source_path": "aiko_pet/infrastructure/item_assets.py",
       "target_path": "magical_handy_cats/infrastructure/item_assets.py",
-      "source_sha256": "c76c357e3bc4cbd8f921afa1832c9320f7543bf7db3905b1f904f74782effe09"
+      "source_sha256": "c76c357e3bc4cbd8f921afa1832c9320f7543bf7db3905b1f904f74782effe09",
+      "status": "removed_after_decoupling",
+      "reason": "Character artwork loader or Aiko panorama migration; product composition supplies domain definitions."
     },
     {
       "source_path": "aiko_pet/infrastructure/legacy_json_codec.py",
@@ -397,12 +401,16 @@
     {
       "source_path": "aiko_pet/infrastructure/room_layout.py",
       "target_path": "magical_handy_cats/infrastructure/room_layout.py",
-      "source_sha256": "dc8331e2136bd8d61d23ef750ca86d78bf0ac93a4cc78699d80c990f89378e2f"
+      "source_sha256": "dc8331e2136bd8d61d23ef750ca86d78bf0ac93a4cc78699d80c990f89378e2f",
+      "status": "removed_after_decoupling",
+      "reason": "Character artwork loader or Aiko panorama migration; product composition supplies domain definitions."
     },
     {
       "source_path": "aiko_pet/infrastructure/room_migration.py",
       "target_path": "magical_handy_cats/infrastructure/room_migration.py",
-      "source_sha256": "6cad941b1cc9133db924e7a086e77fa274f8aeeaffdba187c993356a0dbc8ebd"
+      "source_sha256": "6cad941b1cc9133db924e7a086e77fa274f8aeeaffdba187c993356a0dbc8ebd",
+      "status": "removed_after_decoupling",
+      "reason": "Character artwork loader or Aiko panorama migration; product composition supplies domain definitions."
     },
     {
       "source_path": "aiko_pet/infrastructure/save_paths.py",
@@ -1553,6 +1561,18 @@
       "source_path": "LICENSE",
       "target_path": "LICENSE",
       "source_sha256": "9c49270079649e9ca5017850706c7c7b6d3e55c87351f50db343c9cf8a3947ac"
+    },
+    {
+      "source_path": "aiko_pet/frontend/view_models/care_text.py",
+      "target_path": "magical_handy_cats/presentation/care_text.py",
+      "source_sha256": "9685d81edcbe4c8898031d6e04fad7c70a58b5760e5b2342b9b10922b412b72a",
+      "adaptation": "Portable German effect formatter; relative imports adjusted and Aiko animation mapping excluded."
+    },
+    {
+      "source_path": "aiko_pet/frontend/view_models/german_object_phrases.py",
+      "target_path": "magical_handy_cats/presentation/german_object_phrases.py",
+      "source_sha256": "0777703e04b57ac03f1bb3363acb9c6f449dcf283281f6967d1b3d76baddf28b",
+      "adaptation": "Portable German effect formatter; relative imports adjusted and Aiko animation mapping excluded."
     }
   ],
   "derivation": {

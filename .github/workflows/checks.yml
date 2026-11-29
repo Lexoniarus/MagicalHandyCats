@@ -1,0 +1,28 @@
+name: Core checks
+
+on:
+  push:
+    branches: [main, feature/core-derivation]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install pinned quality tools
+        run: python -m pip install -r requirements-dev.txt
+      - name: Check core and headless tests
+        run: python tools/check.py

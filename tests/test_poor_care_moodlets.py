@@ -3,9 +3,15 @@
 import unittest
 from dataclasses import replace
 
-from magical_handy_cats.infrastructure.pet_codec import decode_pet_state, encode_pet_state
+from magical_handy_cats.infrastructure.pet_codec import (
+    decode_pet_state,
+    encode_pet_state,
+)
 from magical_handy_cats.pet.friendship_decay import advance_friendship
-from magical_handy_cats.pet.friendship_history import FriendshipHistory, FriendshipProgress
+from magical_handy_cats.pet.friendship_history import (
+    FriendshipHistory,
+    FriendshipProgress,
+)
 from magical_handy_cats.pet.moodlet_catalog import MOODLET_CATALOG
 from magical_handy_cats.pet.moodlets import (
     MoodletId,

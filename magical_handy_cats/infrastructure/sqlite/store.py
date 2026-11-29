@@ -26,8 +26,7 @@ from ...pet.mind.adaptive_models import AdaptiveMemory
 from ...pet.mind.object_knowledge import ObjectMemorySnapshot
 from ...pet.state import PetState
 from ...world.contracts import ObjectDefinition, WorldSnapshot
-from ..item_assets import load_item_catalog
-from ..world_catalog import build_world_definitions
+from ..world_catalog import build_domain_definitions
 from .connection import open_database
 from .errors import storage_failures
 from .publication import publish_database, temporary_database
@@ -53,7 +52,7 @@ class SqliteStateStore:
         return (
             self._definitions
             if self._definitions is not None
-            else build_world_definitions(DEFAULT_CATALOG, load_item_catalog())
+            else build_domain_definitions(DEFAULT_CATALOG)
         )
 
     def _exists(self) -> bool:

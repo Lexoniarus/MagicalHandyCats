@@ -5,7 +5,10 @@ from __future__ import annotations
 import unittest
 from datetime import datetime
 
-from magical_handy_cats.infrastructure.pet_codec import decode_pet_state, encode_pet_state
+from magical_handy_cats.infrastructure.pet_codec import (
+    decode_pet_state,
+    encode_pet_state,
+)
 from magical_handy_cats.pet.sleep import SleepContext, SleepEpisode
 from magical_handy_cats.pet.state import PetState
 
@@ -161,7 +164,10 @@ class SleepPriorityTests(unittest.TestCase):
         self.assertTrue(pet.sleep_episode.food_failed)
 
     def test_invalid_episode_fields_are_rejected_before_replacing_history(self):
-        from magical_handy_cats.infrastructure.sleep_codec import decode_sleep, encode_sleep
+        from magical_handy_cats.infrastructure.sleep_codec import (
+            decode_sleep,
+            encode_sleep,
+        )
 
         pet = PetState(updated_at=stamp(23))
         pet.interact("sleep", now=stamp(23))

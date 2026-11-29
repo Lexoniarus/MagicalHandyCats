@@ -14,9 +14,18 @@ from magical_handy_cats.infrastructure.friendship_codec import (
     valid_friendship,
 )
 from magical_handy_cats.infrastructure.persistence import StateStore
-from magical_handy_cats.infrastructure.pet_codec import decode_pet_state, encode_pet_state
-from magical_handy_cats.pet.friendship_decay import advance_friendship, passive_friendship
-from magical_handy_cats.pet.friendship_history import FriendshipHistory, FriendshipProgress
+from magical_handy_cats.infrastructure.pet_codec import (
+    decode_pet_state,
+    encode_pet_state,
+)
+from magical_handy_cats.pet.friendship_decay import (
+    advance_friendship,
+    passive_friendship,
+)
+from magical_handy_cats.pet.friendship_history import (
+    FriendshipHistory,
+    FriendshipProgress,
+)
 from magical_handy_cats.pet.state import PetState
 
 START = 1_800_000_000.

@@ -9,7 +9,10 @@ from magical_handy_cats.infrastructure.object_memory_codec import (
     encode_object_memory,
 )
 from magical_handy_cats.pet.mind.object_memory import ObjectMemory
-from magical_handy_cats.pet.mind.object_perception import ConsumableKind, ObjectObservation
+from magical_handy_cats.pet.mind.object_perception import (
+    ConsumableKind,
+    ObjectObservation,
+)
 
 IDENTITIES: dict[str, ConsumableKind] = {"apple": "food", "energy_drink": "drink"}
 

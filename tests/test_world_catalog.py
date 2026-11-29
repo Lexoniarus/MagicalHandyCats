@@ -6,16 +6,33 @@ import unittest
 from dataclasses import replace
 from types import MappingProxyType
 
-from magical_handy_cats.infrastructure.item_assets import load_item_catalog
-from magical_handy_cats.infrastructure.world_catalog import build_food_object_definitions
+from magical_handy_cats.infrastructure.world_catalog import (
+    build_food_object_definitions,
+)
+from magical_handy_cats.pet.animation.item_assets import HandItem, ItemCatalog
 from magical_handy_cats.pet.food_catalog import DEFAULT_CATALOG
-from magical_handy_cats.world.contracts import ObjectFootprint, ObjectInteraction, WorldSurface
+from magical_handy_cats.world.contracts import (
+    ObjectFootprint,
+    ObjectInteraction,
+    WorldSurface,
+)
 from magical_handy_cats.world.state import WorldState
+
+
+def item_catalog() -> ItemCatalog:
+    """Synthetic visual identities exercise the inherited boundary."""
+    return ItemCatalog(
+        foods={
+            key: HandItem(key, key, None, {})
+            for key in (*DEFAULT_CATALOG.foods, "energy_drink")
+        },
+        weapons={},
+    )
 
 
 class WorldCatalogTests(unittest.TestCase):
     def test_real_catalogs_supply_food_and_graphics_by_canonical_id(self) -> None:
-        items = load_item_catalog()
+        items = item_catalog()
         definitions = build_food_object_definitions(DEFAULT_CATALOG, items)
         self.assertEqual({item.definition_id for item in definitions},
                          set(DEFAULT_CATALOG.foods))
@@ -32,7 +49,7 @@ class WorldCatalogTests(unittest.TestCase):
                 self.assertEqual(portion.definition_id, definition.definition_id)
 
     def test_missing_or_mismatched_asset_identity_is_rejected(self) -> None:
-        items = load_item_catalog()
+        items = item_catalog()
         missing = dict(items.foods)
         del missing["onigiri"]
         mismatch = dict(items.foods)
@@ -50,5 +67,5 @@ class WorldCatalogTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_food_object_definitions(
                 replace(DEFAULT_CATALOG, foods=MappingProxyType(foods)),
-                load_item_catalog(),
+                item_catalog(),
             )

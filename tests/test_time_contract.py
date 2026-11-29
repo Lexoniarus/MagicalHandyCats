@@ -22,7 +22,10 @@ from magical_handy_cats.infrastructure.friendship_codec import (
     decode_friendship,
     encode_friendship,
 )
-from magical_handy_cats.infrastructure.moodlet_codec import decode_moodlets, encode_moodlets
+from magical_handy_cats.infrastructure.moodlet_codec import (
+    decode_moodlets,
+    encode_moodlets,
+)
 from magical_handy_cats.infrastructure.sleep_codec import decode_sleep, encode_sleep
 from magical_handy_cats.infrastructure.sqlite.store import SqliteStateStore
 from magical_handy_cats.infrastructure.wish_codec import decode_wishes, encode_wishes

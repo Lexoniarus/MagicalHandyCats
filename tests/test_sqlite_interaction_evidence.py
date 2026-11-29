@@ -17,8 +17,15 @@ from magical_handy_cats.infrastructure.sqlite.poor_care_rows import (
     read_poor_care,
     write_poor_care,
 )
-from magical_handy_cats.pet.interaction_events import FoodRepetitionMemory, InteractionMemory
-from magical_handy_cats.pet.moodlet_models import MoodletState, PoorCareCursor, PoorCareEvidence
+from magical_handy_cats.pet.interaction_events import (
+    FoodRepetitionMemory,
+    InteractionMemory,
+)
+from magical_handy_cats.pet.moodlet_models import (
+    MoodletState,
+    PoorCareCursor,
+    PoorCareEvidence,
+)
 from magical_handy_cats.pet.need_exposure import ExposureMark
 from magical_handy_cats.pet.state import PetState
 

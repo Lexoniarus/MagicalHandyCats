@@ -92,43 +92,78 @@ def _wish_cause(raw: Any) -> MoodletWishCause:
 def _game_details(raw: Any) -> GameResultDetails:
     if isinstance(raw, dict) and raw.get("game_id") == GameId.BLACKJACK.value:
         row = object_fields(
-            raw, ("game_id", "player_total", "companion_total", "reason"),
+            raw,
+            ("game_id", "player_total", "companion_total", "reason"),
             context="Moodlet Blackjack details",
         )
         return BlackjackDetails(
-            integer_value(row["player_total"], minimum=4, maximum=30,
-                          context="player Blackjack total"),
-            integer_value(row["companion_total"], minimum=4, maximum=26,
-                          context="companion Blackjack total"),
-            enum_value(row["reason"], BlackjackDecisionReason,
-                       context="Blackjack decision reason"),
+            integer_value(
+                row["player_total"],
+                minimum=4,
+                maximum=30,
+                context="player Blackjack total",
+            ),
+            integer_value(
+                row["companion_total"],
+                minimum=4,
+                maximum=26,
+                context="companion Blackjack total",
+            ),
+            enum_value(
+                row["reason"],
+                BlackjackDecisionReason,
+                context="Blackjack decision reason",
+            ),
         )
     row = object_fields(
-        raw, ("game_id", "player_move", "companion_move"), context="Moodlet game details",
+        raw,
+        ("game_id", "player_move", "companion_move"),
+        context="Moodlet game details",
     )
     if row["game_id"] != GameId.ROCK_PAPER_SCISSORS.value:
         raise ValueError("Unsupported Moodlet game details")
     return RockPaperScissorsDetails(
         enum_value(row["player_move"], RockPaperScissorsMove, context="player move"),
-        enum_value(row["companion_move"], RockPaperScissorsMove, context="companion move"),
+        enum_value(
+            row["companion_move"], RockPaperScissorsMove, context="companion move"
+        ),
     )
 
 
 def _social_content(raw: Any) -> SocialContentEvidence:
     row = object_fields(
-        raw, ("category", "provider", "identity", "fingerprint", "parts", "source",
-              "source_url", "permalink", "author", "author_url", "license_name",
-              "license_url"), context="Moodlet original social content",
+        raw,
+        (
+            "category",
+            "provider",
+            "identity",
+            "fingerprint",
+            "parts",
+            "source",
+            "source_url",
+            "permalink",
+            "author",
+            "author_url",
+            "license_name",
+            "license_url",
+        ),
+        context="Moodlet original social content",
     )
     if not isinstance(row["parts"], list):
         raise ValueError("Original social content requires separate parts")
     return SocialContentEvidence(
         category=enum_value(row["category"], SocialCategory, context="social category"),
         provider=enum_value(row["provider"], SocialProvider, context="social provider"),
-        identity=row["identity"], fingerprint=row["fingerprint"],
-        parts=tuple(row["parts"]), source=row["source"], source_url=row["source_url"],
-        permalink=row["permalink"], author=row["author"], author_url=row["author_url"],
-        license_name=row["license_name"], license_url=row["license_url"],
+        identity=row["identity"],
+        fingerprint=row["fingerprint"],
+        parts=tuple(row["parts"]),
+        source=row["source"],
+        source_url=row["source_url"],
+        permalink=row["permalink"],
+        author=row["author"],
+        author_url=row["author_url"],
+        license_name=row["license_name"],
+        license_url=row["license_url"],
     )
 
 
@@ -158,8 +193,14 @@ def decode_moodlet_causes(
                 "outcome",
                 "object_id",
             ),
-            optional=("game", "level", "period", "handed_over_at", "game_details",
-                      "social_content"),
+            optional=(
+                "game",
+                "level",
+                "period",
+                "handed_over_at",
+                "game_details",
+                "social_content",
+            ),
             context="Moodlet cause",
         )
         kind = enum_value(row["kind"], MoodletCauseKind, context="Moodlet cause kind")
@@ -210,14 +251,21 @@ def decode_moodlet_causes(
         ):
             raise ValueError("Incompatible Moodlet period or handover facts")
         cursor = MOODLET_CATALOG.definitions[key].group == MoodletGroup.CURSOR
-        if ((kind == MoodletCauseKind.CURSOR) != cursor
-                and kind != MoodletCauseKind.LEGACY
-                or kind == MoodletCauseKind.CURSOR and (
-                    target != "cursor" or outcome != MoodletOutcome.COMPLETED
-                    or wish is not None or game is not None or object_id is not None
-                    or period is not None or handover is not None
-                    or row["attribution"] != MoodletAttribution.UNKNOWN.value
-                )):
+        if (
+            (kind == MoodletCauseKind.CURSOR) != cursor
+            and kind != MoodletCauseKind.LEGACY
+            or kind == MoodletCauseKind.CURSOR
+            and (
+                target != "cursor"
+                or outcome != MoodletOutcome.COMPLETED
+                or wish is not None
+                or game is not None
+                or object_id is not None
+                or period is not None
+                or handover is not None
+                or row["attribution"] != MoodletAttribution.UNKNOWN.value
+            )
+        ):
             raise ValueError("Incompatible cursor impression evidence")
         # Read the superseded per-stage metadata without using it to discard
         # real receipts. New saves retain only the canonical chronological list.
@@ -305,10 +353,14 @@ def decode_moodlet_causes(
             game,
             period,
             handover,
-            None if row.get("game_details") is None else _game_details(
+            None
+            if row.get("game_details") is None
+            else _game_details(
                 row["game_details"],
             ),
-            None if row.get("social_content") is None else _social_content(
+            None
+            if row.get("social_content") is None
+            else _social_content(
                 row["social_content"],
             ),
         )
@@ -342,8 +394,13 @@ def _game_result(raw: Any) -> MoodletGameResult:
         row["losses"], minimum=0, maximum=rounds - wins, context="Moodlet game losses"
     )
     if (
-        outcome not in (MoodletOutcome.WIN, MoodletOutcome.LOSS, MoodletOutcome.DRAW,
-                        MoodletOutcome.COMPLETED)
+        outcome
+        not in (
+            MoodletOutcome.WIN,
+            MoodletOutcome.LOSS,
+            MoodletOutcome.DRAW,
+            MoodletOutcome.COMPLETED,
+        )
         or outcome == MoodletOutcome.WIN
         and wins == 0
         or outcome == MoodletOutcome.LOSS
@@ -402,7 +459,8 @@ def encode_moodlet_cause(cause: MoodletCause) -> dict[str, Any]:
     if cause.social_content is not None:
         content = cause.social_content
         encoded["social_content"] = asdict(content) | dict(
-            category=content.category.value, provider=content.provider.value,
+            category=content.category.value,
+            provider=content.provider.value,
             parts=list(content.parts),
         )
     return encoded

@@ -3,7 +3,11 @@
 import unittest
 
 from magical_handy_cats.games.tic_tac_toe import Board
-from magical_handy_cats.games.tic_tac_toe_analysis import evaluate, read_board, winning_moves
+from magical_handy_cats.games.tic_tac_toe_analysis import (
+    evaluate,
+    read_board,
+    winning_moves,
+)
 
 
 def board(cells: str, turn: str) -> Board:

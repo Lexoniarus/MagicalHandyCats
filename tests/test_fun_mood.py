@@ -5,7 +5,10 @@ from __future__ import annotations
 import unittest
 from datetime import datetime
 
-from magical_handy_cats.infrastructure.pet_codec import decode_pet_state, encode_pet_state
+from magical_handy_cats.infrastructure.pet_codec import (
+    decode_pet_state,
+    encode_pet_state,
+)
 from magical_handy_cats.pet.fun import (
     FUN_BALANCE,
     GAME_FUN_PROFILES,

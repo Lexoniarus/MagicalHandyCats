@@ -4,7 +4,9 @@ import unittest
 from unittest.mock import Mock
 
 from magical_handy_cats.application.object_feedback import FeedbackReceipt
-from magical_handy_cats.application.object_interaction import ObjectInteractionCoordinator
+from magical_handy_cats.application.object_interaction import (
+    ObjectInteractionCoordinator,
+)
 from magical_handy_cats.pet.animation.character import PlaybackEvent
 from magical_handy_cats.pet.mind.object_decisions import ObjectUseDecision
 from magical_handy_cats.pet.mind.object_intentions import ObjectGoal

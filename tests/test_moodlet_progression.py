@@ -5,7 +5,10 @@ from __future__ import annotations
 import unittest
 from dataclasses import replace
 
-from magical_handy_cats.infrastructure.moodlet_codec import decode_moodlets, encode_moodlets
+from magical_handy_cats.infrastructure.moodlet_codec import (
+    decode_moodlets,
+    encode_moodlets,
+)
 from magical_handy_cats.pet.moodlet_catalog import MOODLET_CATALOG
 from magical_handy_cats.pet.moodlets import (
     MoodletCause,
