@@ -41,10 +41,14 @@ def read_friendship(connection: sqlite3.Connection) -> FriendshipHistory:
     elapsed = singleton(connection, "save_state")["lived_seconds"]
     state = singleton(connection, "relationship_state")
     raw: dict[str, Any] = dict(
-        version=1, baseline=state["baseline"], last_contact=state["last_contact"],
+        version=2,
+        baseline=state["baseline"],
+        last_contact=state["last_contact"],
         continuous_since=state["continuous_since"],
         eligible=parse_json(state["eligible"]),
-        rewards=[], penalties=[], critical=[],
+        rewards=[],
+        penalties=[],
+        critical=[],
     )
     for category, key in (("reward", "rewards"), ("penalty", "penalties")):
         rows = read_rows(connection,
@@ -61,7 +65,7 @@ def read_friendship(connection: sqlite3.Connection) -> FriendshipHistory:
         groups.setdefault(row["start"], {})[row["need"]] = row
     for start, needs in groups.items():
         if set(needs) != set(NEED_NAMES):
-            raise ValueError("Exposure bucket must retain all five named needs")
+            raise ValueError("Exposure bucket must retain all six named needs")
         widths = {row["width"] for row in needs.values()}
         if len(widths) != 1:
             raise ValueError("Per-need exposure intervals disagree")

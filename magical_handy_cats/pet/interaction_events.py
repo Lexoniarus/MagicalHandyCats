@@ -114,7 +114,7 @@ class SocialCompletion:
 
 @dataclass(frozen=True, slots=True)
 class HelpfulInteraction:
-    kind: Literal["chat", "social", "petting", "play", "meal"]
+    kind: Literal["chat", "social", "petting", "play", "meal", "grooming"]
     arrangement_ready: bool = False
 
 

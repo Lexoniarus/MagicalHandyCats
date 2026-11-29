@@ -480,6 +480,13 @@
     "game.frontend.c4": "Vier in einer Reihe. Und eine kleine Falle.",
     "game.frontend.mm": "Katzes kleine Snackmission",
     "game.frontend.blackjack": "Ein Platz am VIP-Tisch",
-    "game.frontend.quiz": "Katzes kleine Quizshow"
+    "game.frontend.quiz": "Katzes kleine Quizshow",
+    "care.groom": "Ein bisschen ordentlicher. Ich gebe zu: Das tut gut.",
+    "care.groom_satisfied": "Mein Fell sitzt schon perfekt. Pfoten weg vom Meisterwerk.",
+    "care.groom_sleeping": "Fellpflege nach dem Nickerchen. Jetzt wird geträumt.",
+    "status.needs_grooming": "Die Katze braucht Fellpflege.",
+    "need.hygiene": "Hygiene",
+    "moodlet.unkempt.label": "Unwohl im Fell",
+    "moodlet.unkempt.description": "Länger fehlende Fellpflege wirkt emotional nach."
   }
 }

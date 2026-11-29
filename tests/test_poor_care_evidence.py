@@ -35,7 +35,7 @@ from magical_handy_cats.pet.state import PetState
 class PoorCareEvidenceTests(unittest.TestCase):
     def test_subnanosecond_minute_tail_is_not_coalesced_before_it_is_complete(self):
         progress = FriendshipProgress(50, FriendshipHistory(baseline=0), 0)
-        low = (0, 100, 100, 100, 100)
+        low = (0, 100, 100, 100, 100, 100)
         progress = advance_friendship(progress, 120 - 1e-9, low, low, sleeping=False)
         progress = advance_friendship(progress, 1e-9, low, low, sleeping=False)
         buckets = progress.history.critical
@@ -45,7 +45,7 @@ class PoorCareEvidenceTests(unittest.TestCase):
 
     def test_partial_anchor_minute_and_later_coalescing_preserve_exact_exposure(self):
         progress = FriendshipProgress(50, FriendshipHistory(baseline=0), 0)
-        low = (0, 100, 100, 100, 100)
+        low = (0, 100, 100, 100, 100, 100)
         progress = advance_friendship(progress, 25, low, low, sleeping=False)
         mark = mark_exposure(progress.history.critical, 25, 0)
         self.assertEqual(mark, ExposureMark(25, 25, 25))
@@ -56,7 +56,7 @@ class PoorCareEvidenceTests(unittest.TestCase):
         self.assertEqual(exposure_totals(progress.history.critical, 180)[0][0], 180)
 
     def test_mixed_partial_minute_and_rolling_expiry_use_one_original_history(self):
-        buckets = (CriticalBucket(0, (40, 0, 0, 0, 0), (10, 0, 0, 0, 0)),)
+        buckets = (CriticalBucket(0, (40, 0, 0, 0, 0, 0), (10, 0, 0, 0, 0, 0)),)
         mark = ExposureMark(25, 15, 5)
         self.assertEqual(unaccounted_exposure(buckets, 60, 0, mark), (25, 5))
         self.assertEqual(unaccounted_exposure(buckets, 86500, 0, mark), (0, 0))
@@ -64,7 +64,7 @@ class PoorCareEvidenceTests(unittest.TestCase):
     def evidence(self):
         mark = ExposureMark(100, 10, 5)
         cursor = PoorCareCursor(mark, ExposureMark(200, 20, 10), 1, True)
-        return PoorCareEvidence(100, (cursor,) * 5)
+        return PoorCareEvidence(100, (cursor,) * 6)
 
     def test_fixed_watermarks_round_trip_and_checkpoint_restore(self):
         state = PetState(lived_seconds=300, moodlets=MoodletState(

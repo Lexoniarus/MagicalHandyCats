@@ -2550,6 +2550,84 @@
       "periods": [],
       "weekdays": [],
       "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-groom",
+      "event": "groom",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Das tut meinem Fell gut. Du hast wohl ein Händchen für Katzen."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-groom-satisfied",
+      "event": "groom_satisfied",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Mein Fell sitzt schon perfekt. Bewundern reicht gerade."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-groom-sleeping",
+      "event": "groom_sleeping",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Erst schlafen. Dann glänzen."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-care-request-groom",
+      "event": "care_request_groom",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Mein Fell könnte ein bisschen Pflege gebrauchen."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-unkempt",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Die fehlende Fellpflege war mir zuletzt unangenehm. Ein bisschen Fürsorge täte mir gut."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "poor_care.unkempt"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
     }
   ]
 }

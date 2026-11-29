@@ -1,4 +1,4 @@
-"""Strict version-one relationship histories on the aggregate's elapsed axis."""
+"""Strict versioned relationship histories on the aggregate's elapsed axis."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from ..pet.friendship import (
     penalty_budget,
 )
 from ..pet.friendship_history import (
+    NEED_NAMES,
     CriticalBucket,
     FriendshipHistory,
     NeedDurations,
@@ -101,7 +102,7 @@ def decode_friendship(raw: Any, elapsed: float) -> FriendshipHistory:
         optional=("continuous_since",),
         context="relationship",
     )
-    if type(row["version"]) is not int or row["version"] != 1:
+    if type(row["version"]) is not int or row["version"] not in (1, 2):
         raise ValueError("Unsupported relationship version")
     baseline = None if row["baseline"] is None else _number(row["baseline"], elapsed)
     contact = (
@@ -144,10 +145,16 @@ def decode_friendship(raw: Any, elapsed: float) -> FriendshipHistory:
         durations = []
         for key in ("critical", "zero"):
             numbers = entry[key]
-            if not isinstance(numbers, list) or len(numbers) != 5:
-                raise ValueError("Critical history must cover all five needs")
+            if not isinstance(numbers, list) or len(numbers) != (
+                5 if row["version"] == 1 else len(NEED_NAMES)
+            ):
+                raise ValueError("Critical history must cover its versioned needs")
             durations.append(
-                cast(NeedDurations, tuple(_number(v, width + 1e-7) for v in numbers))
+                cast(
+                    NeedDurations,
+                    tuple(_number(v, width + 1e-7) for v in numbers)
+                    + ((0.0,) if row["version"] == 1 else ()),
+                )
             )
         if any(z > c + 1e-8 for c, z in zip(*durations)):
             raise ValueError("Zero duration exceeds critical duration")
@@ -183,7 +190,7 @@ def encode_friendship(history: FriendshipHistory) -> dict[str, Any]:
         return [dict(at=e.at, kind=e.kind, amount=e.amount) for e in values]
 
     return dict(
-        version=1,
+        version=2,
         baseline=history.baseline,
         last_contact=history.last_contact,
         continuous_since=history.continuous_since,

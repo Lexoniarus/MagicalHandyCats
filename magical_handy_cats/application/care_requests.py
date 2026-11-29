@@ -16,6 +16,7 @@ def choose_care_request(state: PetState) -> str | None:
     event, value = min(
         (
             ("care_request_feed", state.satiety),
+            ("care_request_groom", state.hygiene),
             ("care_request_talk", state.social),
             ("care_request_pet", state.affection),
             ("care_request_play", state.fun),

@@ -6,6 +6,9 @@ from ..pet.food_catalog import DEFAULT_CATALOG
 from .german_object_phrases import object_phrases
 
 _MESSAGES = {
+    CareEffect.GROOMED: "care.groom",
+    CareEffect.GROOM_SATISFIED: "care.groom_satisfied",
+    CareEffect.GROOM_SLEEPING: "care.groom_sleeping",
     CareEffect.FOOD_SATISFIED: "care.feed_satisfied",
     CareEffect.PLAY_TIRED: "care.play_tired",
     CareEffect.PLAY_REQUESTED: "care.play_choose",

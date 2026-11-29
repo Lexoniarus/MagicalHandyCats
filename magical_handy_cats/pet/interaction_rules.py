@@ -60,7 +60,10 @@ def petting_is_welcome(
 
 
 def apply_interaction_event(
-    state: MoodletState, event: InteractionEvent, *, elapsed: float,
+    state: MoodletState,
+    event: InteractionEvent,
+    *,
+    elapsed: float,
     definitions: Mapping[MoodletId, MoodletDefinition],
 ) -> InteractionConsequences:
     memory = state.interactions
@@ -115,6 +118,8 @@ def apply_interaction_event(
             eligible.update((MoodletId.POKING, MoodletId.MISSING_CLOSENESS))
         if event.kind == "play":
             eligible.add(MoodletId.UNSTIMULATED)
+        if event.kind == "grooming":
+            eligible.add(MoodletId.UNKEMPT)
         if event.kind == "meal":
             eligible.add(MoodletId.HUNGER_WORN)
         for impression in state.active:

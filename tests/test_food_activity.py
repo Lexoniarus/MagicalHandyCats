@@ -141,7 +141,7 @@ class TelemetryEffortTests(unittest.TestCase):
             busy.advance(point, effort=1.0)
         self.assertAlmostEqual(calm.satiety - busy.satiety, 1.6)
         self.assertAlmostEqual(calm.energy - busy.energy, 0.5)
-        self.assertAlmostEqual(calm.mood - busy.mood, 0.16 * (1.6 + 0.5))
+        self.assertAlmostEqual(calm.mood - busy.mood, (0.8 / 6) * (1.6 + 0.5))
         self.assertAlmostEqual(calm.social, busy.social)
         self.assertAlmostEqual(calm.affection, busy.affection)
         self.assertAlmostEqual(calm.fun, busy.fun)

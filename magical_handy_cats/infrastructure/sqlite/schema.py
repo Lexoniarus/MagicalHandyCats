@@ -19,6 +19,7 @@ from .backups import backup_database
 from .care_evidence_schema import CARE_EVIDENCE_SCHEMA
 from .food_handover_schema import FOOD_HANDOVER_SCHEMA
 from .horoscope_schema import HOROSCOPE_SCHEMA, LOCAL_HOROSCOPE_SCHEMA
+from .hygiene_schema import HYGIENE_SCHEMA
 from .interaction_schema import INTERACTION_SCHEMA
 from .moodlet_schema import MOODLET_SCHEMA
 from .pet_schema import PET_SCHEMA
@@ -30,7 +31,7 @@ from .wish_schema import WISH_SCHEMA
 from .world_schema import WORLD_SCHEMA
 
 APPLICATION_ID = 0x4D484353  # MHCS, independent of schema version.
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 SnapshotTransaction = Literal["read", "write"]
 
 _DOMAIN_SCHEMA = (
@@ -159,6 +160,7 @@ MIGRATIONS = (
         ),
     ),
     SchemaMigration(7, "room_floor_grid", ROOM_GRID_SCHEMA),
+    SchemaMigration(8, "hygiene_need", HYGIENE_SCHEMA),
 )
 
 

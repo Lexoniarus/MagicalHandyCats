@@ -5,29 +5,28 @@ from typing import get_args
 from .object_events import ObjectEvent
 
 DIALOGUE_EVENTS = frozenset({
+    "groom",
+    "groom_satisfied",
+    "groom_sleeping",
+    "care_request_groom",
     "game_bj_stand",
     "game_bj_wait",
-
     "game_quiz_release",
     "game_quiz_lock",
     "game_quiz_meta",
     "game_quiz_wait",
-
     "game_bj_welcome",
     "game_bj_reveal",
     "game_bj_win",
     "game_bj_loss",
     "game_bj_draw",
     "game_bj_aside",
-
     "game_mm_snack_win",
     "game_mm_spare_key",
     "game_mm_snack_done",
-
     "game_ttt_mistake_draw",
     "game_ttt_forced_companion",
     "game_ttt_forced_player",
-
     "game_ttt_block",
     "game_ttt_player_threat",
     "game_ttt_finish",
@@ -38,7 +37,6 @@ DIALOGUE_EVENTS = frozenset({
     "game_ttt_player_win",
     "game_ttt_companion_win",
     "game_ttt_draw",
-
     "horoscope_opening",
     "horoscope_comment",
     "horoscope_closing",

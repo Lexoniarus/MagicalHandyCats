@@ -64,9 +64,17 @@ class DomainTransitionTests(unittest.TestCase):
         self.assertNotEqual(needs.needs.energy, state.energy)
         with self.assertRaises(FrozenInstanceError):
             setattr(needs.needs, "fun", 0)
-        self.assertEqual(set(needs.needs.__dataclass_fields__), {
-            "satiety", "energy", "fun", "social", "affection",
-        })
+        self.assertEqual(
+            set(needs.needs.__dataclass_fields__),
+            {
+                "satiety",
+                "energy",
+                "fun",
+                "social",
+                "affection",
+                "hygiene",
+            },
+        )
         self.assertIsNotNone(friendship)
         assert friendship is not None
         self.assertEqual(friendship.points, state.friendship)

@@ -148,9 +148,12 @@ class EmotionalCompositionTests(unittest.TestCase):
 
     def test_physical_conditions_coexist_without_becoming_emotional_labels(self):
         self.assertEqual(
-            assess_need_conditions(NeedLevels(0, 0, 0, 0, 0)), frozenset(NeedCondition)
+            assess_need_conditions(NeedLevels(0, 0, 0, 0, 0, 0)),
+            frozenset(NeedCondition),
         )
-        self.assertFalse(assess_need_conditions(NeedLevels(100, 100, 100, 100, 100)))
+        self.assertFalse(
+            assess_need_conditions(NeedLevels(100, 100, 100, 100, 100, 100))
+        )
         self.assertEqual(
             derive(episode(MoodletId.PRIDE), mood=20).primary, EmotionalState.SUBDUED
         )

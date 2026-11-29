@@ -26,9 +26,18 @@ def decode_poor_care(raw: Any, baseline: float, elapsed: float) -> PoorCareEvide
     row = object_fields(raw, ("baseline", "needs"), context="poor-care evidence")
     start = number_value(row["baseline"], minimum=baseline, maximum=elapsed,
                          context="poor-care baseline")
-    needs = object_fields(row["needs"], NEED_NAMES, context="poor-care cursors")
+    needs = object_fields(
+        row["needs"],
+        NEED_NAMES[:-1],
+        optional=("hygiene",),
+        context="poor-care cursors",
+    )
     cursors = []
     for name in NEED_NAMES:
+        if name not in needs:
+            mark = ExposureMark(elapsed)
+            cursors.append(PoorCareCursor(mark, mark))
+            continue
         cursor = object_fields(needs[name], (
             "accounted", "handled", "handled_level", "exposed",
         ), context="poor-care cursor")

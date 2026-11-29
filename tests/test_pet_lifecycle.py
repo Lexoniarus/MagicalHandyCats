@@ -29,6 +29,7 @@ class Needs:
     energy: float = 75.0
     social: float = 75.0
     affection: float = 75.0
+    hygiene: float = 75.0
     fun: float = 75.0
     food: FoodState = field(default_factory=FoodState)
     moodlets: MoodletState = MoodletState()
@@ -45,7 +46,7 @@ class PetProgressionTests(unittest.TestCase):
         progress = calculate_pet_progression(needs, 3600)
         result = progress.needs
         self.assertAlmostEqual(result.satiety, 67.0)
-        self.assertAlmostEqual(progress.mood, 55.52)
+        self.assertAlmostEqual(progress.mood, 56.0)
         self.assertAlmostEqual(result.energy, 72.0)
         self.assertAlmostEqual(result.social, 67.0)
         self.assertAlmostEqual(result.affection, 69.0)
@@ -74,12 +75,32 @@ class PetProgressionTests(unittest.TestCase):
 class PetTimelineTests(unittest.TestCase):
     def test_save_keys_preserve_legacy_fields_and_versioned_extensions(self) -> None:
         expected = {
-            "satiety", "mood", "energy", "social", "affection", "friendship",
-            "friendship_day", "friendship_gained_today", "care_types_today",
-            "care_last_rewards", "sleeping", "updated_at", "meals_date",
-            "meals_today", "sleep_origin", "auto_sleep_night", "nap_until",
-            "auto_nap_day", "food", "fun", "time", "relationship", "sleep_episode",
-            "moodlets", "wishes",
+            "satiety",
+            "mood",
+            "energy",
+            "social",
+            "affection",
+            "friendship",
+            "friendship_day",
+            "friendship_gained_today",
+            "care_types_today",
+            "care_last_rewards",
+            "sleeping",
+            "updated_at",
+            "meals_date",
+            "meals_today",
+            "sleep_origin",
+            "auto_sleep_night",
+            "nap_until",
+            "auto_nap_day",
+            "food",
+            "fun",
+            "time",
+            "relationship",
+            "sleep_episode",
+            "moodlets",
+            "wishes",
+            "hygiene",
         }
         self.assertEqual(set(encode_pet_state(PetState())), expected)
 

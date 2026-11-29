@@ -207,7 +207,7 @@ class RelocationParameters:
 class PoorCareParameters:
     """Shared exposure/recovery thresholds belong to the balance catalogue."""
 
-    need: Literal["satiety", "energy", "fun", "social", "affection"]
+    need: Literal["satiety", "energy", "fun", "social", "affection", "hygiene"]
 
 
 @dataclass(frozen=True, slots=True)

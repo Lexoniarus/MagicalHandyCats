@@ -9,14 +9,23 @@ from typing import Literal, TypeAlias
 from .food_catalog import FoodId
 
 CareAction: TypeAlias = Literal[
-    "feed", "play", "pet", "talk", "energy_drink", "sleep",
+    "feed",
+    "play",
+    "pet",
+    "talk",
+    "energy_drink",
+    "sleep",
+    "groom",
 ]
 CARE_ACTIONS: frozenset[str] = frozenset(
-    ("feed", "play", "pet", "talk", "energy_drink", "sleep"),
+    ("feed", "play", "pet", "talk", "energy_drink", "sleep", "groom"),
 )
 
 
 class CareEffect(StrEnum):
+    GROOMED = "groomed"
+    GROOM_SATISFIED = "groom_satisfied"
+    GROOM_SLEEPING = "groom_sleeping"
     FOOD_SATISFIED = "food_satisfied"
     FOOD_REPEAT = "food_repeat"
     FOOD_MEAL = "food_meal"

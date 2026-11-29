@@ -29,7 +29,7 @@ from magical_handy_cats.pet.friendship_history import (
 from magical_handy_cats.pet.state import PetState
 
 START = 1_800_000_000.
-HEALTHY = (100.,) * 5
+HEALTHY = (100.0,) * 6
 
 
 def period(value, hours, needs, *, contact=True, sleeping=False):
@@ -50,50 +50,60 @@ class FriendshipNeglectTests(unittest.TestCase):
         return FriendshipProgress(100, FriendshipHistory(baseline=0), 0)
 
     def test_critical_and_zero_allowances_are_not_retroactive(self):
-        for hours, need, reference in ((.75, 20, 0), (3, 20, .25),
-                                       (2, 0, .5), (8, 0, 4.5)):
+        for hours, need, reference in (
+            (0.75, 20, 0),
+            (3, 20, 0.25),
+            (2, 0, 0.5),
+            (8, 0, 4.5),
+        ):
             with self.subTest(hours=hours, need=need):
-                result = period(self.fresh(), hours, (need, 100, 100, 100, 100))
-                self.assertAlmostEqual(result.points,
-                                       passive_friendship(100, reference), places=7)
+                result = period(self.fresh(), hours, (need, 100, 100, 100, 100, 100))
+                self.assertAlmostEqual(
+                    result.points, passive_friendship(100, reference), places=7
+                )
 
     def test_multiple_needs_use_the_strongest_rate_not_the_sum(self):
-        one = period(self.fresh(), 8, (0, 100, 100, 100, 100))
-        five = period(self.fresh(), 8, (0,) * 5)
+        one = period(self.fresh(), 8, (0, 100, 100, 100, 100, 100))
+        five = period(self.fresh(), 8, (0,) * 6)
         self.assertAlmostEqual(one.points, five.points)
 
     def test_absence_and_neglect_max_is_chosen_per_interval(self):
         # Nonzero critical: 2h grace, .25/h until 6h, .5/h thereafter.
         # Absence dominates after 4h: .5/h. The union costs 2.5 reference
         # points, rather than sum=4 or max(total,total)=2.
-        value = period(self.fresh(), 8, (20, 100, 100, 100, 100), contact=False)
+        value = period(self.fresh(), 8, (20, 100, 100, 100, 100, 100), contact=False)
         self.assertAlmostEqual(value.points, passive_friendship(100, 2.5), places=7)
 
     def test_disjoint_critical_periods_accumulate_refilling_stops_current_charge(self):
-        value = period(self.fresh(), 1.5, (20, 100, 100, 100, 100))
+        value = period(self.fresh(), 1.5, (20, 100, 100, 100, 100, 100))
         value = period(value, 1, HEALTHY)
         self.assertEqual(value.points, 100)
-        value = period(value, 1.5, (20, 100, 100, 100, 100))
+        value = period(value, 1.5, (20, 100, 100, 100, 100, 100))
         self.assertAlmostEqual(value.points, 99.5, places=7)
         recovered = period(value, 1, HEALTHY)
         self.assertEqual(recovered.points, value.points)
         self.assertTrue(recovered.history.critical)
 
     def test_exposure_expires_by_elapsed_time_without_reset_on_contact(self):
-        value = period(self.fresh(), 1.5, (20, 100, 100, 100, 100))
+        value = period(self.fresh(), 1.5, (20, 100, 100, 100, 100, 100))
         value = period(value, 24, HEALTHY)
         self.assertEqual(value.history.critical, ())
-        value = period(value, 1.5, (20, 100, 100, 100, 100))
+        value = period(value, 1.5, (20, 100, 100, 100, 100, 100))
         self.assertEqual(value.points, 100)
 
     def test_restorative_sleep_exempts_energy_only_and_retains_old_history(self):
-        value = period(self.fresh(), 3, (100, 10, 100, 100, 100))
+        value = period(self.fresh(), 3, (100, 10, 100, 100, 100, 100))
         before = value.points
-        asleep = advance_friendship(value, 3600, (100, 10, 100, 100, 100),
-                                    (100, 20, 100, 100, 100), sleeping=True)
+        asleep = advance_friendship(
+            value,
+            3600,
+            (100, 10, 100, 100, 100, 100),
+            (100, 20, 100, 100, 100, 100),
+            sleeping=True,
+        )
         self.assertEqual(asleep.points, before)
         self.assertTrue(asleep.history.critical)
-        hunger = period(self.fresh(), 3, (0, 100, 100, 100, 100), sleeping=True)
+        hunger = period(self.fresh(), 3, (0, 100, 100, 100, 100, 100), sleeping=True)
         self.assertLess(hunger.points, 100)
 
     def test_real_need_crossings_do_not_charge_previous_healthy_time(self):
@@ -141,9 +151,15 @@ class FriendshipNeglectTests(unittest.TestCase):
 
     def test_invalid_histories_are_rejected_without_losing_pet_progress(self):
         raw = encode_friendship(self.fresh().history)
-        for field, value in (("version", True), ("version", 2), ("baseline", -1),
-                             ("last_contact", 1), ("rewards", [{}] * 66),
-                             ("eligible", {"sleep": 0}), ("critical", [{}] * 1442)):
+        for field, value in (
+            ("version", True),
+            ("version", 3),
+            ("baseline", -1),
+            ("last_contact", 1),
+            ("rewards", [{}] * 66),
+            ("eligible", {"sleep": 0}),
+            ("critical", [{}] * 1442),
+        ):
             broken = {**raw, field: value}
             self.assertFalse(valid_friendship(broken, 0), field)
             pet = decode_pet_state(dict(friendship=72, relationship=broken), now=START)
@@ -164,7 +180,7 @@ class FriendshipNeglectTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), original)
 
     def test_malformed_exposure_and_reward_evidence_is_rejected(self):
-        valid = period(self.fresh(), 1, (0, 100, 100, 100, 100))
+        valid = period(self.fresh(), 1, (0, 100, 100, 100, 100, 100))
         original = encode_friendship(valid.history)
         for field, value in (("width", 0), ("width", float("nan")),
                              ("start", .5), ("critical", [0]),

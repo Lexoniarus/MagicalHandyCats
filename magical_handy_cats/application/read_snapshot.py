@@ -170,16 +170,18 @@ class PetReadSnapshot:
     last_food_id: str | None = None
     food_digest_minutes: float = 0.0
     fun: float = BALANCE.number("initial", "fun")
+    hygiene: float = BALANCE.number("initial", "hygiene")
 
     @property
     def needs(self) -> NeedLevels:
-        """Exactly five care values; mood and friendship stay separate reads."""
+        """Exactly six care values; mood and friendship stay separate reads."""
         return NeedLevels(
             self.satiety,
             self.energy,
             self.fun,
             self.social,
             self.affection,
+            self.hygiene,
         )
 
 
@@ -195,6 +197,7 @@ def snapshot_pet(
         energy=state.energy,
         social=state.social,
         affection=state.affection,
+        hygiene=state.hygiene,
         friendship=state.friendship,
         friendship_level=state.friendship_level,
         sleeping=state.sleeping,
@@ -211,10 +214,16 @@ def snapshot_pet(
         wishes=_wish_reads(state, wish_context),
         mood_target=calculate_mood_target(
             NeedMoodFactors(
-                state.satiety, state.energy, state.fun, state.social, state.affection
+                state.satiety,
+                state.energy,
+                state.fun,
+                state.social,
+                state.affection,
+                state.hygiene,
             ),
             calculate_moodlet_contributions(
-                state.moodlets, definitions=MOODLET_CATALOG.definitions,
+                state.moodlets,
+                definitions=MOODLET_CATALOG.definitions,
                 long_term_policy=MOODLET_CATALOG.long_term_policy,
             ),
         ),

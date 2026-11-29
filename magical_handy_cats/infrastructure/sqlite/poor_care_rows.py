@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from ...pet.friendship_history import NEED_NAMES
 from ...pet.moodlet_models import PoorCareEvidence
 from ..poor_care_codec import decode_poor_care, encode_poor_care
 from .rows import boolean, read_rows, singleton
@@ -52,6 +53,8 @@ def read_poor_care(connection: sqlite3.Connection) -> PoorCareEvidence | None:
         if rows:
             raise ValueError("Uninitialized poor-care history cannot claim cursors")
         return None
+    if {row["need"] for row in rows} != set(NEED_NAMES):
+        raise ValueError("Poor-care cursors must cover all six named needs")
     raw = dict(
         baseline=baseline,
         needs={

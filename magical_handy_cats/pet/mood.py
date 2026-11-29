@@ -47,12 +47,21 @@ class NeedMoodFactors:
     fun: float
     social: float
     affection: float
+    hygiene: float = BALANCE.number("initial", "hygiene")
 
     @property
     def needs(self) -> tuple[float, ...]:
-        return tuple(clamp_need_value(value) for value in (
-            self.satiety, self.energy, self.fun, self.social, self.affection,
-        ))
+        return tuple(
+            clamp_need_value(value)
+            for value in (
+                self.satiety,
+                self.energy,
+                self.fun,
+                self.social,
+                self.affection,
+                self.hygiene,
+            )
+        )
 
 
 def need_mood_factors(value: float) -> NeedMoodAnchor:

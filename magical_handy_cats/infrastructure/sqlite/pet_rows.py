@@ -26,7 +26,16 @@ from .rows import (
     upsert_singleton,
 )
 
-_NEEDS = ("satiety", "energy", "fun", "social", "affection", "mood", "friendship")
+_NEEDS = (
+    "satiety",
+    "energy",
+    "fun",
+    "social",
+    "affection",
+    "hygiene",
+    "mood",
+    "friendship",
+)
 _DAYS = ("friendship_day", "meals_date", "auto_sleep_night", "auto_nap_day")
 _FOOD_NUMBERS = ("remaining_digest_minutes", "awake_hours_since_last_food",
                  "awake_hours_since_main_meal")
