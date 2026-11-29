@@ -82,6 +82,2474 @@
           ]
         }
       ]
+    },
+    {
+      "id": "cat-game-greeting",
+      "event": "game_greeting",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Pfoten bereit. Deine Hand auch?"
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-player-win",
+      "event": "game_player_win",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Diesmal warst du schneller. Ich habe dich natürlich üben lassen."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-companion-win",
+      "event": "game_companion_win",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Sieg für die Pfote. Das war absehbar."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-draw",
+      "event": "game_draw",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Gleichstand. Wir sind eben beide ziemlich gut."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-ttt-greeting",
+      "event": "game_ttt_greeting",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Drei in einer Reihe. Mehr Platz brauche ich zum Gewinnen nicht."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-ttt-player-win",
+      "event": "game_ttt_player_win",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Deine Reihe steht. Ich dulde diesen Triumph."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-ttt-companion-win",
+      "event": "game_ttt_companion_win",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Drei für mich. Sehr hübsch aufgereiht."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-ttt-draw",
+      "event": "game_ttt_draw",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Das Feld ist voll, der Ruhm wird geteilt."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-ttt-mistake",
+      "event": "game_ttt_mistake",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Da war noch ein freies Türchen. Ich bin mal so frei."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-c4-greeting",
+      "event": "game_c4_greeting",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Vier in einer Reihe. Ich behalte meine Pfoten bei mir."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-c4-block",
+      "event": "game_c4_block",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Da wollte ich lang. Dann eben anders."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-c4-blocked",
+      "event": "game_c4_blocked",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Hier ist jetzt meine kleine Straßensperre."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-c4-player-win",
+      "event": "game_c4_player_win",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Vier! Gut gesehen. Ich schaue gleich noch genauer hin."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-c4-companion-win",
+      "event": "game_c4_companion_win",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Meine Vier stehen. Zeit für ein zufriedenes Miau."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-c4-draw",
+      "event": "game_c4_draw",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Kein Platz mehr. Unser Duell bleibt unentschieden."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-mm-greeting",
+      "event": "game_mm_greeting",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du suchst den Farbcode. Ich schaue völlig unschuldig."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-mm-player-win",
+      "event": "game_mm_player_win",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Code geknackt! Du hast dir diesen Sieg verdient."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-mm-companion-win",
+      "event": "game_mm_companion_win",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Mein Geheimnis hat gehalten. Sehr katzenwürdig."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-mm-last",
+      "event": "game_mm_last",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Ein Versuch bleibt. Ich drücke heimlich die Pfoten."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-mm-progress",
+      "event": "game_mm_progress",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Das wird wärmer. Mehr verrate ich nicht."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-mm-snack-done",
+      "event": "game_mm_snack_done",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Das Rätsel ist gelöst. Meine Pfoten machen kurz Pause."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-mm-snack-win",
+      "event": "game_mm_snack_win",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Geschafft! Das war ein feiner Spürsinn."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-mm-spare-key",
+      "event": "game_mm_spare_key",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Diesmal blieb der Code geheim. Ein neuer Versuch wartet."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-quiz-greeting",
+      "event": "game_quiz_greeting",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Zehn Fragen. Ich verspreche, nichts vom Tisch zu schubsen."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-quiz-release",
+      "event": "game_quiz_release",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Jetzt bist du dran. Welche Antwort nimmst du?"
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-quiz-lock",
+      "event": "game_quiz_lock",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Deine Antwort steht. Mal schauen."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-quiz-correct",
+      "event": "game_quiz_correct",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Richtig! Dafür gibt es ein anerkennendes Miau."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-quiz-incorrect",
+      "event": "game_quiz_incorrect",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Knapp daneben. Wir schauen uns die Erklärung an."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-quiz-encourage",
+      "event": "game_quiz_encourage",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Neue Frage, neue Chance. Ich bleibe bei dir."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-quiz-meta",
+      "event": "game_quiz_meta",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Wieder etwas gelernt. Das passt noch zwischen meine Nickerchen."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-quiz-finish",
+      "event": "game_quiz_finish",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Zehn Fragen geschafft. Jetzt darfst du zufrieden schnurren."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-quiz-wait",
+      "event": "game_quiz_wait",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Nimm dir Zeit. Ich verrate keine Lösung."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-bj-welcome",
+      "event": "game_bj_welcome",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Karten auf den Tisch. Meine Pfoten bleiben sichtbar."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-bj-stand",
+      "event": "game_bj_stand",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du bleibst. Dann bin ich an der Reihe."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-bj-reveal",
+      "event": "game_bj_reveal",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Jetzt kommt meine verdeckte Karte dazu."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-bj-wait",
+      "event": "game_bj_wait",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Noch eine Karte oder bleiben? Du entscheidest."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-bj-aside",
+      "event": "game_bj_aside",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Noch eine Runde? Ich habe gerade einen guten Sitzplatz."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-bj-win",
+      "event": "game_bj_win",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Dein Blatt gewinnt. Respekt von der anderen Tischseite."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-bj-loss",
+      "event": "game_bj_loss",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Diese Runde gehört mir. Sehr zufriedenstellend."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-bj-draw",
+      "event": "game_bj_draw",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Gleichstand. Wir teilen uns den Ruhm."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-horoscope-opening",
+      "event": "horoscope_opening",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Mal sehen, was die Sterne heute ins Revier schreiben."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-horoscope-closing",
+      "event": "horoscope_closing",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Die Sterne haben gesprochen. Ich entscheide trotzdem selbst."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-horoscope-comment",
+      "event": "horoscope_comment",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Ich prüfe das bei meinem nächsten Nickerchen."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-greeting",
+      "event": "greeting",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Da bist du ja. Dein Platz neben mir ist noch frei."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-care-request-feed",
+      "event": "care_request_feed",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Mein Napf könnte etwas Gesellschaft vertragen."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-care-request-pet",
+      "event": "care_request_pet",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Hier wäre noch Platz für eine kraulende Hand."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-care-request-play",
+      "event": "care_request_play",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Eine kleine Runde? Meine Pfoten sind bereit."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-care-request-talk",
+      "event": "care_request_talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Erzähl mir etwas. Ich höre sogar mit beiden Ohren zu."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-affection",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Das Kraulen vorhin ist mir noch im Fell geblieben. Angenehm."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "affection"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-food-handover",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast mir etwas gebracht. Sowas merke ich mir, auch ohne großes Miau."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "food.handover"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-food-intake",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "An meine letzte Portion erinnere ich mich noch. Mein Napf ist eine ernste Angelegenheit."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "food.intake"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-blackjack-both_blackjack",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.blackjack.both_blackjack"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-blackjack-companion_blackjack",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.blackjack.companion_blackjack"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-blackjack-companion_bust",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.blackjack.companion_bust"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-blackjack-draw",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.blackjack.draw"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-blackjack-equal_total",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.blackjack.equal_total"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-blackjack-higher_total",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.blackjack.higher_total"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-blackjack-loss",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.blackjack.loss"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-blackjack-player_blackjack",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.blackjack.player_blackjack"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-blackjack-player_bust",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.blackjack.player_bust"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-blackjack-win",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.blackjack.win"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-connect_four-draw",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.connect_four.draw"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-connect_four-loss",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.connect_four.loss"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-connect_four-win",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.connect_four.win"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-cumulative",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unsere Spielrunden bleiben mir im Kopf. Ganz schön viel Pfotentraining."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.cumulative"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-mastermind-draw",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.mastermind.draw"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-mastermind-loss",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.mastermind.loss"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-mastermind-win",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.mastermind.win"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-quiz-completed",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.quiz.completed"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-rock_paper_scissors-draw",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.rock_paper_scissors.draw"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-rock_paper_scissors-draw-hands",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.rock_paper_scissors.draw.hands"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-rock_paper_scissors-loss",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.rock_paper_scissors.loss"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-rock_paper_scissors-loss-hands",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.rock_paper_scissors.loss.hands"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-rock_paper_scissors-win",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.rock_paper_scissors.win"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-rock_paper_scissors-win-hands",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.rock_paper_scissors.win.hands"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-tic_tac_toe-draw",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.tic_tac_toe.draw"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-tic_tac_toe-loss",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.tic_tac_toe.loss"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-game-tic_tac_toe-win",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser letztes Spiel habe ich noch im Kopf. Meine Pfoten üben schon für die nächste Runde."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "game.tic_tac_toe.win"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-long_term-appreciated",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Die gemeinsame Zeit hinterlässt Spuren. Auch bei einer Katze mit eigenem Kopf."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "long_term.appreciated"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-long_term-guarded",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Die gemeinsame Zeit hinterlässt Spuren. Auch bei einer Katze mit eigenem Kopf."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "long_term.guarded"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-long_term-optimistic",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Die gemeinsame Zeit hinterlässt Spuren. Auch bei einer Katze mit eigenem Kopf."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "long_term.optimistic"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-long_term-overlooked",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Die gemeinsame Zeit hinterlässt Spuren. Auch bei einer Katze mit eigenem Kopf."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "long_term.overlooked"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-long_term-trusting",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Die gemeinsame Zeit hinterlässt Spuren. Auch bei einer Katze mit eigenem Kopf."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "long_term.trusting"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-long_term-uncertain",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Die gemeinsame Zeit hinterlässt Spuren. Auch bei einer Katze mit eigenem Kopf."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "long_term.uncertain"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-negative-crowded",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Vorhin war mir etwas zu viel. Eine kleine Pause täte mir gut."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "negative.crowded"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-negative-disrupted",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Vorhin war mir etwas zu viel. Eine kleine Pause täte mir gut."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "negative.disrupted"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-negative-food_monotony",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Vorhin war mir etwas zu viel. Eine kleine Pause täte mir gut."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "negative.food_monotony"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-negative-food_wish_disregarded",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Vorhin war mir etwas zu viel. Eine kleine Pause täte mir gut."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "negative.food_wish_disregarded"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-negative-poking",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Vorhin war mir etwas zu viel. Eine kleine Pause täte mir gut."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "negative.poking"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-negative-withheld",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Vorhin war mir etwas zu viel. Eine kleine Pause täte mir gut."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "negative.withheld"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-poor_care-exhaustion_irritated",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "In letzter Zeit war es etwas knapp mit meiner Versorgung. Lass uns besser auf mich aufpassen."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "poor_care.exhaustion_irritated"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-poor_care-hunger_worn",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "In letzter Zeit war es etwas knapp mit meiner Versorgung. Lass uns besser auf mich aufpassen."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "poor_care.hunger_worn"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-poor_care-lonely",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "In letzter Zeit war es etwas knapp mit meiner Versorgung. Lass uns besser auf mich aufpassen."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "poor_care.lonely"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-poor_care-missing_closeness",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "In letzter Zeit war es etwas knapp mit meiner Versorgung. Lass uns besser auf mich aufpassen."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "poor_care.missing_closeness"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-poor_care-unstimulated",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "In letzter Zeit war es etwas knapp mit meiner Versorgung. Lass uns besser auf mich aufpassen."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "poor_care.unstimulated"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-social-chat",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser Gespräch vorhin ist noch nicht aus meinen Ohren verschwunden."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "social.chat"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-social-content-fact",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Das habe ich mir gemerkt."
+        },
+        {
+          "kind": "text",
+          "content": "{source_quote}"
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "social.content.fact"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-social-content-one_liner",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Das habe ich mir gemerkt."
+        },
+        {
+          "kind": "text",
+          "content": "{source_quote}"
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "social.content.one_liner"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-social-content-quotation",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "An diesen Spruch erinnere ich mich."
+        },
+        {
+          "kind": "text",
+          "content": "{source_quote}"
+        },
+        {
+          "kind": "text",
+          "content": "{source_author}"
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "social.content.quotation"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-social-content-two_part",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Diese Frage ist mir hängen geblieben."
+        },
+        {
+          "kind": "text",
+          "content": "{source_setup}"
+        },
+        {
+          "kind": "text",
+          "content": "{source_punchline}"
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "social.content.two_part"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-social-fact",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser Gespräch vorhin ist noch nicht aus meinen Ohren verschwunden."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "social.fact"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-social-single",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser Gespräch vorhin ist noch nicht aus meinen Ohren verschwunden."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "social.single"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-social-twopart",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Unser Gespräch vorhin ist noch nicht aus meinen Ohren verschwunden."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "social.twopart"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-talk-wish",
+      "event": "talk",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Ich hatte da noch einen Wunsch."
+        },
+        {
+          "kind": "text",
+          "content": "{wish_text}"
+        },
+        {
+          "kind": "text",
+          "content": "Den darfst du dir ruhig merken."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "presentation": "story",
+      "conditions": [
+        {
+          "conversation_topics": [
+            "wish"
+          ]
+        }
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-affection-low",
+      "event": "click_affection_low",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast meine Aufmerksamkeit. Geh sorgsam damit um."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-after-work",
+      "event": "click_after_work",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast meine Aufmerksamkeit. Geh sorgsam damit um."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-at-ease",
+      "event": "click_at_ease",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast meine Aufmerksamkeit. Geh sorgsam damit um."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-boundary",
+      "event": "click_boundary",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Eine Pfote auf Abstand, bitte. Das wird mir gerade zu viel."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-during-work",
+      "event": "click_during_work",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast meine Aufmerksamkeit. Geh sorgsam damit um."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-flustered",
+      "event": "click_flustered",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast meine Aufmerksamkeit. Geh sorgsam damit um."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-last-word",
+      "event": "click_last_word",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast meine Aufmerksamkeit. Geh sorgsam damit um."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-left",
+      "event": "click_left",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Miau? Ich bin hier. Das hattest du bemerkt, hm?"
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-lonely",
+      "event": "click_lonely",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast meine Aufmerksamkeit. Geh sorgsam damit um."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-night",
+      "event": "click_night",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast meine Aufmerksamkeit. Geh sorgsam damit um."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-notice",
+      "event": "click_notice",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Miau? Ich bin hier. Das hattest du bemerkt, hm?"
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-notice-playful",
+      "event": "click_notice_playful",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast meine Aufmerksamkeit. Geh sorgsam damit um."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-notice-withdrawn",
+      "event": "click_notice_withdrawn",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast meine Aufmerksamkeit. Geh sorgsam damit um."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-right",
+      "event": "click_right",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast meine Aufmerksamkeit. Geh sorgsam damit um."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-sleepy",
+      "event": "click_sleepy",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast meine Aufmerksamkeit. Geh sorgsam damit um."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-tease",
+      "event": "click_tease",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast meine Aufmerksamkeit. Geh sorgsam damit um."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-tease-more",
+      "event": "click_tease_more",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast meine Aufmerksamkeit. Geh sorgsam damit um."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-weary",
+      "event": "click_weary",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast meine Aufmerksamkeit. Geh sorgsam damit um."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-withdrawn",
+      "event": "click_withdrawn",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast meine Aufmerksamkeit. Geh sorgsam damit um."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-withdrawn-boundary",
+      "event": "click_withdrawn_boundary",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast meine Aufmerksamkeit. Geh sorgsam damit um."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-work-boundary",
+      "event": "click_work_boundary",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast meine Aufmerksamkeit. Geh sorgsam damit um."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-click-work-repeat",
+      "event": "click_work_repeat",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast meine Aufmerksamkeit. Geh sorgsam damit um."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-rapid-click",
+      "event": "rapid_click",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Eine Pfote auf Abstand, bitte. Das wird mir gerade zu viel."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-sleep-click",
+      "event": "sleep_click",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Psst. Meine Träume sind noch nicht fertig."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-blackjack-greeting",
+      "event": "game_blackjack_greeting",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Die Karten warten. Meine Pfoten auch."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-quiz-rolebreak",
+      "event": "game_quiz_rolebreak",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Die Frage ist beantwortet. Eine kleine Denkpause darf sein."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-round-companion-win",
+      "event": "game_round_companion_win",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Diese Runde geht an mich. Ein zufriedenes Miau."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-round-draw",
+      "event": "game_round_draw",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Gleichstand. Wir teilen uns den Ruhm."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-round-player-win",
+      "event": "game_round_player_win",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Deine Runde. Gut gespielt!"
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-ttt-balanced",
+      "event": "game_ttt_balanced",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Noch ist alles offen. Ich schaue genau hin."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-ttt-block",
+      "event": "game_ttt_block",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Da muss ich eine kleine Sperre setzen."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-ttt-finish",
+      "event": "game_ttt_finish",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Diese Reihe könnte etwas werden."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-ttt-forced-companion",
+      "event": "game_ttt_forced_companion",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Ich habe einen Weg entdeckt. Meine Pfote bleibt dran."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-ttt-forced-player",
+      "event": "game_ttt_forced_player",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Du hast dir eine starke Stellung gebaut."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-ttt-fork",
+      "event": "game_ttt_fork",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Zwei Wege auf einmal. Das sieht interessant aus."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-ttt-mistake-draw",
+      "event": "game_ttt_mistake_draw",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Da war mehr drin. Das Feld wird langsam eng."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-ttt-player-threat",
+      "event": "game_ttt_player_threat",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Deine Reihe muss ich im Blick behalten."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "cat-game-ttt-threat",
+      "event": "game_ttt_threat",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Da liegt eine kleine Gelegenheit für mich."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": [],
+      "cooldown_seconds": 0
     }
   ]
 }

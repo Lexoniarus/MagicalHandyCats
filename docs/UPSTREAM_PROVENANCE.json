@@ -2,7 +2,7 @@
   "source_repository": "https://github.com/Lexoniarus/aiko-desktop-pet",
   "source_commit": "172309c77f2d71f99970aade8c47f2c345a8bb1e",
   "source_branch": "feature/shared-room-pwa",
-  "selection": "Full pet, application, world and games rule packages with transitive storage dependencies; two portable care presentation modules selected separately. Native/UI/browser hosts, web frontend, artwork and authored Aiko dialogue corpus excluded.",
+  "selection": "Full pet, application, world and games rule packages with storage dependencies; portable game/social/book/reaction flows and their selected content/adapters/tests. Adapted into a headless cat host. Native UI, browser transport, visible frontend, artwork and Aiko personality dialogue excluded.",
   "files": [
     {
       "source_path": "aiko_pet/__init__.py",
@@ -1573,6 +1573,281 @@
       "target_path": "magical_handy_cats/presentation/german_object_phrases.py",
       "source_sha256": "0777703e04b57ac03f1bb3363acb9c6f449dcf283281f6967d1b3d76baddf28b",
       "adaptation": "Portable German effect formatter; relative imports adjusted and Aiko animation mapping excluded."
+    },
+    {
+      "source_path": "aiko_pet/frontend/games/blackjack_commentary.py",
+      "target_path": "magical_handy_cats/interaction/games/blackjack_commentary.py",
+      "source_sha256": "762ab4b0ebb952c6be09ef5e47d97e7492448c86b0d4626fe7f208c0105ded85"
+    },
+    {
+      "source_path": "aiko_pet/frontend/games/blackjack_sequence.py",
+      "target_path": "magical_handy_cats/interaction/games/blackjack_sequence.py",
+      "source_sha256": "d55aa146c068dc7dbf6c2d6a5c586c341fd3114c6ebb7f2c86affe76aa04aa1b"
+    },
+    {
+      "source_path": "aiko_pet/frontend/games/connect_four_sequence.py",
+      "target_path": "magical_handy_cats/interaction/games/connect_four_sequence.py",
+      "source_sha256": "8c10789a0cb85a7262c268ea6b2f048e87184fd0d305bccb26faef54a45901c2"
+    },
+    {
+      "source_path": "aiko_pet/frontend/games/deferred_executor.py",
+      "target_path": "magical_handy_cats/interaction/games/deferred_executor.py",
+      "source_sha256": "d146dc830b1bba22692eb7b74a5351bbdf93051bf9e46afe1450eab73d2e2e3f"
+    },
+    {
+      "source_path": "aiko_pet/frontend/games/game_commentary.py",
+      "target_path": "magical_handy_cats/interaction/games/game_commentary.py",
+      "source_sha256": "7a27fe9b38f9dbcfe9fddfa17227ff3ea5d933eee1b3fadd441c75b980ac3d24"
+    },
+    {
+      "source_path": "aiko_pet/frontend/games/mastermind_sequence.py",
+      "target_path": "magical_handy_cats/interaction/games/mastermind_sequence.py",
+      "source_sha256": "4fc41e3d5da39efbec03bf82b786bca3825e27002feefe5fc8942ad52961d522"
+    },
+    {
+      "source_path": "aiko_pet/frontend/games/pacing.py",
+      "target_path": "magical_handy_cats/interaction/games/pacing.py",
+      "source_sha256": "39b0304b9b4807fe6e25141839cd6a4eac4487ea46cb3a557fa470c9285bdd89"
+    },
+    {
+      "source_path": "aiko_pet/frontend/games/quiz_sequence.py",
+      "target_path": "magical_handy_cats/interaction/games/quiz_sequence.py",
+      "source_sha256": "71e1b02e8c4494393b802cbeb1328904dc69a7d4762d59c78a4cd75c743dc3f6"
+    },
+    {
+      "source_path": "aiko_pet/frontend/games/rock_paper_scissors_dialogue.py",
+      "target_path": "magical_handy_cats/interaction/games/rock_paper_scissors_dialogue.py",
+      "source_sha256": "a8e22d8947343111cdde69041859d968c5c5155de18c8d006acfdcbf9339239d"
+    },
+    {
+      "source_path": "aiko_pet/frontend/games/rock_paper_scissors_sequence.py",
+      "target_path": "magical_handy_cats/interaction/games/rock_paper_scissors_sequence.py",
+      "source_sha256": "c6fdcb5ca1dee11e312fbeab6593e8256f199f8d436aa9299dc5cba24836f796"
+    },
+    {
+      "source_path": "aiko_pet/frontend/games/session.py",
+      "target_path": "magical_handy_cats/interaction/games/session.py",
+      "source_sha256": "3180a6170e8f71fe3880c41916982a4416366f5ddbe560f5a3c869cfa1c01c2a"
+    },
+    {
+      "source_path": "aiko_pet/frontend/games/tic_tac_toe_sequence.py",
+      "target_path": "magical_handy_cats/interaction/games/tic_tac_toe_sequence.py",
+      "source_sha256": "b3ffd35c307662c6848ba181e7d64a104766c8c89038787b83af9913482e0b40"
+    },
+    {
+      "source_path": "aiko_pet/frontend/games/__init__.py",
+      "target_path": "magical_handy_cats/interaction/games/__init__.py",
+      "source_sha256": "1944cd9565ab664212721cdc0dcc5711b72b9b5165a33b5bddb5b3004ec05fae"
+    },
+    {
+      "source_path": "aiko_pet/frontend/playback.py",
+      "target_path": "magical_handy_cats/interaction/playback.py",
+      "source_sha256": "c6335ed123a404a84a3df2e4f74a64711c59307242cb45103afa69cfa90da691"
+    },
+    {
+      "source_path": "aiko_pet/frontend/social.py",
+      "target_path": "magical_handy_cats/interaction/social.py",
+      "source_sha256": "58b0c708b05d77b0d4c7f0795331ee6f399370c80164a31b4665a5268c0fc760"
+    },
+    {
+      "source_path": "aiko_pet/frontend/book.py",
+      "target_path": "magical_handy_cats/interaction/book.py",
+      "source_sha256": "0713e6b87ff171e9eb2f9886f9ca6350967ac85e8ba8e57484c70718ffc0af7d"
+    },
+    {
+      "source_path": "aiko_pet/frontend/room_communication.py",
+      "target_path": "magical_handy_cats/interaction/room_communication.py",
+      "source_sha256": "df4b9e848e1ef6aa25895924ffeb248e221d5d7ac7362766e7d3f2778bc15377"
+    },
+    {
+      "source_path": "aiko_pet/frontend/room_playback.py",
+      "target_path": "magical_handy_cats/interaction/room_playback.py",
+      "source_sha256": "f3593ae418d543575712e559ecadfc7ca1b43b98a7f913c70db041ebb02f4087"
+    },
+    {
+      "source_path": "aiko_pet/infrastructure/local_jokes.py",
+      "target_path": "magical_handy_cats/infrastructure/local_jokes.py",
+      "source_sha256": "871c5dca1beec10f354370ae3dd7094495781ce0e382c1e59f491fc2acc6bc31"
+    },
+    {
+      "source_path": "aiko_pet/infrastructure/astronomy.py",
+      "target_path": "magical_handy_cats/infrastructure/astronomy.py",
+      "source_sha256": "b91fd4a556602a008445d862d5b34b1917ddc749fad60558a267b3f670b71df8"
+    },
+    {
+      "source_path": "aiko_pet/infrastructure/horoscope_catalogue.py",
+      "target_path": "magical_handy_cats/infrastructure/horoscope_catalogue.py",
+      "source_sha256": "83f429e66c917189281e331e0f7e3745d0d58ada5743c5be210345d9f75bf913"
+    },
+    {
+      "source_path": "aiko_pet/infrastructure/social_api.py",
+      "target_path": "magical_handy_cats/infrastructure/social_api.py",
+      "source_sha256": "f77c3c50a68e6b696e178f8a88d0cc2e42f0b90c7ff11b4ccc86c3eaf5436c33"
+    },
+    {
+      "source_path": "aiko_pet/data/horoscope/de/change.json",
+      "target_path": "magical_handy_cats/data/horoscope/de/change.json",
+      "source_sha256": "1f66376f866dbfe53fd72728cb76e6e921c6b2ca07b0513746da817b4396911a"
+    },
+    {
+      "source_path": "aiko_pet/data/horoscope/de/encounter.json",
+      "target_path": "magical_handy_cats/data/horoscope/de/encounter.json",
+      "source_sha256": "f587f74e7258ce021356d417c660a1b45e75f1a92d0f469142f2da6360c82d4b"
+    },
+    {
+      "source_path": "aiko_pet/data/horoscope/de/exchange.json",
+      "target_path": "magical_handy_cats/data/horoscope/de/exchange.json",
+      "source_sha256": "6931ce14f54fd9b8b8bbfa651b4c08cbf86cebe9f3bab019e183bb2588809c78"
+    },
+    {
+      "source_path": "aiko_pet/data/horoscope/de/friendship.json",
+      "target_path": "magical_handy_cats/data/horoscope/de/friendship.json",
+      "source_sha256": "264445ccca7f393015ed28438b8c0b0162cab8425d1023309237c1eee77c6343"
+    },
+    {
+      "source_path": "aiko_pet/data/horoscope/de/goals.json",
+      "target_path": "magical_handy_cats/data/horoscope/de/goals.json",
+      "source_sha256": "66aba50375ff73d43e084e345c26076d8f68b018f4c633ce39617ffdc317c362"
+    },
+    {
+      "source_path": "aiko_pet/data/horoscope/de/home.json",
+      "target_path": "magical_handy_cats/data/horoscope/de/home.json",
+      "source_sha256": "7b098551a12867ef8d24c6cacaff127e7d32c0659a24ac7a54afbff72648f239"
+    },
+    {
+      "source_path": "aiko_pet/data/horoscope/de/index.json",
+      "target_path": "magical_handy_cats/data/horoscope/de/index.json",
+      "source_sha256": "ecb6cdbd0b6e483225eabd95d8b2934867ef951b87998dda9e04b294b2a2a1e8"
+    },
+    {
+      "source_path": "aiko_pet/data/horoscope/de/perspective.json",
+      "target_path": "magical_handy_cats/data/horoscope/de/perspective.json",
+      "source_sha256": "2f09087eef2ff2060775e238dc20c8968f1cd5eb3e174799751116b0e42558a6"
+    },
+    {
+      "source_path": "aiko_pet/data/horoscope/de/play.json",
+      "target_path": "magical_handy_cats/data/horoscope/de/play.json",
+      "source_sha256": "7a13a1b3eb513558e4198118d7daaa3278e2b182b59f0e7ed3700ee07eb95924"
+    },
+    {
+      "source_path": "aiko_pet/data/horoscope/de/resources.json",
+      "target_path": "magical_handy_cats/data/horoscope/de/resources.json",
+      "source_sha256": "a4076d264b38c0515b9b2320d3bea2aabe415ba0b8e47054b356b1f26e6debca"
+    },
+    {
+      "source_path": "aiko_pet/data/horoscope/de/rest.json",
+      "target_path": "magical_handy_cats/data/horoscope/de/rest.json",
+      "source_sha256": "8c16231158a13a1bd87a4bcb7a7f0d8e69b9b6db3dcf7270028f62a9145948ee"
+    },
+    {
+      "source_path": "aiko_pet/data/horoscope/de/routine.json",
+      "target_path": "magical_handy_cats/data/horoscope/de/routine.json",
+      "source_sha256": "b6b67b53106f83355430558f6386298fb2b3d55be1965e170d5169e676d2d598"
+    },
+    {
+      "source_path": "aiko_pet/data/horoscope/de/self.json",
+      "target_path": "magical_handy_cats/data/horoscope/de/self.json",
+      "source_sha256": "1cd324aca149414b0e461331b965531b8d8ace4d0a89c02145ba21caeb46f6c9"
+    },
+    {
+      "source_path": "aiko_pet/data/pyjokes.de.review.json",
+      "target_path": "magical_handy_cats/data/pyjokes.de.review.json",
+      "source_sha256": "45c115d80b6fb2ee99caf3bbc02823d840b9dc08531d38038af52a07fc05e835"
+    },
+    {
+      "source_path": "aiko_pet/frontend/view_models/game_models.py",
+      "target_path": "magical_handy_cats/interaction/view_models/game_models.py",
+      "source_sha256": "5c339739e6ef5f1c11eeab4bce6d4eaece728cd3e564f20c6c1c52565858ec59"
+    },
+    {
+      "source_path": "aiko_pet/frontend/view_models/mastermind_models.py",
+      "target_path": "magical_handy_cats/interaction/view_models/mastermind_models.py",
+      "source_sha256": "032a4e9fa2a4b04c4a56e397ec5642735e9567ba4dfc650e2d20865702c83b88"
+    },
+    {
+      "source_path": "aiko_pet/data/quiz.de.json",
+      "target_path": "magical_handy_cats/data/quiz.de.json",
+      "source_sha256": "c3bb81ba1072dea45470d4182fb71987cb5aa49f707a05cd8cb296b2e3173205"
+    },
+    {
+      "source_path": "tests/test_connect_four_sequence.py",
+      "target_path": "tests/test_connect_four_sequence.py",
+      "source_sha256": "83200aa890c614b5925b269d4029fe9cd7d1a74f8c41f77ff06a1183d55b407f"
+    },
+    {
+      "source_path": "tests/test_blackjack_sequence.py",
+      "target_path": "tests/test_blackjack_sequence.py",
+      "source_sha256": "52ea33d1334a933ac56bd6ab68d7145221baf7a443c22af232385993e9d0749d"
+    },
+    {
+      "source_path": "tests/test_mastermind_sequence.py",
+      "target_path": "tests/test_mastermind_sequence.py",
+      "source_sha256": "ded9a18ba68e7f7afb8230c8a630f55c97e888a44e7b7fc4cf7391f987e71b6c"
+    },
+    {
+      "source_path": "tests/test_rock_paper_scissors_sequence.py",
+      "target_path": "tests/test_rock_paper_scissors_sequence.py",
+      "source_sha256": "195ebe1d06141dd4a727c6cdd68ae69c4f97e8ec4cf921219c367a7ba32a9ab3"
+    },
+    {
+      "source_path": "tests/test_tic_tac_toe_sequence.py",
+      "target_path": "tests/test_tic_tac_toe_sequence.py",
+      "source_sha256": "b843397d0fac3eac664220114c5a58749ca1bb8c17ec44467b4e4766ba58a558"
+    },
+    {
+      "source_path": "tests/test_quiz_pacing.py",
+      "target_path": "tests/test_quiz_pacing.py",
+      "source_sha256": "6666ac17ab6ed92845b9eac544fdbad30f77a40543f77816df030289f397123f"
+    },
+    {
+      "source_path": "tests/test_reaction_playback.py",
+      "target_path": "tests/test_reaction_playback.py",
+      "source_sha256": "25aae1443ecc5615b0f3b1b377fd39ea42edeb1d5fa7769fd05b9c932e7a1d21"
+    },
+    {
+      "source_path": "tests/test_social_api.py",
+      "target_path": "tests/test_social_api.py",
+      "source_sha256": "ebe14dc4814bc3719111c3fe9b4aec4ed7e38e7281376512752a44fb26769195"
+    },
+    {
+      "source_path": "tests/test_social_coordinator.py",
+      "target_path": "tests/test_social_coordinator.py",
+      "source_sha256": "f73fcc90057ddbac7e4cf8f4880c0cf2a268b4d1d1a150e231b4239ca387043b"
+    },
+    {
+      "source_path": "tests/test_social_runtime.py",
+      "target_path": "tests/test_social_runtime.py",
+      "source_sha256": "36cfc46d7a3277417c1fa9dc92a45e27b3bd0dce3cc7959ebd346e17734dac54"
+    },
+    {
+      "source_path": "tests/test_social_requests.py",
+      "target_path": "tests/test_social_requests.py",
+      "source_sha256": "d8ef2a8bd02aadf3eb221e2edfd98c0bdb56a5752dec6157b92ddebc6d150337"
+    },
+    {
+      "source_path": "tools/reaction_test_support.py",
+      "target_path": "tests/sequence_support.py",
+      "source_sha256": "243273ab51d245959b531457a606bcda5c7ce8ab28cd2ef89a4ac4baa1cb5945"
+    },
+    {
+      "source_path": "tests/support/games.py",
+      "target_path": "tests/support/games.py",
+      "source_sha256": "9b1601dd0f44233ec801c982cf93bc85637abad803a6d8d2f36427bbe211ede6"
+    },
+    {
+      "source_path": "tests/support/payloads.py",
+      "target_path": "tests/support/payloads.py",
+      "source_sha256": "b408a119749653a82728777bbc88295ba8751fbf80c49509507df274cd8885ba"
+    },
+    {
+      "source_path": "tests/support/social.py",
+      "target_path": "tests/support/social.py",
+      "source_sha256": "abebc67832943b37073e5bff01583522b316fb5f4933d10e25eb16476be6b8f5"
+    },
+    {
+      "source_path": "tools/persistence_test_support.py",
+      "target_path": "tests/persistence_support.py",
+      "source_sha256": "006e8708b1266b9391ddc8dc1fda6e4176ae84b226f754e2f511d11c730fe23f"
     }
   ],
   "derivation": {
