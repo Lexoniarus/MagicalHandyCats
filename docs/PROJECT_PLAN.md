@@ -1,14 +1,16 @@
 # MagicalHandyCats project plan
 
-As of November 29, 2026, the authorized work covers workspace setup, the Git
-repository and planning documentation. Application implementation remains
-deferred. Product decisions below are established; delivery phases describe
-future work.
+As of November 29, 2026, the user has authorized core transfer, derivation and
+refactoring. The headless backend foundation is implemented; its scope and
+verification are recorded in [CORE_TRANSFER.md](CORE_TRANSFER.md). The visible
+frontend and detailed cat interaction design remain future work.
+Product decisions below are established; delivery phases describe the overall
+product sequence.
 
 ## Product and core continuity
 
 MagicalHandyCats is an independent product with its own releases and saves.
-It will retain the existing core from Aiko Shared Room PWA, together with its
+It retains the existing core from Aiko Shared Room PWA, together with its
 object-oriented architecture, coding standards, working instructions and
 relevant tests. The core may evolve independently after the transfer.
 
@@ -116,6 +118,10 @@ The result is an agreed character/frontend scope and an adaptation map for the
 retained core. Assets alone do not define new needs, currencies or mechanics.
 
 ### Phase 2 Transfer the existing core and engineering foundation
+
+The initial backend derivation is implemented. The transfer record identifies
+retained owners, explicit refactors, available host operations and remaining
+product adaptation work.
 
 - Transfer the existing core, its required dependencies and relevant tests.
 - Preserve the state owners, domain contracts and established behavior baseline.

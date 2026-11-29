@@ -2,11 +2,11 @@
 
 ## Current scope
 
-This repository contains planning only. The authorized setup consists of the
-workspace directories, Git repository and English planning documentation.
-Do not implement the application, transfer Aiko core code or import runtime
-assets until the user requests implementation. A later explicit request
-authorizes its stated scope without an extra approval step from this file.
+The user has authorized core transfer, derivation, refactoring and cat-specific
+backend adaptation. The repository now contains the derived headless backend.
+Preserve that scope: the portrait frontend, item interaction design, timed
+animation playback and PWA publication remain separate work. A later explicit
+request authorizes its stated scope without an extra approval step from this file.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md),
 [the project plan](docs/PROJECT_PLAN.md),
@@ -43,9 +43,9 @@ CONTRIBUTING.md is the canonical local guide for these inherited standards.
 - Work in focused branches and cohesive English commits. Follow the PR/review
   workflow in CONTRIBUTING.md; never force-push main.
 
-These standards are adopted now. Executable tool configuration and tests are
-deferred with the application code, so this planning repository has no
-application checks to run yet.
+These standards are active. Run python tools/check.py for the implemented
+backend gates and headless tests. Read docs/CORE_TRANSFER.md, docs/ARCHITECTURE.md
+and docs/TESTING.md for current implementation and verification boundaries.
 
 ## Product decisions
 

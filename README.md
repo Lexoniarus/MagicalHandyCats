@@ -11,9 +11,15 @@ specific behavior will be adapted to the cat and the available artwork.
 
 ## Project status
 
-As of November 29, 2026, this repository contains planning and working
-instructions. Core code, runtime assets and build configurations have not been
-transferred. Application implementation remains deferred.
+As of November 29, 2026, the repository contains the derived headless backend.
+The existing care, time, relationship, wish, object and game rules are retained
+with relevant storage dependencies and regression tests. The cat host has its
+own dialogue source, save identity and Pochi capability configuration.
+
+See [the transfer record](docs/CORE_TRANSFER.md),
+[backend architecture](docs/ARCHITECTURE.md) and [testing](docs/TESTING.md).
+The visible portrait frontend, item/feeding interaction design, timed animation
+playback and PWA delivery remain future work. Purchased artwork is not in Git.
 
 ## Engineering standards and language
 
@@ -51,11 +57,11 @@ Existing local directory and vendor filenames are preserved as source paths.
 
 ## Source baseline
 
-The planned source is
+The transfer source is
 [Aiko Shared Room PWA at commit 172309c7](https://github.com/Lexoniarus/aiko-desktop-pet/tree/172309c77f2d71f99970aade8c47f2c345a8bb1e),
 branch `feature/shared-room-pwa`.
 
-The transfer will preserve the existing core and its relevant tests. Cat-specific
-content, presentation and behavior changes will be tracked separately.
+The transfer preserves the existing core and its relevant tests. Cat-specific
+content, presentation and behavior changes are tracked separately.
 MagicalHandyCats has independent saves and releases; its core may evolve
 independently after the transfer.
