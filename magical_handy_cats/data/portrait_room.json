@@ -1,0 +1,481 @@
+{
+  "version": 1,
+  "coordinateSystem": {
+    "width": 180,
+    "depth": 132,
+    "floorTop": 188,
+    "projection": "y = 188 + depth - elevation",
+    "floorPolygon": [
+      [
+        0,
+        22
+      ],
+      [
+        22,
+        0
+      ],
+      [
+        158,
+        0
+      ],
+      [
+        180,
+        22
+      ],
+      [
+        180,
+        132
+      ],
+      [
+        0,
+        132
+      ]
+    ]
+  },
+  "measurement": "Original Catroompaid source pixels at 0.70; support extents exclude tapered corners. Footprint radii 8 by 3; low lying pose is Dead2 frame4 (33.6 by16.8 logical alpha envelope). Top sitting is Chilling (28 by32.2). Intermediate levels never admit standing/turning or full settling when ceiling clearance is insufficient.",
+  "obstacles": [
+    [
+      "plant",
+      158,
+      12,
+      172,
+      22
+    ],
+    [
+      "bed",
+      100,
+      50,
+      172,
+      78
+    ],
+    [
+      "food_bowl",
+      65,
+      112,
+      95,
+      126
+    ],
+    [
+      "water_bowl",
+      100,
+      112,
+      130,
+      126
+    ]
+  ],
+  "supports": [
+    {
+      "id": "floor",
+      "station": "floor",
+      "point": [
+        84,
+        50,
+        0
+      ],
+      "halfWidth": 8,
+      "halfDepth": 3,
+      "clearance": 100,
+      "poses": [
+        "idle",
+        "chilling",
+        "dead_2",
+        "happy"
+      ],
+      "approach": [
+        84,
+        50,
+        0
+      ]
+    },
+    {
+      "id": "food",
+      "station": "food",
+      "point": [
+        86.7,
+        104.2,
+        0
+      ],
+      "halfWidth": 16,
+      "halfDepth": 4,
+      "clearance": 70,
+      "poses": [
+        "happy"
+      ],
+      "approach": [
+        80,
+        99,
+        0
+      ],
+      "occlusion": "bowl_then_whole_cat"
+    },
+    {
+      "id": "water",
+      "station": "water",
+      "point": [
+        121.7,
+        104.2,
+        0
+      ],
+      "halfWidth": 16,
+      "halfDepth": 4,
+      "clearance": 70,
+      "poses": [
+        "happy"
+      ],
+      "approach": [
+        115,
+        99,
+        0
+      ],
+      "occlusion": "bowl_then_whole_cat"
+    },
+    {
+      "id": "bed",
+      "station": "bed",
+      "point": [
+        135.4,
+        70,
+        8.2
+      ],
+      "halfWidth": 30,
+      "halfDepth": 14,
+      "clearance": 60,
+      "poses": [
+        "sleeping",
+        "chilling",
+        "dead_2"
+      ],
+      "approach": [
+        145,
+        90,
+        0
+      ],
+      "occlusion": "bed_front"
+    },
+    {
+      "id": "toy",
+      "station": "toy",
+      "point": [
+        28,
+        110,
+        0
+      ],
+      "halfWidth": 12,
+      "halfDepth": 5,
+      "clearance": 60,
+      "poses": [
+        "idle",
+        "attack"
+      ],
+      "approach": [
+        28,
+        110,
+        0
+      ]
+    },
+    {
+      "id": "brush",
+      "station": "brush",
+      "point": [
+        84,
+        50,
+        0
+      ],
+      "halfWidth": 16,
+      "halfDepth": 6,
+      "clearance": 80,
+      "poses": [
+        "chilling",
+        "tickle"
+      ],
+      "approach": [
+        84,
+        50,
+        0
+      ]
+    }
+  ],
+  "variants": {
+    "perch": {
+      "sourceCrop": [
+        582,
+        16,
+        667,
+        191
+      ],
+      "origin": [
+        2,
+        152.5
+      ],
+      "scale": 0.7,
+      "obstacles": [
+        [
+          "tree",
+          7,
+          60,
+          58,
+          87
+        ]
+      ],
+      "supports": [
+        {
+          "id": "tree_entry",
+          "station": "tree",
+          "point": [
+            73,
+            89,
+            0
+          ],
+          "halfWidth": 8,
+          "halfDepth": 3,
+          "clearance": 100,
+          "poses": [
+            "idle"
+          ],
+          "approach": [
+            73,
+            89,
+            0
+          ]
+        },
+        {
+          "id": "tree_base",
+          "station": "tree",
+          "point": [
+            31.75,
+            83,
+            3.7
+          ],
+          "halfWidth": 18,
+          "halfDepth": 7,
+          "clearance": 26,
+          "poses": [
+            "lying"
+          ],
+          "approach": [
+            73,
+            89,
+            0
+          ],
+          "occlusion": "tree_base_front",
+          "foregroundRow": 164
+        },
+        {
+          "id": "tree_lower",
+          "station": "tree",
+          "point": [
+            31.75,
+            83,
+            37.3
+          ],
+          "halfWidth": 18,
+          "halfDepth": 7,
+          "clearance": 21,
+          "poses": [
+            "lying"
+          ],
+          "approach": [
+            73,
+            89,
+            0
+          ],
+          "occlusion": "tree_lower_front",
+          "foregroundRow": 116
+        },
+        {
+          "id": "tree_middle",
+          "station": "tree",
+          "point": [
+            31.75,
+            83,
+            63.9
+          ],
+          "halfWidth": 18,
+          "halfDepth": 7,
+          "clearance": 30,
+          "poses": [
+            "lying",
+            "dead_2"
+          ],
+          "approach": [
+            73,
+            89,
+            0
+          ],
+          "occlusion": "tree_middle_front",
+          "foregroundRow": 78
+        },
+        {
+          "id": "tree_top",
+          "station": "tree",
+          "point": [
+            31.75,
+            83,
+            102.4
+          ],
+          "halfWidth": 24,
+          "halfDepth": 7,
+          "clearance": 100,
+          "poses": [
+            "chilling",
+            "lying",
+            "dead_2"
+          ],
+          "approach": [
+            73,
+            89,
+            0
+          ],
+          "occlusion": "tree_top_front",
+          "foregroundRow": 23
+        }
+      ],
+      "edges": [
+        [
+          "tree_entry",
+          "tree_base"
+        ],
+        [
+          "tree_base",
+          "tree_lower"
+        ],
+        [
+          "tree_lower",
+          "tree_middle"
+        ],
+        [
+          "tree_middle",
+          "tree_top"
+        ]
+      ]
+    },
+    "stairs": {
+      "sourceCrop": [
+        559,
+        225,
+        670,
+        383
+      ],
+      "origin": [
+        4,
+        164.4
+      ],
+      "scale": 0.7,
+      "obstacles": [
+        [
+          "tree",
+          7,
+          51,
+          68,
+          87
+        ]
+      ],
+      "supports": [
+        {
+          "id": "tree_entry",
+          "station": "tree",
+          "point": [
+            83,
+            91,
+            0
+          ],
+          "halfWidth": 8,
+          "halfDepth": 3,
+          "clearance": 100,
+          "poses": [
+            "idle"
+          ],
+          "approach": [
+            83,
+            91,
+            0
+          ]
+        },
+        {
+          "id": "tree_step",
+          "station": "tree",
+          "point": [
+            68,
+            83,
+            12.8
+          ],
+          "halfWidth": 9,
+          "halfDepth": 5,
+          "clearance": 70,
+          "poses": [
+            "transit"
+          ],
+          "approach": [
+            83,
+            91,
+            0
+          ],
+          "occlusion": "stairs_step_front",
+          "foregroundRow": 134
+        },
+        {
+          "id": "tree_lower",
+          "station": "tree",
+          "point": [
+            31.5,
+            65,
+            22.1
+          ],
+          "halfWidth": 23,
+          "halfDepth": 8,
+          "clearance": 37,
+          "poses": [
+            "chilling",
+            "lying",
+            "dead_2"
+          ],
+          "approach": [
+            83,
+            91,
+            0
+          ],
+          "occlusion": "stairs_lower_front",
+          "foregroundRow": 95
+        },
+        {
+          "id": "tree_top",
+          "station": "tree",
+          "point": [
+            31.5,
+            65,
+            72.5
+          ],
+          "halfWidth": 23,
+          "halfDepth": 8,
+          "clearance": 100,
+          "poses": [
+            "chilling",
+            "lying",
+            "dead_2"
+          ],
+          "approach": [
+            83,
+            91,
+            0
+          ],
+          "occlusion": "stairs_top_front",
+          "foregroundRow": 23
+        }
+      ],
+      "edges": [
+        [
+          "tree_entry",
+          "tree_step"
+        ],
+        [
+          "tree_step",
+          "tree_lower"
+        ],
+        [
+          "tree_lower",
+          "tree_top"
+        ]
+      ]
+    }
+  }
+}
