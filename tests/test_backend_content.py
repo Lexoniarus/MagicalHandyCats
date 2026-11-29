@@ -222,6 +222,21 @@ class BackendContentTests(unittest.TestCase):
                 session.update_settings(zodiac_sign=sign)
                 self.assertTrue(session.read_horoscope())
 
+    def test_expired_unfinished_book_does_not_break_ticks_after_reopening(self) -> None:
+        self.session.update_settings(zodiac_sign="aries", spontaneous_talk=False)
+        self.assertTrue(self.session.read_horoscope())
+        self.clock.advance(86400)
+        self.session.tick()
+        history = self.session.horoscope_snapshot()
+        self.assertFalse(history.days[0].completed)
+        self.session = self.open_session()
+        # Terminal World objects are omitted from the saved physical stock;
+        # their allocated identities can still be bound in reading history.
+        self.assertFalse(self.session.world_snapshot().objects)
+        self.session.tick()
+        self.session.tick()
+        self.assertEqual(self.session.horoscope_snapshot(), history)
+
     def test_close_releases_workers_and_rejects_further_mutations(self) -> None:
         self.session.close()
         self.session.close()

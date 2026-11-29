@@ -219,9 +219,11 @@ class CatContent:
         self.activate()
         self.runtime.poll()
         now = self._inputs().wall_time
+        objects = {item.instance_id: item for item in self._world.snapshot().objects}
         for book in self.horoscope.obsolete_books():
-            item = self._world.get(book)
-            if item.expires_at is None and item.state not in (
+            item = objects.get(book)
+            # Saved reading history may retain a legitimately retired identity.
+            if item is not None and item.expires_at is None and item.state not in (
                 ObjectState.CONSUMED,
                 ObjectState.REMOVED,
             ):
