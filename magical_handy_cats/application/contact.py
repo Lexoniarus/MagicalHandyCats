@@ -55,11 +55,14 @@ class ContactCoordinator:
         mind: PetMind,
         adaptive: AdaptiveRoutine,
         ports: ContactPorts,
+        wall_time: Callable[[], float] = lambda: time.time(),
+        monotonic_time: Callable[[], float] = lambda: time.monotonic(),
     ) -> None:
         self._state = state
         self._mind = mind
         self._adaptive = adaptive
         self._ports = ports
+        self._wall_time, self._monotonic_time = wall_time, monotonic_time
 
     def can_interact(self, action: str) -> bool:
         """Derive user-action permission from current owners, never UI hover."""
@@ -77,7 +80,7 @@ class ContactCoordinator:
 
     def enter(self) -> None:
         """Show controls without requesting contact or changing an activity."""
-        self._ports.mark_hover(time.monotonic())
+        self._ports.mark_hover(self._monotonic_time())
         self._ports.show_toolbar()
 
     def click(self, button: ClickButton) -> None:
@@ -86,7 +89,7 @@ class ContactCoordinator:
             raise ValueError("Unknown click button")
         if button == "left" and self._ports.advance_story():
             self._mind.clicks.clear()
-            self._mind.last_contact = time.monotonic()
+            self._mind.last_contact = self._monotonic_time()
             return
         if self._ports.game_open():
             return
@@ -109,8 +112,8 @@ class ContactCoordinator:
         self._ports.claim_cursor_access()
         if not self._state.sleeping:
             self._ports.interrupt_walk()
-        now = time.monotonic()
-        self._adaptive.note_interaction(time.time())
+        now = self._monotonic_time()
+        self._adaptive.note_interaction(self._wall_time())
         reaction = self._mind.click(
             button, self._state, self._ports.context(), now,
         )
@@ -141,7 +144,7 @@ class ContactCoordinator:
         self._ports.react(reaction, BALANCE.integer("dialogue", "contact_reaction_ms"))
 
     def greet(self) -> None:
-        now = time.monotonic()
+        now = self._monotonic_time()
         if not self._ports.should_greet(now):
             return
         self._ports.react(

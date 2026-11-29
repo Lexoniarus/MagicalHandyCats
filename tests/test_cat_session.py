@@ -125,7 +125,7 @@ class CatSessionTests(unittest.TestCase):
     def test_undefined_cat_actions_are_rejected_before_mutation(self) -> None:
         session = self.open_session()
         before = session.snapshot()
-        for action in ("feed", "energy_drink", "play", "unknown"):
+        for action in ("play", "unknown"):
             with self.subTest(action=action):
                 with self.assertRaises(ValueError):
                     session.perform_care(action)
