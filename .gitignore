@@ -23,6 +23,7 @@ htmlcov/
 /lokale-daten/
 /asset-sources/
 /assets/originals/
+/web/public/runtime-assets/
 *.zip
 *.aseprite
 *.sqlite

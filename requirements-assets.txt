@@ -1,0 +1,2 @@
+# Build-time extraction only; never loaded by the Pyodide runtime.
+Pillow==12.3.0
