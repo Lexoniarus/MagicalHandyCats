@@ -1,130 +1,157 @@
-# MagicalHandyCats Technische Übernahme
+# MagicalHandyCats core transfer and frontend adaptation
 
-Geplante Quelle:
-[Lexoniarus/aiko-desktop-pet bei 172309c7](https://github.com/Lexoniarus/aiko-desktop-pet/tree/172309c77f2d71f99970aade8c47f2c345a8bb1e),
-Branch `feature/shared-room-pwa`.
-Die unten genannten Pfade gehören zu diesem Ausgangsstand und existieren noch
-nicht als Anwendungscode in MagicalHandyCats.
+Source:
+[Aiko Shared Room PWA at commit 172309c7](https://github.com/Lexoniarus/aiko-desktop-pet/tree/172309c77f2d71f99970aade8c47f2c345a8bb1e),
+branch `feature/shared-room-pwa`.
+Paths below refer to that source snapshot; application code has not yet been
+transferred into MagicalHandyCats.
 
-## Vorhandene Trennung
+The agreed direction is to retain the existing core and build the cat frontend
+around it. Preserve its object-oriented architecture, coding standards, relevant
+tests and behavioral baseline. Cat-specific content and behavior changes are
+separate, explicit adaptations.
 
-Die 2D-PWA ist bereits vom nativen Desktop getrennt.
-`pet/`, `application/`, `world/` und `games/` enthalten die Regeln.
-Portable Spielsequenzen, Wiedergabe und Datenprojektionen liegen in
-`aiko_pet/frontend/`. Der Browser-Aufbau liegt in `aiko_pet/browser/`.
-Die sichtbare TypeScript-Oberfläche liegt in `web/src/`.
+## Existing separation
 
-Der Extraktionscommit `f3ea2add` hat portable Frontend-Bestandteile und
-Kommunikationsschnittstellen geordnet. Die grundlegende Trennung muss daher
-nicht neu entwickelt werden. Das Python-Paket `frontend/` ist dennoch mehr als
-die sichtbare Oberfläche: Es koordiniert auch Regeln, Raum und Wiedergabe.
+The 2D PWA is already separated from the native desktop.
+`pet/`, `application/`, `world/` and `games/` contain rule owners.
+Portable game sequences, playback and read projections live in
+`aiko_pet/frontend/`. Browser composition lives in `aiko_pet/browser/`.
+The visible TypeScript frontend lives in `web/src/`.
 
-Der Browser lädt die Python-Sitzung über Pyodide in einem Worker.
-`BrowserEndpoint` validiert Befehle und liefert abgelöste Zustandsabbilder.
-Die Oberfläche berechnet keine zweite Pflege- oder Spielsimulation.
+Extraction commit `f3ea2add` organized portable frontend owners and communication
+ports. This separation is an existing foundation.
+The Python `frontend/` package coordinates rules, room state and playback as
+well as presentation.
 
-## Übernahme nach Verantwortlichkeit
+The browser runs the Python session through Pyodide in a worker.
+BrowserEndpoint validates commands and returns detached snapshots.
+The existing core remains the owner of simulation and game rules.
 
-| Bereich und bisherige Besitzer | Geplante Nutzung | Anpassung |
+## Inherited engineering foundation
+
+[CONTRIBUTING.md](../CONTRIBUTING.md) carries the source conventions forward.
+Preserve one mutable pet aggregate, explicit state ownership, typed ports,
+encapsulation, immutable projections, canonical imports and acyclic
+dependencies. Core policies remain independent of concrete rendering, browser
+and storage adapters.
+
+Documentation, comments, identifiers, function and method names, tests, commits
+and development metadata are English. Only player-facing dialogue, in-game
+messages and UI copy are German.
+
+Bring applicable lint, type, formatting and architecture checks across with
+the code. Refactoring must preserve behavior unless a separate product change
+explicitly defines the new behavior.
+
+## Transfer by responsibility
+
+| Existing area and owner | Retained foundation | Cat-specific adaptation |
 |---|---|---|
-| PetState, needs, progression in pet/ | Zustands- und Pflegegrundlagen übernehmen | Parameter und katzenbezogene Bedeutung abstimmen |
-| Beziehung, Moodlets, Wünsche und Gedächtnis | Regelmechanik weiterverwenden | Inhalte, Auslöser und Gegenstandsbezüge neu festlegen |
-| application/ Zeit- und Sitzungskordination | Gemeinsame Zeit- und Transaktionsgrenzen erhalten | Nicht benötigte Aiko-Funktionen entfernen oder entkoppeln |
-| games/ | Gewünschte Spielregeln wiederverwenden | Auswahl und passende Katzenpräsentation entscheiden |
-| infrastructure/sqlite und Browser-Persistenz | Konsistente Speicherung und Wiederherstellung übernehmen | Eigene App-Daten und gezielte Schemaentwicklung |
-| browser/bootstrap.py und endpoint.py | Aufbau und Transport als Grundlage übernehmen | Neue Kataloge und produktbezogene Sitzung zusammensetzen |
-| frontend/playback.py und gemeinsame Spielsequenzen | Zeitsteuerung und Ereignisverarbeitung nutzen | Konkrete Aktionsnamen, Bilder und Abschlussbedingungen anpassen |
-| frontend/room_session.py | Sitzung als Ausgangspunkt nutzen | Aiko-Kataloge, Routine, Inhalte und Aktionsauswahl umbauen |
-| frontend/room_runtime.py und room_environment.py | Objektkoordination und Wahrnehmung prüfen | Neue Größen, Reichweiten, Anker und Gegenstandsnutzung |
-| world/room_navigation.py | Algorithmen und Verträge prüfen | Radiale Routen passen nicht zum festen Handyzimmer; Raumwege ersetzen |
-| web/src/bridge und platforms/browser | Worker, Installation, Offline-Pakete und Updates übernehmen | Eigene Identität, Speicherkennungen, Texte und Paketangebote |
-| web/src/room und ui | Hilfreiche Komponenten einzeln prüfen | Feste Raumdarstellung, Katze und Bedienoberfläche neu aufbauen |
-| scripts/build_room_package.py | Geprüftes Paketprinzip weiterverwenden | Aiko-Bildlisten und Katalogexport durch Katzenassets ersetzen |
-| tests/ und web/tests/ | Relevante fachliche und technische Tests übernehmen | Geänderte Verträge prüfen; alte Raum- und Aiko-Annahmen ersetzen |
+| PetState, needs and progression in pet/ | Existing state and care rules, ownership and invariants | Define cat-specific values and interpretation as explicit changes |
+| Relationships, Moodlets, wishes and memory | Existing mechanics and evidence handling | Rewrite content and map triggers to cat actions |
+| application/ time and session coordination | One time progression and existing transaction boundaries | Compose product-specific adapters without duplicating or silently removing rules |
+| games/ | Existing core game rules and tests | Decide which games the frontend exposes and how |
+| infrastructure/sqlite and browser persistence | Consistent saves, revisions, transactions and restoration | Independent product storage and deliberate schema evolution |
+| browser/bootstrap.py and endpoint.py | Composition and command transport | Load cat catalogs and compose the cat session |
+| frontend/playback.py and shared game sequences | Timing and event processing | Map action clips and explicit completion events |
+| frontend/room_session.py | Session coordination and links to existing rule owners | Replace character content, routine configuration and presentation mapping |
+| frontend/room_runtime.py and room_environment.py | Object coordination, identity and perception contracts | Adapt dimensions, reach, anchors and item use |
+| world/room_navigation.py | Existing source contracts and algorithmic reference | Replace radial room paths with navigation suited to the fixed room |
+| web/src/bridge and platforms/browser | Worker transport, installation, offline packages and safe updates | Independent identity, storage names, German UI copy and package feed |
+| web/src/room and ui | Applicable rendering/input helpers | New fixed room, cat presentation and controls |
+| scripts/build_room_package.py | Verified runtime package construction | Replace Aiko image lists and character exports with cat sources |
+| tests/ and web/tests/ | Core regression coverage and applicable integration guards | Adapt tests for intentional interface and presentation changes |
 
-## Konkrete Anpassungsstellen
+The independent frontend does not require native desktop windows or Aiko's
+artwork. This platform boundary does not reduce the retained core to a new,
+smaller simulation. Keep core capabilities while their frontend exposure remains
+undecided.
 
-### Raum und Eingabe
+## Concrete adaptation points
 
-`RoomCamera.ts` verarbeitet Schwenken, Nachführen und Spielausschnitte.
-Diese Logik entfällt im festen Hochkantzimmer.
-Die radiale Panorama-Projektion und die an ihr ausgerichteten Laufwege werden
-durch eine passende Bodenfläche und Raumabbildung ersetzt.
+### Room and input
 
-`RoomUI.ts` und `ObjectDragController.ts` hängen im 2D-Stand direkt an
-`RoomView`. Für die neue Darstellung werden die tatsächlich benötigten
-Eingabe- und Ansichtsverträge festgelegt.
+RoomCamera.ts implements panning, following and game framing.
+The new portrait room uses a fixed view.
+Replace radial panorama projection and its matching travel paths with the
+agreed floor geometry and room mapping.
 
-`load_room_layout()` erwartet vier benannte Wände und vorhandene
-Kameraeigenschaften. Das spätere Raumformat beschreibt nur benötigte Geometrie,
-Möbel, Anker und Interaktionsflächen. Es muss nicht die alte Rundumsicht
-nachbilden.
+RoomUI.ts and ObjectDragController.ts depend directly on RoomView in the 2D
+baseline. Define the explicit view and input contracts needed by the new
+frontend.
 
-### Charakter und Wiedergabe
+load_room_layout() expects four named walls and camera-related properties.
+The new room description should express the required geometry, furniture,
+anchors and interaction surfaces without assuming a panoramic camera.
 
-`browser/bootstrap.py` lädt den Charakterkatalog und `make_aiko_mind()`.
-Die Dialogquelle ist damit bereits von `PetMind` getrennt; sie wird durch
-die neue Katzenquelle ersetzt.
+### Character and playback
 
-`RoomLocomotion` enthält Aikos Schrittmaß, Schrittzeit und Blick-/Drehposen.
-`RoomPlayback` und das Sitzungssnapshot erwarten vorhandene Ausdrucksclips,
-Halteposen und teilweise konkrete Frames.
-Diese Stellen werden über den abgestimmten Katzenkatalog verbunden.
+browser/bootstrap.py loads the character catalog and make_aiko_mind().
+Dialogue injection is already separate from PetMind; provide the cat's authored
+German content through that boundary.
 
-Die Regelmechanik darf nicht von einer zufälligen Sprite-Zellnummer abhängen.
-Animationen melden passende semantische Ereignisse. Eine fachliche Wirkung
-bekommt einen verantwortlichen Besitzer und erfolgt genau einmal.
+RoomLocomotion includes Aiko's step length, cadence and gaze/turn poses.
+RoomPlayback and the session snapshot expect expression clips, held poses and
+some concrete frames. Map these presentation assumptions to the cat catalog.
 
-### Gegenstände und Routine
+Core rules must not acquire arbitrary sprite-cell dependencies.
+Animations report semantic events to the established owner; each domain effect
+occurs once.
 
-`RoomRuntime` enthält Übergabehöhen und Abläufe für Halten, Inspektion und
-persönliche Übergaben. Katzenfütterung und Spielzeugbenutzung brauchen eigene
-Abläufe. Objektidentität, Besitz und bestätigter Verbrauch bleiben fachliche
-Zustände der Simulation.
+### Items and routine
 
-`RoomRoutine` setzt im Ausgangsstand ein Schlafprofil von 23 bis 8 Uhr.
-Dieses Profil wird nicht ungeprüft als Katzenroutine übernommen.
-Nickerchen, Spielphasen und Pflegeentscheidungen werden später festgelegt.
+RoomRuntime includes handover heights and sequences for holding, inspection and
+personal transfers. Define cat feeding and toy interaction sequences explicitly.
+Object identity, custody and confirmed consumption remain simulation-owned facts.
 
-### Eigene PWA und Spielstände
+RoomRoutine sets a 23:00 to 08:00 sleep window in the source baseline.
+Retain the sleep/routine machinery and decide cat-specific parameters later.
+Naps, play phases and care behavior are still open product decisions.
 
-Die Mechanik für Paketprüfung, ausstehende Updates, sicheren Wechsel und
-Offline-Start kann erhalten bleiben. Erforderlich sind eigene:
+### Independent PWA and saves
 
-- Manifest-Identität, Name, Icons, Scope und Startadresse.
-- Speicher-, Cache- und Writer-Lock-Kennungen.
-- Speicherziele und Produktzuordnung gespeicherter Daten.
-- Paketkennungen, Installationsmetadaten und Update-Adressen.
-- Build- und Veröffentlichungsdefinitionen.
+Retain package verification, staging, safe activation and offline startup.
+Create independent product values for:
 
-Eine neue Git-Branch oder ein neues Repository ist keine PWA-Veröffentlichung.
-MagicalHandyCats wird nicht an Aikos vorhandenen Updatekanal angeschlossen.
-Ein Import persönlicher Aiko-Spielstände ist nicht vorgesehen.
+- Manifest identity, name, icons, scope and start address.
+- Storage, cache and writer-lock identifiers.
+- Save locations and product ownership of persisted data.
+- Package identifiers, installation metadata and update destinations.
+- Build and publication definitions.
 
-## Gezieltes Refactoring
+A Git commit does not publish a PWA runtime.
+MagicalHandyCats will use its own update feed. Importing personal Aiko saves is
+not part of the current plan.
 
-Vorhandene neutrale Namen wie `PetState` und `CareController` können erhalten
-bleiben. Produktnamen, Imports und falsch gewordene Begriffe werden anhand ihrer
-Verantwortung angepasst. Eine bloße globale Textersetzung reicht nicht aus.
+## Refactoring and transfer sequence
 
-Die spätere Quellübernahme erfasst ihre Abhängigkeiten und zugehörigen Tests.
-Attribution und anwendbare Lizenzhinweise werden erhalten.
-Paketumbenennungen folgen in getrennten Schritten mit Import- und Typprüfung.
-Neue Verhaltensregeln werden anschließend separat eingeführt.
+1. Transfer the existing core, its required dependencies and relevant tests,
+   with source attribution and applicable notices.
+2. Verify the inherited ownership, behavior and persistence baseline.
+3. Rename product packages and imports in a separate change while retaining
+   meaningful generic names such as PetState and CareController.
+4. Connect the new frontend through explicit typed boundaries.
+5. Introduce each agreed cat-specific behavioral change separately.
 
-## Prüfstrategie
+Use descriptive English names reflecting real responsibility.
+Preserve existing pure policy functions and immutable values within the
+object-oriented architecture. Do not add wrappers or duplicate classes solely
+to rename an existing owner.
 
-- Fachliche Tests: Zeit, Bedürfnisse, Beziehung, Wünsche und Handlungseffekte.
-- Speicherprüfungen: identischer Zustand nach Wiederöffnen, kein doppelter
-  Verbrauch oder mehrfacher Abschluss.
-- Schnittstellenprüfungen: gültige Befehle, abgelöste Snapshots und verlässliche
-  Rückmeldung nach erfolgreicher Speicherung.
-- Animationsprüfungen: Clips, Bodenanker, Ereignisse, Abbruch und Rückkehr in Ruhe.
-- Layoutprüfungen: ganzes Zimmer, erreichbare Aktionen, Dialog- und Menüseiten,
-  kein Scrollen in beiden Richtungen.
-- PWA-Prüfungen: eigener Speicher, Offline-Start und sichere Update-Aktivierung.
-- Tatsächliche Handy-, visuelle und gegebenenfalls Audio-Abnahme.
+## Verification strategy
 
-Ruff, striktes Mypy, Pyright und TypeScript-Prüfung werden beim Aufbau der
-jeweiligen Codebereiche eingerichtet. Im aktuellen Planungsstand gibt es keine
-Anwendung und keine ausführbare Testsuite.
+- Domain behavior: time, needs, relationships, wishes and action effects.
+- Persistence: consistent state after reopening; no duplicate consumption or
+  completion credit.
+- Boundaries: valid commands, detached snapshots and acknowledgment after
+  successful persistence.
+- Animation: clips, ground anchors, events, cancellation and return to rest.
+- Layout: the entire room, reachable actions, dialogue and menu pages, with no
+  scrolling in either direction.
+- PWA: independent storage, offline startup and safe update activation.
+- Actual phone, visual, animation and any relevant audio acceptance.
+
+Adopt Ruff, strict Mypy, Pyright, TypeScript checks and the applicable source
+architecture tests when their code areas are transferred.
+The current planning repository has no application or executable test suite.

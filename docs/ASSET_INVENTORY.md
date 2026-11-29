@@ -1,126 +1,125 @@
-# MagicalHandyCats Asset Bestand
+# MagicalHandyCats asset inventory
 
-Stand: 29. November 2026. Quelle: `D:\Dropbox\Cat Assets`.
-Die Originalpakete und entpackten Dateien wurden gelesen und unverändert belassen.
+Reviewed on November 29, 2026. Source: `D:\Dropbox\Cat Assets`.
+Original archives and extracted files were inspected without modification.
+Vendor filenames and local source path names are preserved in this English
+inventory.
 
-## Pakete und Umfang
+## Packages and file counts
 
-Die Zählung schließt ZIP-Dateien, `__MACOSX`, `._*` und `.DS_Store` aus.
+Counts exclude ZIP archives, `__MACOSX`, `._*` and `.DS_Store`.
 
-| Paket | Nutzdateien | PNG | GIF | Aseprite |
+| Package | Content files | PNG | GIF | Aseprite |
 |---|---:|---:|---:|---:|
 | CatPackPaid | 81 | 74 | 5 | 2 |
 | CatUIPaid | 1 | 1 | 0 | 0 |
 | PetMobileGameAsset | 407 | 407 | 0 | 0 |
 | RetroCatsPaid | 94 | 86 | 5 | 3 |
-| Gesamt | 583 | 568 | 10 | 5 |
+| Total | 583 | 568 | 10 | 5 |
 
-475 Dateiinhalte sind anhand SHA-256 unterschiedlich. Die übrigen 108 Dateien
-sind zusätzliche bytegleiche Kopien innerhalb oder zwischen Paketen.
-`PetMobileGameAsset` enthält auch Hunde, Vögel und Kaninchen; seine 407 Dateien
-sind daher kein reiner Katzenumfang.
+There are 475 distinct file contents by SHA-256. The other 108 files are
+additional byte-identical copies within or across packs.
+PetMobileGameAsset includes dogs, birds and rabbits, so its 407 files do not
+represent cat-only coverage.
 
-Alle 583 entpackten Nutzdateien stimmen mit den entsprechenden Archiv-Einträgen
-überein. Die geöffneten PNG- und GIF-Dateien ließen sich lesen. Diese Prüfung
-bestätigt Dateikonsistenz, keine Laufzeit- oder Animationsabnahme.
+All 583 extracted content files match their corresponding archive entries.
+The inspected PNG and GIF files were readable. This establishes file
+consistency, not runtime or animation playback acceptance.
 
-## Hintergründe und Ausstattung
+## Backgrounds and furniture
 
-`PetMobileGameAsset/PetMobileGameAsset/Backgrounds` enthält:
+`PetMobileGameAsset/PetMobileGameAsset/Backgrounds` contains:
 
-- 20 klassische Hintergründe mit je 180 × 320 Pixeln.
-- 5 weihnachtliche Hintergründe mit je 180 × 320 Pixeln.
+- 20 classic backgrounds, each 180 by 320 pixels.
+- 5 Christmas backgrounds, each 180 by 320 pixels.
 
-Die Hintergründe zeigen ein festes Zimmer mit Wand und Boden. Sie bilden die
-vorgesehene Grundlage für die vollständige Hochkantansicht.
+These backgrounds show a fixed room with walls and a floor. They provide the
+planned starting point for the complete portrait room.
 
-Möbel, Kratzbäume, Betten, Näpfe, Pflanzen, Bälle, Mäuse und weiteres Zubehör
-liegen in Einzeldateien oder Sammelbögen vor.
-`Furnitures,Playgrounds,Toys.png` ist beispielsweise ein 1024 × 1184 Pixel großer
-Sammelbogen. Dessen Bildausschnitte, Bodenanker und Interaktionspunkte müssen
-für eine spätere Verwendung beschrieben werden.
+Furniture, scratching towers, beds, bowls, plants, balls, toy mice and other
+accessories are supplied as individual files or combined sheets.
+`Furnitures,Playgrounds,Toys.png`, for example, is a 1024 by 1184 pixel sheet.
+Its regions, ground anchors and interaction points require explicit definitions.
 
-Die ebenfalls enthaltenen schräg von oben dargestellten Beispielzimmer mit
-512 × 512 Pixeln dienen als Quellenbeispiele. Sie legen nicht die neue
-Raumdarstellung fest.
+The included 512 by 512 pixel room examples use an oblique view.
+They are source examples and do not define the new phone room layout.
 
-## Katzenfamilien
+## Cat families
 
 ### Classical
 
-Die einzelnen Grundanimationen verwenden überwiegend 32 × 32 Pixel große Zellen.
-Beispiele aus `CatPackPaid/CatPackPaid/Sprites/Classical/Individual`:
+Individual base animations mostly use 32 by 32 pixel cells.
+Examples from `CatPackPaid/CatPackPaid/Sprites/Classical/Individual`:
 
-| Datei | Bildgröße | Geometrisch mögliche Zellen |
+| File | Image size | Geometrically possible cells |
 |---|---|---:|
-| Idle.png | 320 × 32 | 10 Zellen mit 32 × 32 |
-| Eating.png | 480 × 32 | 15 Zellen mit 32 × 32 |
-| Sleep.png | 128 × 32 | 4 Zellen mit 32 × 32 |
-| Sleepy.png | 256 × 32 | 8 Zellen mit 32 × 32 |
-| Box2.png | 384 × 32 | 12 Zellen mit 32 × 32 |
+| Idle.png | 320 by 32 | 10 cells of 32 by 32 |
+| Eating.png | 480 by 32 | 15 cells of 32 by 32 |
+| Sleep.png | 128 by 32 | 4 cells of 32 by 32 |
+| Sleepy.png | 256 by 32 | 8 cells of 32 by 32 |
+| Box2.png | 384 by 32 | 12 cells of 32 by 32 |
 
-Die Zellenzahl ersetzt keine geprüfte Clipdefinition. Namen, Dauer, Wiederholung,
-Bodenanker und fachliche Ereignisse müssen explizit zugeordnet werden.
+Cell counts are not verified clip definitions. Names, durations, loops, ground
+anchors and semantic events must be mapped explicitly.
 
-Weitere Bögen enthalten Farbvarianten, Schleifen und Ergänzungen.
-Die Farbvarianten Grey, OrangeCat und WhiteCat haben jeweils 512 × 640 Pixel.
-Zusätzliche Update-Bögen haben andere Belegungen. Insbesondere ist
-`3Aug2025Update.png` kein vollständig gefüllter Ersatz aller bisherigen Clips.
-Eine Farbvariante garantiert daher noch keinen identischen vollständigen
-Aktionsumfang.
+Other sheets contain color variants, ribbons and additional animations.
+Grey, OrangeCat and WhiteCat each have a 512 by 640 pixel sheet.
+Update sheets have different occupancy. In particular,
+`3Aug2025Update.png` is not a complete replacement for the earlier clips.
+A color variant therefore does not establish identical full action coverage.
 
 ### Retro
 
-Die Einzelanimationen unter `RetroCatsPaid/RetroCatsPaid/Cats/Sprites`
-verwenden überwiegend 64 × 64 Pixel große Zellen.
+Individual animations in `RetroCatsPaid/RetroCatsPaid/Cats/Sprites` mostly use
+64 by 64 pixel cells.
 
-| Datei | Bildgröße | Geometrisch mögliche Zellen |
+| File | Image size | Geometrically possible cells |
 |---|---|---:|
-| Running.png | 384 × 64 | 6 Zellen mit 64 × 64 |
-| Jump.png | 768 × 64 | 12 Zellen mit 64 × 64 |
-| Sleeping.png | 256 × 64 | 4 Zellen mit 64 × 64 |
-| Idle.png | 384 × 64 | 6 Zellen mit 64 × 64 |
+| Running.png | 384 by 64 | 6 cells of 64 by 64 |
+| Jump.png | 768 by 64 | 12 cells of 64 by 64 |
+| Sleeping.png | 256 by 64 | 4 cells of 64 by 64 |
+| Idle.png | 384 by 64 | 6 cells of 64 by 64 |
 
-Zusätzlich vorhanden sind Reaktionen und Kartonaktionen. Die GIFT-Untergruppe
-enthält weitere anders aufgebaute Figuren; sie wird nicht automatisch mit
-der Retro-Hauptfigur kombiniert.
+The pack also includes reactions and box actions. The GIFT subgroup contains
+other character layouts and is not automatically combined with the main Retro
+character.
 
-Vor der Integration wird eine Figurenfamilie festgelegt. Ihre vorhandenen
-Richtungen und Bewegungen bestimmen die Darstellung. Ein vollständiger
-Aiko-Blickatlas oder beliebige Raumrichtungen sind nicht nachgewiesen.
+Select one character family before integration. Available views and movement
+clips determine presentation coverage. A full Aiko-style gaze atlas or arbitrary
+direction coverage has not been established.
 
-## UI und Animationserfassung
+## UI atlas and animation definitions
 
-`CatUIPaid/CatUIPaid/catUI.png` ist ein einzelner Atlas mit 512 × 944 Pixeln.
-Er enthält Rahmen, Buttons, Balken, Symbole, Katzenmotive und Schriftzeichen.
-Es gibt keine fertige Layout- oder Bedienlogik.
+`CatUIPaid/CatUIPaid/catUI.png` is a single 512 by 944 pixel atlas.
+It contains frames, buttons, bars, icons, cat motifs and glyphs.
+It does not include layout or interaction code.
 
-Einige Grafiken enthalten englische Beschriftungen. Für deutsche Dialoge und
-flexible Beschriftungen werden Text und Buttonhintergrund getrennt geplant.
-Eine vollständige deutsche Schriftabdeckung des Atlasses ist nicht nachgewiesen.
+Some artwork embeds English labels. The new UI requires German player-facing
+copy, so text and button backgrounds are planned separately.
+Full German glyph coverage in the atlas has not been established.
+Documentation, atlas keys and code identifiers remain English.
 
-Die PNG-Sheets enthalten keine mitgelieferten JSON-Clipdefinitionen. Es sind
-keine Text-/JSON-Begleitdateien in den vier Archiven enthalten. Bildausschnitte,
-Timing, Schleifen und Ereignisse werden in einem späteren Animationskatalog
-beschrieben. Animierte Spielzeug-GIFs können zusätzliche Timinghinweise liefern.
+The PNG sheets have no accompanying JSON clip definitions. The four archives
+contain no text or JSON sidecar files.
+Regions, timing, loops and events will be described in an animation catalog.
+Animated toy GIFs may provide additional timing information.
 
-Es sind keine Audiodateien enthalten. Ein Münzsymbol, eine Badewannenanimation
-oder eine Todespose begründet keine entsprechende Spielmechanik.
+No audio files are supplied. A coin icon, bathtub animation or death pose does
+not define a corresponding gameplay mechanic.
 
-## Herkunft und spätere Ablage
+## Provenance and future storage
 
-Die Originale bleiben im Dropbox-Ordner. Private Arbeitsdateien liegen später
-unter `E:\MagicalHandyCats\lokale-daten`.
-Nur benötigte, zugeordnete Laufzeitassets werden bei einer später beauftragten
-Integration übernommen. Bildquellen und Bearbeitungen werden dabei dokumentiert.
+Originals remain in Dropbox. Private working material belongs in
+`E:\MagicalHandyCats\lokale-daten`.
+Only mapped runtime assets required for an authorized feature will be imported.
+Record source regions and transformations during that work.
 
-Den Archiven liegen keine Lizenz- oder Kaufbelege als Begleitdokumente bei.
-Die zugehörigen Belege und Nutzungsbedingungen werden bei der späteren
-Asset-Übernahme zugeordnet.
+The archives include no license or purchase documents as sidecar files.
+Associate the relevant purchase records and terms during asset integration.
 
-## Archiv Prüfsummen
+## Archive checksums
 
-SHA-256 der am 29. November 2026 geprüften Originalarchive:
+SHA-256 of the original archives inspected on November 29, 2026:
 
 ```text
 CatPackPaid.zip
