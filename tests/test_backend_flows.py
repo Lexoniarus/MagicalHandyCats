@@ -15,6 +15,7 @@ from magical_handy_cats.application.storage_contracts import (
     StorageError,
     StorageFailureKind,
 )
+from magical_handy_cats.application.wish_forecast import RoomTimeProgression
 from magical_handy_cats.games.contracts import GameId
 from magical_handy_cats.host.contracts import PendingSaveError
 from magical_handy_cats.host.session import CatSession
@@ -324,3 +325,36 @@ class BackendFlowTests(unittest.TestCase):
         elapsed = reopened.snapshot().pet.lived_seconds
         reopened.tick()
         self.assertEqual(reopened.snapshot().pet.lived_seconds, elapsed)
+
+    def test_failed_final_suspend_save_must_be_retried_before_closing(self) -> None:
+        original, calls = SqliteStateStore.save, 0
+
+        def save(store, *args, **kwargs):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                raise StorageError(StorageFailureKind.IO, self.path, "Suspend failure")
+            return original(store, *args, **kwargs)
+
+        with patch.object(SqliteStateStore, "save", save):
+            with self.assertRaises(StorageError):
+                self.session.suspend()
+        with self.assertRaises(PendingSaveError):
+            self.session.close()
+        with self.assertRaises(PendingSaveError):
+            self.session.suspend()
+        self.assertFalse(self.worker.closed)
+        self.session.retry_save()
+        self.session.close()
+        self.assertTrue(self.worker.closed)
+
+    def test_failed_resume_does_not_lose_the_elapsed_clock_interval(self) -> None:
+        self.session.suspend()
+        before = self.session.snapshot().pet.lived_seconds
+        self.clock.advance(600)
+        with patch.object(RoomTimeProgression, "advance", side_effect=ValueError):
+            with self.assertRaises(ValueError):
+                self.session.resume()
+        self.assertEqual(self.session.snapshot().pet.lived_seconds, before)
+        self.session.resume()
+        self.assertEqual(self.session.snapshot().pet.lived_seconds, before + 600)

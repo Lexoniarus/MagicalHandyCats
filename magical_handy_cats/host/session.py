@@ -261,10 +261,10 @@ class CatSession:
         self._require_owner()
         if self._closed:
             raise RuntimeError("Cat session is closed")
-        if self._suspended:
-            raise RuntimeError("Resume the suspended session before another action")
         if self._save_pending:
             raise PendingSaveError("Retry the pending save before another action")
+        if self._suspended:
+            raise RuntimeError("Resume the suspended session before another action")
 
     def _inputs(self) -> SessionInputs:
         return SessionInputs(
@@ -646,6 +646,8 @@ class CatSession:
 
     def suspend(self) -> None:
         self._require_owner()
+        if self._save_pending:
+            raise PendingSaveError("Retry the pending save before suspending")
         if self._suspended:
             return
         self._require_ready()
@@ -668,8 +670,13 @@ class CatSession:
         if not self._suspended:
             return
         inputs = self._inputs()
-        elapsed = self._time.consume(wall_time=inputs.wall_time)
-        self._progression.advance(self._state, inputs, elapsed, reconstruct=True)
+        anchor = self._time.capture_checkpoint()
+        try:
+            elapsed = self._time.consume(wall_time=inputs.wall_time)
+            self._progression.advance(self._state, inputs, elapsed, reconstruct=True)
+        except Exception:
+            self._time.restore_checkpoint(anchor)
+            raise
         self._last_tick = self._clock.monotonic_time()
         self._suspended = False
         self._commit()
@@ -678,6 +685,8 @@ class CatSession:
         self._require_owner()
         if self._closed:
             return
+        if self._save_pending:
+            raise PendingSaveError("Retry the pending save before closing")
         self.suspend()
         assert self._content is not None
         self._content.close()
