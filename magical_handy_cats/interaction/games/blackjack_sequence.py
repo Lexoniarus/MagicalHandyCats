@@ -29,6 +29,7 @@ class BlackjackSequence:
         game: Blackjack | None = None, motion: Motion | None = None,
         emote: Callable[[str, int], None] = lambda _name, _ms: None,
         silence: Callable[[], None] = lambda: None,
+        session_id: str | None = None,
     ) -> None:
         self.game = game if game is not None else Blackjack()
         self._schedule, self._cancel = schedule, cancel
@@ -36,7 +37,7 @@ class BlackjackSequence:
         self._dialogue = dialogue or GameDialogue().choose
         self._round_event = round_event
         self._motion = motion
-        self._session_id = uuid4().hex
+        self._session_id = session_id or uuid4().hex
         self._closed = self._started = False
         self._generation = 0
         self.pending_timer: str | None = None

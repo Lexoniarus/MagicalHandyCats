@@ -17,17 +17,23 @@ class RockPaperScissorsSequence:
     REACTION_EMOTE_MS = GAME_PACING.emote_ms
 
     def __init__(
-        self, *, schedule: Callable[[int, Callable[[], None]], str],
-        cancel: Callable[[str], None], say: Callable[[str, int], None],
+        self,
+        *,
+        schedule: Callable[[int, Callable[[], None]], str],
+        cancel: Callable[[str], None],
+        say: Callable[[str, int], None],
         show_emote: Callable[[str, int], None],
         show_companion_hand: Callable[[Move, int], None],
         reveal_player: Callable[[Move, Score], None],
-        animate: Callable[[str], None], set_busy: Callable[[bool], None],
+        animate: Callable[[str], None],
+        set_busy: Callable[[bool], None],
         dialogue: Callable[[str], str] | None = None,
         round_event: Callable[[GameRoundEvent], None] = lambda _: None,
         express_event: Callable[[str], None] = lambda _: None,
         presentation: GamePresentation | None = None,
         clear_hand: Callable[[], None] = lambda: None,
+        game: RockPaperScissors | None = None,
+        session_id: str | None = None,
     ) -> None:
         self._schedule, self._cancel = schedule, cancel
         self._say, self._show_emote = say, show_emote
@@ -37,8 +43,8 @@ class RockPaperScissorsSequence:
         self._dialogue = dialogue or GameDialogue().choose
         self._round_event, self._express_event = round_event, express_event
         self._presentation, self._clear_hand = presentation, clear_hand
-        self._game = RockPaperScissors()
-        self._session_id = uuid4().hex
+        self._game = game if game is not None else RockPaperScissors()
+        self._session_id = session_id or uuid4().hex
         self._timer: str | None = None
         self._next: Callable[[], None] | None = None
         self._generation = 0
@@ -48,6 +54,11 @@ class RockPaperScissorsSequence:
     @property
     def score(self) -> Score:
         return self._game.score
+
+    @property
+    def revealed_result(self) -> Round | None:
+        """A result exists only after the actual reveal milestone."""
+        return self._result
 
     @property
     def busy(self) -> bool:
@@ -74,6 +85,7 @@ class RockPaperScissorsSequence:
                 self._timer = None
                 self._next = None
                 callback()
+
         self._next = run
         self._timer = self._schedule(ms, run)
 
@@ -91,9 +103,13 @@ class RockPaperScissorsSequence:
         self._clear_hand()
         self._result = None
         self._game.begin(move)
-        self._round_event(GameRoundEvent(
-            GameId.ROCK_PAPER_SCISSORS, self._session_id, self.score.games + 1,
-        ))
+        self._round_event(
+            GameRoundEvent(
+                GameId.ROCK_PAPER_SCISSORS,
+                self._session_id,
+                self.score.games + 1,
+            )
+        )
         self._set_busy(True)
         self._cycle(1, generation)
 
@@ -104,10 +120,15 @@ class RockPaperScissorsSequence:
             if number == 3 and self._game.pending:
                 result = self._game.reveal()
                 self._result = result
-                self._round_event(GameRoundEvent(
-                    GameId.ROCK_PAPER_SCISSORS, self._session_id, self.score.games,
-                    result.outcome.value, result.details,
-                ))
+                self._round_event(
+                    GameRoundEvent(
+                        GameId.ROCK_PAPER_SCISSORS,
+                        self._session_id,
+                        self.score.games,
+                        result.outcome.value,
+                        result.details,
+                    )
+                )
                 if self._closed or generation != self._generation:
                     return
                 self._reveal_player(result.player, self.score)
@@ -133,6 +154,7 @@ class RockPaperScissorsSequence:
             def forward() -> None:
                 marker(4)
                 self._later(450, done, generation)
+
             self._later(450, forward, generation)
 
     def _react(self, generation: int) -> None:
@@ -140,8 +162,9 @@ class RockPaperScissorsSequence:
         if result is None:
             return
         self._animate("idle")
-        emote = {Outcome.WIN: "drops", Outcome.LOSS: "star",
-                 Outcome.DRAW: "question"}[result.outcome]
+        emote = {Outcome.WIN: "drops", Outcome.LOSS: "star", Outcome.DRAW: "question"}[
+            result.outcome
+        ]
         self._show_emote(emote, self.REACTION_EMOTE_MS)
 
         def speak() -> None:

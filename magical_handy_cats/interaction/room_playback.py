@@ -87,9 +87,11 @@ class InteractionPlayback:
         self._speech_timers[token] = self._speech_now + milliseconds / 1000, callback
         return token
 
-    def advance(self, seconds: float) -> None:
+    def advance(self, seconds: float, *, callback_budget: int = 512) -> None:
+        if type(callback_budget) is not int or not 1 <= callback_budget <= 4096:
+            raise ValueError("Invalid callback budget")
         end = self._now + max(0, seconds)
-        for _ in range(512):
+        for _ in range(callback_budget):
             due = [
                 (token, value)
                 for token, value in self._timers.items()
@@ -101,6 +103,8 @@ class InteractionPlayback:
             self._timers.pop(token, None)
             self._now = deadline
             callback()
+        if any(deadline <= end for deadline, _callback in self._timers.values()):
+            raise RuntimeError("Active-time callback budget exhausted")
         self._now = end
         # A hidden text must not earn completion, but it must not freeze a
         # physical one-shot pose, object markers or game effects either.
