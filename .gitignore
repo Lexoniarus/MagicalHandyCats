@@ -1,0 +1,39 @@
+# Local runtime and development state
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+.env
+.env.*
+!.env.example
+
+# Generated output and private source material
+/dist/
+/dist-*/
+/build/
+/builds/
+/local-data/
+/lokale-daten/
+/asset-sources/
+/assets/originals/
+*.zip
+*.aseprite
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.log
+
+# Editor and operating-system metadata
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
