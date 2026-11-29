@@ -1,62 +1,85 @@
-# MagicalHandyCats working instructions
+# MagicalHandyCats agent instructions
 
 ## Current scope
 
-This repository currently contains planning only. The authorized setup consists
-of the project directories, Git repository and planning documents. Do not start
-application implementation, copy Aiko code or import runtime assets until the
-user requests that work. A later explicit implementation request authorizes its
-stated scope; no additional approval is implied by this file.
+This repository contains planning only. The authorized setup consists of the
+workspace directories, Git repository and English planning documentation.
+Do not implement the application, transfer Aiko core code or import runtime
+assets until the user requests implementation. A later explicit request
+authorizes its stated scope without an extra approval step from this file.
 
-Read [the project plan](docs/PROJECT_PLAN.md),
-[the reuse plan](docs/REUSE_PLAN.md) and
+Read [CONTRIBUTING.md](CONTRIBUTING.md),
+[the project plan](docs/PROJECT_PLAN.md),
+[the core transfer plan](docs/REUSE_PLAN.md) and
 [the asset inventory](docs/ASSET_INVENTORY.md) before changing project direction.
+
+## Inherited Aiko standards
+
+Aiko's coding standards and object-oriented architecture apply here.
+CONTRIBUTING.md is the canonical local guide for these inherited standards.
+
+- Write all documentation, comments, docstrings, identifiers, function and method
+  names, tests, commit messages, PR text and development metadata in English.
+  Only player-facing in-game text, dialogue and UI copy are German.
+  Preserve existing vendor filenames and local source paths when citing them.
+- Model cohesive responsibilities with object-oriented owners, explicit typed
+  interfaces and named callbacks. Keep pure domain policies and immutable value
+  objects where they belong in Aiko's design.
+- Keep one owner per mutable state or external side effect. PetState remains the
+  single mutable pet aggregate; immutable decisions are applied by that owner.
+- Preserve encapsulation, detached read models, canonical imports and acyclic
+  dependency boundaries. Import directly from the package owning a definition.
+- Keep domain and application rules independent of concrete UI, browser, drawing,
+  native windows, OS sensors and disk-I/O implementations.
+- Preserve the existing core instead of recreating selected rules in a new
+  simulation. Keep one time progression, consumption and reward calculation.
+- Use PEP 8, descriptive English names, an 88-character Python line limit,
+  Ruff E/F/I/N/W with preview enabled, strict Mypy, Pyright, TypeScript checks and
+  consistent formatting. Bring the applicable source configurations and
+  architecture guards across when code transfer is authorized.
+- Preserve meaningful behavior, persistence, timing and public-boundary tests.
+  Name tests by behavior. Use controlled clocks and temporary saves.
+- Work in focused branches and cohesive English commits. Follow the PR/review
+  workflow in CONTRIBUTING.md; never force-push main.
+
+These standards are adopted now. Executable tool configuration and tests are
+deferred with the application code, so this planning repository has no
+application checks to run yet.
 
 ## Product decisions
 
 - Product name: MagicalHandyCats.
-- Independent product, releases and saves. Its core may diverge from Aiko.
-- One complete portrait room, with no horizontal or vertical scrolling or camera
-  panning. Paginate menus when needed.
-- Personality direction: cheeky and cute. Detailed behavior is still open.
-- Rewrite dialogue and item use to match the cat and available artwork.
-- Character family, final actions, games, audio and detailed care rules are open.
+- Retain Aiko's existing core from the Shared Room PWA baseline.
+- Independent product, releases and saves; the core may subsequently diverge.
+- One complete portrait room, with no horizontal or vertical scrolling, camera
+  panning or camera following. Paginate menus when needed.
+- Personality direction: cheeky and cute. Detailed behavior remains open.
+- Rewrite dialogue and adapt item use and behavior to the cat and available art.
+- Character family, color variants, detailed behavior, game presentation and audio
+  remain open. Retain core capabilities while these decisions are pending.
 
 ## Source and assets
 
 Use Aiko Shared Room PWA commit
-`172309c77f2d71f99970aade8c47f2c345a8bb1e` as the planned baseline.
+`172309c77f2d71f99970aade8c47f2c345a8bb1e` as the transfer baseline.
 Do not substitute Aiko main or the 3D branch without assessing the change.
-Keep provenance, relevant tests and applicable copyright/license notices when
-code is imported. Record any selected later fixes individually.
+Record source provenance, preserve relevant tests and retain applicable
+copyright and license notices. Record any selected later fixes individually.
 
 Original purchased packs are in `D:\Dropbox\Cat Assets`. Do not modify them.
-Private originals and authoring files stay outside Git. Import only the runtime
-material needed for an explicitly requested feature, with source mappings.
-Do not infer gameplay rules from the mere existence of an animation or UI icon.
-
-## Engineering conventions
-
-- Use descriptive English identifiers and commit messages, canonical imports,
-  PEP 8, and explicit typed contracts.
-- Preserve the source project's ownership principles: one owner for each mutable
-  state or side effect, detached read models, and no duplicate care/time/reward
-  calculation in the renderer.
-- Keep domain logic independent of browser, drawing, native windows and storage.
-- Plan Ruff E/F/I/N/W, an 88-character Python line limit, strict Mypy, Pyright,
-  TypeScript checks and consistent formatting when the relevant code is added.
-  This planning repository has no executable quality-tool setup yet.
-- Verify behavior, persistence, transactions and public boundaries with meaningful
-  tests. Keep documentation-only checks proportional.
-- Use temporary test saves. Never read or write personal Aiko saves in tests.
-- Use isolated commits for source transfer, renaming and behavioral changes.
-- German planning and authored dialogue are appropriate here. Code and technical
-  identifiers remain English.
+Private originals and authoring files stay outside Git. Import only runtime
+material needed for an authorized feature, with source mappings.
+Do not infer gameplay rules from the existence of an animation or UI icon.
 
 ## Processes and parallel work
 
 The user starts application/server processes. Do not start background services,
-restart servers, or terminate user processes without an explicit instruction.
-Preserve unrelated work. Do not publish packages or change an update feed as a
-side effect of saving source code. Never claim automated checks replace actual
-phone, visual, animation or listening acceptance.
+restart servers or terminate user processes without an explicit instruction.
+Preserve unrelated work. Use temporary test saves; never use personal Aiko saves.
+Keep secrets, private source assets, databases, logs and generated builds out of
+Git, and review staged changes as well as ignore rules.
+
+Source commits do not authorize publishing packages or changing an update feed.
+Report automated checks separately from actual phone, visual, animation and
+listening acceptance. Native UI tests must not open windows on the user's primary
+display; use headless verification or explicitly authorized device testing.

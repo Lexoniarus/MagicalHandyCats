@@ -1,44 +1,58 @@
 # MagicalHandyCats
 
-MagicalHandyCats ist ein eigenständiges Katzenprojekt auf Grundlage ausgewählter
-Teile von Aikos Shared Room PWA. Das vollständige Zimmer bleibt hochkant auf dem
-Handy sichtbar. Raum, Bedienung und Menüs benötigen weder horizontales noch
-vertikales Scrollen.
+MagicalHandyCats is a standalone cat companion project that will retain the
+existing core from Aiko's Shared Room PWA and provide a new cat frontend.
+The complete room stays visible in portrait orientation on a phone. The room,
+controls and menus require neither horizontal nor vertical scrolling.
 
-Die Katze soll frech und süß wirken. Dialoge, Gegenstandsnutzung und konkrete
-Verhaltensweisen werden für die verfügbaren Assets neu ausgearbeitet.
+The cat's personality direction is cheeky and cute. Dialogue, item use and
+specific behavior will be adapted to the cat and the available artwork.
 
-## Projektstatus
+## Project status
 
-Stand: 29. November 2026. Dieses Repository enthält die Projektplanung.
-Anwendungscode, Laufzeitassets und Build-Konfigurationen sind noch nicht
-übernommen. Die eigentliche Umsetzung wartet auf einen weiteren Auftrag.
+As of November 29, 2026, this repository contains planning and working
+instructions. Core code, runtime assets and build configurations have not been
+transferred. Application implementation remains deferred.
 
-## Planung
+## Engineering standards and language
 
-- [Projektplan](docs/PROJECT_PLAN.md): Entscheidungen, Ordnerstruktur,
-  Umsetzungsschritte und Abnahmekriterien.
-- [Asset-Bestand](docs/ASSET_INVENTORY.md): gesichtete Pakete, Animationen,
-  Hintergründe, Grenzen und Quellenprüfsummen.
-- [Technische Übernahme](docs/REUSE_PLAN.md): verwendbare Teile der 2D-PWA und
-  erforderliche Anpassungen.
-- [Arbeitsregeln](AGENTS.md): Umfang, Coding Standards und Umgang mit Quellen.
+The project inherits Aiko's object-oriented architecture, ownership rules,
+coding standards, testing practices and documentation conventions.
+Documentation, comments, code identifiers, function and method names, tests,
+commit messages and development metadata are written in English.
+Only player-facing in-game text, dialogue and UI copy are written in German.
 
-## Arbeitsverzeichnis
+[CONTRIBUTING.md](CONTRIBUTING.md) defines the inherited engineering standards.
+[AGENTS.md](AGENTS.md) applies them to agent work and records the current scope.
+
+## Planning documents
+
+- [Project plan](docs/PROJECT_PLAN.md): decisions, workspace layout, delivery
+  phases, open questions and acceptance criteria.
+- [Asset inventory](docs/ASSET_INVENTORY.md): inspected packs, animation sheets,
+  backgrounds, limitations and source checksums.
+- [Core transfer and frontend adaptation](docs/REUSE_PLAN.md): existing owners,
+  preserved contracts and required cat-specific changes.
+
+## Workspace layout
 
 ```text
 E:\MagicalHandyCats\
-├── MagicalHandyCats\    Dieses Git-Repository
-├── lokale-daten\        Private Quellen, Sichtungen und Prüfmaterial
-└── builds\              Erzeugte Testpakete außerhalb von Git
+├── MagicalHandyCats\    Git repository
+├── lokale-daten\        Private sources, inspection and review material
+└── builds\              Generated test packages outside Git
 ```
 
-Die vorhandenen Originalpakete bleiben unter `D:\Dropbox\Cat Assets`.
+Original purchased packs remain in `D:\Dropbox\Cat Assets`.
+Existing local directory and vendor filenames are preserved as source paths.
 
-## Ausgangsstand
+## Source baseline
 
-Geplante Quelle ist
-[Lexoniarus/aiko-desktop-pet, feature/shared-room-pwa](https://github.com/Lexoniarus/aiko-desktop-pet/tree/172309c77f2d71f99970aade8c47f2c345a8bb1e)
-bei Commit `172309c77f2d71f99970aade8c47f2c345a8bb1e`.
-Die spätere Übernahme wird gezielt dokumentiert. MagicalHandyCats erhält eigene
-Spielstände und Releases; sein Core darf sich unabhängig von Aiko entwickeln.
+The planned source is
+[Aiko Shared Room PWA at commit 172309c7](https://github.com/Lexoniarus/aiko-desktop-pet/tree/172309c77f2d71f99970aade8c47f2c345a8bb1e),
+branch `feature/shared-room-pwa`.
+
+The transfer will preserve the existing core and its relevant tests. Cat-specific
+content, presentation and behavior changes will be tracked separately.
+MagicalHandyCats has independent saves and releases; its core may evolve
+independently after the transfer.

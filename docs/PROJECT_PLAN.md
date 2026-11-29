@@ -1,66 +1,89 @@
-# MagicalHandyCats Projektplan
+# MagicalHandyCats project plan
 
-Stand: 29. November 2026. Verbindlich sind die getroffenen Produktentscheidungen;
-die Umsetzungsschritte beschreiben geplante Arbeit. Bisher ist nur die
-Einrichtung der Ordner, des Repositorys und dieser Dokumentation beauftragt.
+As of November 29, 2026, the authorized work covers workspace setup, the Git
+repository and planning documentation. Application implementation remains
+deferred. Product decisions below are established; delivery phases describe
+future work.
 
-## Produkt und Eigenständigkeit
+## Product and core continuity
 
-MagicalHandyCats wird ein eigenständiges Produkt mit eigenen Releases und
-Spielständen. Ausgewählte Regeln und Infrastruktur von Aiko werden übernommen;
-eine spätere fachliche Abweichung des Cores ist ausdrücklich möglich.
-Eine gemeinsam gepflegte Core-Bibliothek ist für den Start nicht vorgesehen.
+MagicalHandyCats is an independent product with its own releases and saves.
+It will retain the existing core from Aiko Shared Room PWA, together with its
+object-oriented architecture, coding standards, working instructions and
+relevant tests. The core may evolve independently after the transfer.
 
-Die Katze soll frech und süß wirken. Die Dialoge werden vollständig überarbeitet.
-Gegenstände und Verhalten richten sich nach dem Katzenkonzept und den tatsächlich
-verfügbaren Animationen. Weitere Persönlichkeitsmerkmale und konkrete
-Verhaltensregeln sind noch offen. Die Entscheidung über gesprochene Sprache,
-Tierlaute oder ausschließlich visuelle Rückmeldungen bleibt ebenfalls offen.
+The cat frontend, dialogue, item use and specific behavior will be adapted to
+the available artwork. The transfer baseline preserves existing core
+capabilities while product details are defined. Changes to behavior or feature
+scope must be recorded separately from source transfer and renaming.
 
-## Festes Hochkantzimmer
+The personality direction is cheeky and cute. Dialogue will be fully rewritten.
+Further personality details, specific behavior and the use of spoken dialogue,
+animal sounds or visual-only feedback remain open.
+A separately maintained shared-core library is not planned for the initial
+product setup.
 
-Der komplette Raum bleibt auf dem Handy sichtbar. Es gibt kein Links-rechts-
-oder Hoch-runter-Scrollen und keine schwenkbare oder der Katze folgende Kamera.
-Die Katze bewegt sich innerhalb des festen Raumausschnitts.
+## Engineering standards and language
 
-Die vorhandenen Hintergründe mit 180 × 320 Pixeln bilden eine geeignete Grundlage.
-Der Raum wird proportional vollständig eingepasst. Unterschiedliche
-Bildschirmformate dürfen den Raum weder abschneiden noch verzerren. Zusätzliche
-Fläche kann Bedienung oder Randgestaltung aufnehmen. Sichere Bildschirmränder
-und wechselnde Browserleisten gehören zur späteren Layoutprüfung.
+[CONTRIBUTING.md](../CONTRIBUTING.md) carries Aiko's engineering standards into
+this repository. [AGENTS.md](../AGENTS.md) applies them to agent work.
 
-Bedienelemente, Textanzeigen und Menüs müssen in die sichtbare Fläche passen.
-Größere Auswahlen erhalten Seiten oder Kategorien statt Scrollflächen.
-Lange Dialoge benötigen passende Textseiten und lesbare Schrift.
+All project documentation, plans, comments, identifiers, function and method
+names, tests, commit messages, PR text and development metadata are English.
+Only player-facing in-game text, dialogue and UI copy are German.
+Documentation stays in English even when it describes German runtime content.
 
-Die begehbare Bodenfläche wird getrennt von der Hintergrundgrafik beschrieben.
-Möbel und nutzbare Gegenstände erhalten Positionen, Bodenanker, Hindernisse und
-Interaktionspunkte. Spritegröße und Berührungsfläche werden unabhängig geplant.
-Ein großer Kratzbaum im Bild bedeutet noch keine freigegebene Klettermechanik.
+Object-oriented ownership, explicit typed interfaces, encapsulation, immutable
+read models, canonical imports and acyclic dependencies remain the foundation.
+The simulation keeps one owner for time progression, care, consumption and
+rewards. The frontend displays committed state.
 
-## Technische Ausgangsbasis
+## Fixed portrait room
 
-Quelle ist Aikos 2D-PWA auf `feature/shared-room-pwa`, festgehalten bei
+The complete room stays visible on a phone. There is no horizontal or vertical
+scrolling, camera panning or camera following. The cat moves within the fixed
+room view.
+
+The supplied 180 by 320 pixel backgrounds provide a suitable starting point.
+Fit the entire room proportionally, without cropping or stretching it on
+different phone aspect ratios. Additional screen space can hold controls or
+decorative margins. Safe areas and changing browser chrome are part of layout
+verification.
+
+Controls, messages and menus fit inside the visible area. Larger selections use
+pages or categories. Long dialogue uses readable text pages.
+
+Describe the walkable floor separately from the background. Furniture and usable
+items receive positions, ground anchors, obstacles and interaction points.
+Sprite size and touch target size are separate concerns. Artwork showing a tall
+scratching tower does not itself establish a climbing mechanic.
+
+## Source baseline
+
+The source is Aiko's 2D PWA on `feature/shared-room-pwa`, pinned to
 `172309c77f2d71f99970aade8c47f2c345a8bb1e`.
 
-Diese Branch enthält bereits portable Python-Abläufe und eine Browser-Anbindung.
-Die Grundlagen für Zustand, Pflege, Zeit, Beziehung, Objektgedächtnis,
-Speicherung und PWA-Pakete sollen weiterverwendet werden.
-Die [technische Übernahmeplanung](REUSE_PLAN.md) grenzt verbleibende
-Aiko- und Raumannahmen ab.
+The branch already contains portable Python presentation flows and a browser
+adapter. Its core owns pet state, care, time, relationships, wishes, object
+knowledge, interactions and game rules. Those owners and their contracts remain
+the basis of MagicalHandyCats. Storage and offline PWA infrastructure carry over
+with an independent product identity.
 
-Die spätere Übernahme hält Quelle, übernommene Pfade und Änderungen fest.
-Quellübernahme, Paketumbenennung und fachliche Änderungen bekommen getrennte,
-nachvollziehbare Commits. Neuere Änderungen aus dem 3D-Zweig werden nur einzeln
-nach fachlicher Prüfung übernommen.
+The [core transfer plan](REUSE_PLAN.md) identifies preserved responsibilities
+and the concrete character, room and content adaptations.
 
-## Arbeitsverzeichnis
+Record the source commit, transferred paths, dependencies and applicable
+notices. Keep source transfer, package renaming and behavioral changes in
+separate commits. Assess any later fixes from the 3D branch individually.
+
+## Workspace layout
 
 ```text
 E:\MagicalHandyCats\
 ├── MagicalHandyCats\
 │   ├── .git\
 │   ├── AGENTS.md
+│   ├── CONTRIBUTING.md
 │   ├── README.md
 │   └── docs\
 │       ├── PROJECT_PLAN.md
@@ -70,102 +93,110 @@ E:\MagicalHandyCats\
 └── builds\
 ```
 
-Das innere Verzeichnis ist das Git-Repository. `lokale-daten` dient privaten
-Quellen, Sichtungen und Prüfmaterial; `builds` dient späteren Testpaketen.
-Die gekauften Originale bleiben unter `D:\Dropbox\Cat Assets`.
-Zusätzliche Worktrees können bei Bedarf neben dem inneren Repository liegen.
+The inner directory is the Git repository. The sibling `lokale-daten`
+directory holds private sources, inspection and review material; `builds`
+holds generated test packages. Purchased originals remain in
+`D:\Dropbox\Cat Assets`. Additional worktrees may sit beside the inner
+repository when needed. Existing source path names remain unchanged.
 
-## Geplante Umsetzung
+## Planned delivery phases
 
-### Phase 1 Figuren und Handlungen abstimmen
+### Phase 1 Define the character and supported actions
 
-- Eine Katzenfamilie auswählen und ihre benötigten Farbvarianten prüfen.
-- Gewünschte Handlungen mit vorhandenen Clips abgleichen.
-- Aktionen, Rückmeldungen, Gegenstände und erste Dialogrichtung festlegen.
-- Pro Aktion vorhandene Grafik, erforderlichen Ablauf und Lücken benennen.
-- Für das erste Zimmer eine geeignete Hintergrund- und Möbelauswahl treffen.
+- Select a cat family and verify the required color variants.
+- Match desired actions against the available clips.
+- Define initial actions, feedback, items and the dialogue direction.
+- Identify each action's artwork, required sequence and missing material.
+- Select a background and initial furniture for the fixed portrait room.
 
-Ergebnis ist ein abgestimmter Funktionsumfang. Vorhandene Assets allein
-entscheiden nicht über neue Bedürfnisse, Währungen oder Spielmechaniken.
+The result is an agreed character/frontend scope and an adaptation map for the
+retained core. Assets alone do not define new needs, currencies or mechanics.
 
-### Phase 2 Geeignete Grundlage übernehmen
+### Phase 2 Transfer the existing core and engineering foundation
 
-- Benötigte Python-Regeln, Browser-Anbindung und relevante Tests übernehmen.
-- Die Quellherkunft und anwendbare Hinweise erhalten.
-- Aiko-spezifische Inhalte und optionale Zusatzfunktionen von gemeinsam
-  nutzbaren Regeln trennen.
-- Modulnamen, Imports, Paket- und App-Kennungen gezielt umstellen.
-- Eigene Speicher-, Cache-, Worker-Lock- und Update-Kennungen festlegen.
-- Übernommene Regeln und gespeicherte Zustände mit isolierten Tests prüfen.
+- Transfer the existing core, its required dependencies and relevant tests.
+- Preserve the state owners, domain contracts and established behavior baseline.
+- Carry over the applicable coding, typing, formatting and architecture guards.
+- Record provenance and preserve applicable notices.
+- Separate Aiko-specific content and concrete adapters from the retained core.
+- Update package names, canonical imports and product identifiers.
+- Establish independent save, cache, worker-lock and update identities.
+- Verify core behavior, transactions and persistence with isolated tests.
 
-Ergebnis ist eine eigenständige technische Grundlage ohne Zugriff auf Aikos
-persönliche Spielstände und ohne Verbindung zum Aiko-Updatekanal.
+The result is an independent core baseline ready for the cat frontend.
+Character-specific changes follow as explicit adaptations; source transfer does
+not silently remove capabilities or redefine domain rules.
 
-### Phase 3 Einen vollständigen Ablauf integrieren
+### Phase 3 Integrate one complete interaction
 
-- Das komplette feste Hochkantzimmer darstellen.
-- Eine Katze und ihre abgestimmten Basisanimationen integrieren.
-- Einen geeigneten Gegenstand und eine Pflegeaktion anbinden.
-- Eingabe, Zustandsänderung, Aktionsereignis und sichtbare Rückmeldung verbinden.
-- Speichern, Schließen und Wiederöffnen mit demselben Zustand prüfen.
+- Display the entire fixed portrait room.
+- Integrate one cat and the agreed initial clips.
+- Connect one suitable item and one care action to the retained core.
+- Connect input, state transition, semantic action event and visible feedback.
+- Verify saving, closing and reopening with consistent state.
 
-Die Auswahl des ersten Gegenstands und der Pflegeaktion erfolgt in Phase 1.
-Die Beschreibung legt noch keine konkrete Fütterungs- oder Sprachregel fest.
+Phase 1 selects the initial item and care action. This phase does not preselect
+feeding rules or a spoken-language feature.
 
-### Phase 4 Verhalten und Inhalte erweitern
+### Phase 4 Adapt cat behavior and content
 
-- Katzenbezogene Bedürfnisse, Reaktionen und Tagesabläufe abstimmen.
-- Dialoge neu schreiben und an echte Zustände und Ereignisse binden.
-- Gegenstandsnutzung, Wünsche und Erinnerungen passend ausbauen.
-- Weitere Möbel und Animationen integrieren.
-- Gewünschte Spiele und Audiofunktionen einzeln entscheiden und ergänzen.
+- Define cat-specific reactions and routine parameters.
+- Rewrite dialogue and ground it in actual state and events.
+- Adapt item use, wishes and object knowledge through their existing owners.
+- Add the agreed furniture and animation coverage.
+- Decide which existing games to expose and how to present them.
+- Decide any audio feature separately.
 
-### Phase 5 Handy und PWA prüfen
+### Phase 5 Verify phones and the PWA
 
-- Verschiedene Hochkantformate, sichere Ränder und sichtbare Browserleisten prüfen.
-- Vollständige Sichtbarkeit ohne horizontales oder vertikales Scrollen prüfen.
-- Berührungsflächen, Dialogseiten und Menüseiten prüfen.
-- Wiederöffnen, Offline-Betrieb und konsistente Spielstände prüfen.
-- Eigenständige Paketprüfung und Update-Aktivierung prüfen.
-- Tatsächliche Handy-, visuelle und gegebenenfalls Audio-Abnahme durchführen.
+- Check portrait aspect ratios, safe areas and visible browser chrome.
+- Verify the entire room and all controls without scrolling in either direction.
+- Check touch targets, dialogue pages and menu pages.
+- Verify reopening, offline use and consistent saves.
+- Verify independent package validation and safe update activation.
+- Perform actual phone, visual, animation and any relevant audio acceptance.
 
-## Fachliche Grenzen für die Übernahme
+## Preserved domain boundaries
 
-Darstellung darf Bedürfnisse, Zeitfortschritt, Verbrauch oder Belohnungen nicht
-ein zweites Mal berechnen. Die Simulation besitzt den fachlichen Zustand.
-Die Oberfläche sendet Aktionen und stellt bestätigte Zustände dar.
+The frontend must not duplicate needs, elapsed-time progression, consumption or
+reward calculations. The simulation owns domain state. The frontend sends
+commands and presents confirmed results.
 
-Ein sichtbarer Clip ist nicht automatisch eine abgeschlossene Pflegehandlung.
-Fachliche Ereignisse müssen zur Handlung passen. Insbesondere darf Aikos
-Handübergabe nicht unverändert als Katzenfütterung weiterlaufen.
+A displayed clip does not automatically complete a care action. Semantic events
+must match the actual action. Cat feeding requires an explicitly adapted
+interaction instead of reusing Aiko's handover pose as its meaning.
 
-Katzen bekommen keine pauschale menschliche Nachtruhe aus dem bisherigen
-Room-Profil. Schlaf, Nickerchen und Routine werden später fachlich festgelegt.
+Retain the existing sleep/routine machinery. Define cat-specific schedules and
+naps later; the previous room's fixed human night schedule is not a finalized
+cat behavior decision.
 
-## Offene Entscheidungen
+## Open product decisions
 
-| Thema | Aktueller Stand |
+| Topic | Current status |
 |---|---|
-| Katzenfamilie | Classical mit überwiegend 32-Pixel-Zellen oder Retro mit überwiegend 64-Pixel-Zellen |
-| Farbvarianten | Auswahl und gleicher Aktionsumfang noch zu prüfen |
-| Grundverhalten | Frech und süß; konkrete Reaktionen werden später definiert |
-| Dialoge | Vollständige Überarbeitung; Textumfang und Ausdrucksform offen |
-| Audio | Keine Audiodateien in den vorhandenen Paketen; Einsatz offen |
-| Pflege und Routine | Vorhandene Regelmechanik nutzen, katzenbezogene Details abstimmen |
-| Gegenstände | Auswahl und Nutzung an vorhandene Grafiken und Handlungen anpassen |
-| Spiele | Regeln teilweise nutzbar; Produktauswahl offen |
-| Einrichtung | Erste Ausstattung und spätere Veränderbarkeit offen |
-| Veröffentlichung | Eigene App und Releases; Hosting und Zieladresse später festlegen |
+| Cat family | Classical with mostly 32-pixel cells or Retro with mostly 64-pixel cells |
+| Color variants | Selection and equivalent action coverage need verification |
+| Personality | Cheeky and cute; specific reactions remain to be defined |
+| Dialogue | Full rewrite; scope and expression style remain open |
+| Audio | No audio files in the supplied packs; product use remains open |
+| Care and routine | Retain the core mechanics; define cat-specific adaptations |
+| Items | Match use to the available artwork and agreed actions |
+| Games | Retain core rules; decide frontend exposure and presentation |
+| Furnishing | Initial arrangement and later customization remain open |
+| Publication | Independent app and releases; hosting and destination to be defined |
 
-## Abnahmekriterien
+## Acceptance criteria
 
-- Das gesamte Zimmer und die Hauptaktionen bleiben ohne Scrollen erreichbar.
-- Größenverhältnisse, Bodenanker, Berührungspunkte und Zeichenreihenfolge stimmen.
-- Nur abgestimmte, tatsächlich unterstützte Handlungen werden angeboten.
-- Fachliche Wirkungen erfolgen genau einmal und bleiben nach Wiederöffnen erhalten.
-- Dialoge entsprechen dem neuen Charakter und dem tatsächlichen Zustand.
-- App, Speicher und Updates sind unabhängig von Aiko.
-- Automatisierte Prüfungen und tatsächliche Geräteabnahme werden getrennt erfasst.
+- The entire room and primary actions remain reachable without scrolling.
+- Proportions, ground anchors, touch targets and draw order are correct.
+- Offered actions have agreed behavior and supported artwork.
+- Effects occur once and remain consistent after reopening.
+- Dialogue matches the new character and actual state.
+- The existing core and its object-oriented ownership are retained.
+- Documentation and development artifacts are English; in-game and UI copy are
+  German.
+- App identity, saves and updates are independent from Aiko.
+- Automated verification and actual device acceptance are recorded separately.
 
-Die Asset-Sichtung ist eine statische Bild- und Dateiprüfung. Eine Abnahme
-abgespielter Animationen oder einer laufenden Katzenanwendung steht noch aus.
+The asset review covers static images and file consistency. Playback acceptance
+and verification of a running cat application remain future work.
