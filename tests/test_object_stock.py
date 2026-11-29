@@ -3,14 +3,14 @@
 import unittest
 from dataclasses import replace
 
-from aiko_pet.infrastructure.object_memory_codec import (
+from magical_handy_cats.infrastructure.object_memory_codec import (
     decode_object_memory,
     encode_object_memory,
 )
-from aiko_pet.pet.mind.object_knowledge import ObjectKnowledge
-from aiko_pet.pet.mind.object_memory import ObjectMemory
-from aiko_pet.pet.mind.object_perception import ObjectObservation
-from aiko_pet.pet.mind.object_stock import match_find, resolved_places
+from magical_handy_cats.pet.mind.object_knowledge import ObjectKnowledge
+from magical_handy_cats.pet.mind.object_memory import ObjectMemory
+from magical_handy_cats.pet.mind.object_perception import ObjectObservation
+from magical_handy_cats.pet.mind.object_stock import match_find, resolved_places
 
 APPLE = ObjectKnowledge("memory_1", "apple", "food", 100, 0, True, 0, True)
 

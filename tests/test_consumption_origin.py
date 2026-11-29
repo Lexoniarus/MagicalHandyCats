@@ -3,8 +3,8 @@
 import unittest
 from copy import deepcopy
 
-from aiko_pet.pet.consumption import ConsumptionOrigin
-from aiko_pet.pet.state import PetState
+from magical_handy_cats.pet.consumption import ConsumptionOrigin
+from magical_handy_cats.pet.state import PetState
 
 
 class ConsumptionOriginTests(unittest.TestCase):

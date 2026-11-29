@@ -4,11 +4,11 @@ import copy
 import json
 import unittest
 
-from aiko_pet.infrastructure.care_evidence_codec import (
+from magical_handy_cats.infrastructure.care_evidence_codec import (
     decode_care_evidence,
     encode_care_evidence,
 )
-from aiko_pet.pet.care_evidence import (
+from magical_handy_cats.pet.care_evidence import (
     MAX_CARE_EXPERIENCES,
     CareActivity,
     CareEncounter,
@@ -16,8 +16,8 @@ from aiko_pet.pet.care_evidence import (
     CareExperience,
     LongTermProgress,
 )
-from aiko_pet.pet.moodlets import MoodletId, MoodletOutcome
-from aiko_pet.pet.wishes import WishArea, WishTargetKind
+from magical_handy_cats.pet.moodlets import MoodletId, MoodletOutcome
+from magical_handy_cats.pet.wishes import WishArea, WishTargetKind
 
 
 class CareEvidenceCodecTests(unittest.TestCase):

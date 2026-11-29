@@ -3,7 +3,7 @@
 import math
 import unittest
 
-from aiko_pet.world.motion import (
+from magical_handy_cats.world.motion import (
     ItemMotion,
     MotionParameters,
     advance_motion,

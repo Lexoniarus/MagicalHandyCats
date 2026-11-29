@@ -6,26 +6,26 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from aiko_pet.infrastructure.sqlite.connection import open_database
-from aiko_pet.infrastructure.sqlite.interaction_rows import (
+from magical_handy_cats.infrastructure.sqlite.connection import open_database
+from magical_handy_cats.infrastructure.sqlite.interaction_rows import (
     read_interactions,
     write_interactions,
 )
-from aiko_pet.infrastructure.sqlite.moodlet_rows import write_moodlet_core
-from aiko_pet.infrastructure.sqlite.pet_rows import write_pet_core
-from aiko_pet.infrastructure.sqlite.poor_care_rows import (
+from magical_handy_cats.infrastructure.sqlite.moodlet_rows import write_moodlet_core
+from magical_handy_cats.infrastructure.sqlite.pet_rows import write_pet_core
+from magical_handy_cats.infrastructure.sqlite.poor_care_rows import (
     read_poor_care,
     write_poor_care,
 )
-from aiko_pet.pet.interaction_events import FoodRepetitionMemory, InteractionMemory
-from aiko_pet.pet.moodlet_models import MoodletState, PoorCareCursor, PoorCareEvidence
-from aiko_pet.pet.need_exposure import ExposureMark
-from aiko_pet.pet.state import PetState
+from magical_handy_cats.pet.interaction_events import FoodRepetitionMemory, InteractionMemory
+from magical_handy_cats.pet.moodlet_models import MoodletState, PoorCareCursor, PoorCareEvidence
+from magical_handy_cats.pet.need_exposure import ExposureMark
+from magical_handy_cats.pet.state import PetState
 
 
 class SqliteInteractionEvidenceTests(unittest.TestCase):
     def setUp(self) -> None:
-        folder = tempfile.TemporaryDirectory(prefix="aiko-interaction-rows-")
+        folder = tempfile.TemporaryDirectory(prefix="companion-interaction-rows-")
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "fixture.sqlite3"
         with open_database(self.path, initialize=True) as connection:

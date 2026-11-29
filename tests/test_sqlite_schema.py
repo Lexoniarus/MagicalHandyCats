@@ -9,16 +9,16 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from aiko_pet.application.storage_contracts import StorageError, StorageFailureKind
-from aiko_pet.infrastructure.sqlite import schema
-from aiko_pet.infrastructure.sqlite.connection import open_database
-from aiko_pet.infrastructure.sqlite.errors import translate_storage_error
+from magical_handy_cats.application.storage_contracts import StorageError, StorageFailureKind
+from magical_handy_cats.infrastructure.sqlite import schema
+from magical_handy_cats.infrastructure.sqlite.connection import open_database
+from magical_handy_cats.infrastructure.sqlite.errors import translate_storage_error
 
 
 class SqliteSchemaTests(unittest.TestCase):
     def test_ui_size_migration_preserves_existing_settings_and_checkpoint(self):
-        from aiko_pet.application.settings import PetSettings
-        from aiko_pet.infrastructure.sqlite.settings_rows import (
+        from magical_handy_cats.application.settings import PetSettings
+        from magical_handy_cats.infrastructure.sqlite.settings_rows import (
             read_settings,
             write_settings,
         )
@@ -53,7 +53,7 @@ class SqliteSchemaTests(unittest.TestCase):
                              .fetchone(), (7,))
 
     def setUp(self) -> None:
-        folder = tempfile.TemporaryDirectory(prefix="aiko-schema-")
+        folder = tempfile.TemporaryDirectory(prefix="companion-schema-")
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "save # ü.sqlite3"
 

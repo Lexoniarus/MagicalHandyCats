@@ -2,7 +2,7 @@
 
 import unittest
 
-from aiko_pet.games.tic_tac_toe import LINES, Board, TicTacToe
+from magical_handy_cats.games.tic_tac_toe import LINES, Board, TicTacToe
 
 
 class TicTacToeTests(unittest.TestCase):
@@ -31,7 +31,7 @@ class TicTacToeTests(unittest.TestCase):
         self.assertEqual(game.board.winner, "")
         game.settle()
         self.assertEqual(game.score.draws, 1)
-        for action in (lambda: game.play(0), game.aiko_move):
+        for action in (lambda: game.play(0), game.companion_move):
             with self.assertRaises(ValueError):
                 action()
 
@@ -49,7 +49,7 @@ class TicTacToeTests(unittest.TestCase):
             game.play(0, "O")
         game.cancel()
         with self.assertRaises(ValueError):
-            game.aiko_move()
+            game.companion_move()
         self.assertEqual(game.score.games, 0)
 
     def test_bot_wins_before_blocking_and_otherwise_blocks(self) -> None:
@@ -62,13 +62,13 @@ class TicTacToeTests(unittest.TestCase):
         ):
             game = TicTacToe(random_index=lambda _size: 0)
             game._board = Board(cells, "O")
-            game.aiko_move()
+            game.companion_move()
             self.assertEqual(game.board.cells[expected], "O")
 
     def test_randomness_varies_equal_priority_choices_and_start_alternates(self):
         game = TicTacToe(random_index=lambda size: size - 1)
         game._board = Board(("", "", "", "", "X", "", "", "", ""), "O")
-        game.aiko_move()
+        game.companion_move()
         self.assertEqual(game.board.cells[8], "O")
         for starter in ("O", "X"):
             game._board = Board(("X",) * 9, "O", "X", (0, 1, 2))

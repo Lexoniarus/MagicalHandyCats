@@ -7,17 +7,17 @@ from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
-from aiko_pet.application.storage_contracts import StorageError
-from aiko_pet.infrastructure.friendship_codec import (
+from magical_handy_cats.application.storage_contracts import StorageError
+from magical_handy_cats.infrastructure.friendship_codec import (
     decode_friendship,
     encode_friendship,
     valid_friendship,
 )
-from aiko_pet.infrastructure.persistence import StateStore
-from aiko_pet.infrastructure.pet_codec import decode_pet_state, encode_pet_state
-from aiko_pet.pet.friendship_decay import advance_friendship, passive_friendship
-from aiko_pet.pet.friendship_history import FriendshipHistory, FriendshipProgress
-from aiko_pet.pet.state import PetState
+from magical_handy_cats.infrastructure.persistence import StateStore
+from magical_handy_cats.infrastructure.pet_codec import decode_pet_state, encode_pet_state
+from magical_handy_cats.pet.friendship_decay import advance_friendship, passive_friendship
+from magical_handy_cats.pet.friendship_history import FriendshipHistory, FriendshipProgress
+from magical_handy_cats.pet.state import PetState
 
 START = 1_800_000_000.
 HEALTHY = (100.,) * 5

@@ -6,21 +6,21 @@ import unittest
 from dataclasses import FrozenInstanceError
 from datetime import datetime
 
-from aiko_pet.infrastructure.pet_codec import encode_pet_state
-from aiko_pet.pet.care_actions import (
+from magical_handy_cats.infrastructure.pet_codec import encode_pet_state
+from magical_handy_cats.pet.care_actions import (
     CareTransition,
     plan_care_action,
 )
-from aiko_pet.pet.friendship import (
+from magical_handy_cats.pet.friendship import (
     record_accepted_contact,
 )
-from aiko_pet.pet.lifecycle import (
+from magical_handy_cats.pet.lifecycle import (
     calculate_daily_routine,
     plan_pet_time,
 )
-from aiko_pet.pet.progression import calculate_pet_progression
-from aiko_pet.pet.routine import context_at
-from aiko_pet.pet.state import PetState
+from magical_handy_cats.pet.progression import calculate_pet_progression
+from magical_handy_cats.pet.routine import context_at
+from magical_handy_cats.pet.state import PetState
 
 START = datetime(2026, 10, 12, 12).timestamp()
 

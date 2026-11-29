@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 from typing import cast
 
-from aiko_pet.application.settings import PetSettings
+from magical_handy_cats.application.settings import PetSettings
 
 
 class PetSettingsModelTests(unittest.TestCase):

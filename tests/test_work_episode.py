@@ -1,11 +1,11 @@
-"""Headless contract tests for Aiko's observed work-episode memory."""
+"""Headless contract tests for companion's observed work-episode memory."""
 
 from __future__ import annotations
 
 import unittest
 
-from aiko_pet.pet.mind.adaptive_models import Behaviour
-from aiko_pet.pet.mind.work_episode import WorkEpisodeMemory
+from magical_handy_cats.pet.mind.adaptive_models import Behaviour
+from magical_handy_cats.pet.mind.work_episode import WorkEpisodeMemory
 
 
 def scene(
@@ -15,7 +15,7 @@ def scene(
     # The observed activity mode is a test fixture, never a made-up history.
     from typing import cast
 
-    from aiko_pet.pet.mind.adaptive_policy import ActivityMode
+    from magical_handy_cats.pet.mind.adaptive_policy import ActivityMode
 
     return Behaviour(
         mode=cast(ActivityMode, mode), strain=35.0, effort=0.8,

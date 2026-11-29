@@ -2,14 +2,14 @@
 
 import unittest
 
-from aiko_pet.application.social_candidates import (
+from magical_handy_cats.application.social_candidates import (
     JOKE_FILTER_REVISION,
     MAX_JOKE_ID,
     JokeCandidatePolicy,
     JokeCatalog,
     JokeExclusion,
 )
-from aiko_pet.pet.social_content_evidence import SocialCategory
+from magical_handy_cats.pet.social_content_evidence import SocialCategory
 
 
 class CandidatePolicyTests(unittest.TestCase):

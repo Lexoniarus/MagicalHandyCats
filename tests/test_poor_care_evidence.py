@@ -4,22 +4,22 @@ import copy
 import unittest
 from dataclasses import replace
 
-from aiko_pet.infrastructure.moodlet_codec import decode_moodlets, encode_moodlets
-from aiko_pet.infrastructure.pet_codec import decode_pet_state, encode_pet_state
-from aiko_pet.pet.friendship_decay import advance_friendship
-from aiko_pet.pet.friendship_history import (
+from magical_handy_cats.infrastructure.moodlet_codec import decode_moodlets, encode_moodlets
+from magical_handy_cats.infrastructure.pet_codec import decode_pet_state, encode_pet_state
+from magical_handy_cats.pet.friendship_decay import advance_friendship
+from magical_handy_cats.pet.friendship_history import (
     CriticalBucket,
     FriendshipHistory,
     FriendshipProgress,
 )
-from aiko_pet.pet.moodlets import MoodletState, PoorCareCursor, PoorCareEvidence
-from aiko_pet.pet.need_exposure import (
+from magical_handy_cats.pet.moodlets import MoodletState, PoorCareCursor, PoorCareEvidence
+from magical_handy_cats.pet.need_exposure import (
     ExposureMark,
     exposure_totals,
     mark_exposure,
     unaccounted_exposure,
 )
-from aiko_pet.pet.state import PetState
+from magical_handy_cats.pet.state import PetState
 
 
 class PoorCareEvidenceTests(unittest.TestCase):

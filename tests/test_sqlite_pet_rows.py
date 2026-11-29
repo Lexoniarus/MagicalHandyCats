@@ -7,18 +7,18 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from aiko_pet.application.settings import PetSettings
-from aiko_pet.infrastructure.sqlite.connection import open_database
-from aiko_pet.infrastructure.sqlite.pet_rows import read_pet_core, write_pet_core
-from aiko_pet.infrastructure.sqlite.settings_rows import read_settings, write_settings
-from aiko_pet.pet.food import FoodState
-from aiko_pet.pet.sleep import SleepEpisode
-from aiko_pet.pet.state import PetState
+from magical_handy_cats.application.settings import PetSettings
+from magical_handy_cats.infrastructure.sqlite.connection import open_database
+from magical_handy_cats.infrastructure.sqlite.pet_rows import read_pet_core, write_pet_core
+from magical_handy_cats.infrastructure.sqlite.settings_rows import read_settings, write_settings
+from magical_handy_cats.pet.food import FoodState
+from magical_handy_cats.pet.sleep import SleepEpisode
+from magical_handy_cats.pet.state import PetState
 
 
 class SqlitePetRowsTests(unittest.TestCase):
     def setUp(self) -> None:
-        folder = tempfile.TemporaryDirectory(prefix="aiko-pet-rows-")
+        folder = tempfile.TemporaryDirectory(prefix="companion-pet-rows-")
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "fixture.sqlite3"
         self.snapshot = PetState(

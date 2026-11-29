@@ -6,19 +6,19 @@ import unittest
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from aiko_pet.infrastructure.pet_codec import encode_pet_state
-from aiko_pet.pet.food import FoodState
-from aiko_pet.pet.lifecycle import (
+from magical_handy_cats.infrastructure.pet_codec import encode_pet_state
+from magical_handy_cats.pet.food import FoodState
+from magical_handy_cats.pet.lifecycle import (
     MAX_LIVE_EFFORT_SECONDS,
     plan_pet_time,
 )
-from aiko_pet.pet.lifecycle import (
+from magical_handy_cats.pet.lifecycle import (
     MAX_LIVE_EFFORT_SECONDS as POLICY_LIVE_WINDOW,
 )
-from aiko_pet.pet.moodlets import MoodletState
-from aiko_pet.pet.progression import calculate_pet_progression
-from aiko_pet.pet.routine import context_at
-from aiko_pet.pet.state import PetState
+from magical_handy_cats.pet.moodlets import MoodletState
+from magical_handy_cats.pet.progression import calculate_pet_progression
+from magical_handy_cats.pet.routine import context_at
+from magical_handy_cats.pet.state import PetState
 
 
 @dataclass

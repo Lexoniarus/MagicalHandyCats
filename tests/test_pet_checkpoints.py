@@ -6,9 +6,9 @@ import unittest
 from copy import deepcopy
 from dataclasses import FrozenInstanceError
 
-from aiko_pet.infrastructure.pet_codec import encode_pet_state
-from aiko_pet.pet.consumption import ConsumptionOrigin
-from aiko_pet.pet.state import PetState
+from magical_handy_cats.infrastructure.pet_codec import encode_pet_state
+from magical_handy_cats.pet.consumption import ConsumptionOrigin
+from magical_handy_cats.pet.state import PetState
 
 STAMP = 1_800_000_000.0
 

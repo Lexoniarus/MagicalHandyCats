@@ -3,9 +3,9 @@
 import unittest
 from datetime import datetime
 
-from aiko_pet.pet.mind.adaptive import AdaptiveRoutine
-from aiko_pet.pet.mind.adaptive_models import AdaptiveMemory, Observation
-from aiko_pet.pet.mind.adaptive_policy import (
+from magical_handy_cats.pet.mind.adaptive import AdaptiveRoutine
+from magical_handy_cats.pet.mind.adaptive_models import AdaptiveMemory, Observation
+from magical_handy_cats.pet.mind.adaptive_policy import (
     ActivityMode,
     determine_activity_mode,
 )

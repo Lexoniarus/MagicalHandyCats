@@ -6,10 +6,10 @@ import unittest
 from dataclasses import fields
 from datetime import datetime
 
-from aiko_pet.application.food_activity import FoodActivityHistory
-from aiko_pet.infrastructure.pet_codec import encode_pet_state
-from aiko_pet.pet.lifecycle import MAX_LIVE_EFFORT_SECONDS
-from aiko_pet.pet.state import PetState
+from magical_handy_cats.application.food_activity import FoodActivityHistory
+from magical_handy_cats.infrastructure.pet_codec import encode_pet_state
+from magical_handy_cats.pet.lifecycle import MAX_LIVE_EFFORT_SECONDS
+from magical_handy_cats.pet.state import PetState
 
 
 class FoodActivityHistoryTests(unittest.TestCase):

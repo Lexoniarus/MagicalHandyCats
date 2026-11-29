@@ -7,13 +7,13 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from aiko_pet.infrastructure.sqlite.connection import open_database
-from aiko_pet.infrastructure.sqlite.pet_rows import write_pet_core
-from aiko_pet.infrastructure.sqlite.wish_rows import read_wish_core, write_wish_core
-from aiko_pet.pet.food_handover import FoodHandoverReceipt
-from aiko_pet.pet.state import PetState
-from aiko_pet.pet.wish_catalog import WISH_CATALOG
-from aiko_pet.pet.wishes import (
+from magical_handy_cats.infrastructure.sqlite.connection import open_database
+from magical_handy_cats.infrastructure.sqlite.pet_rows import write_pet_core
+from magical_handy_cats.infrastructure.sqlite.wish_rows import read_wish_core, write_wish_core
+from magical_handy_cats.pet.food_handover import FoodHandoverReceipt
+from magical_handy_cats.pet.state import PetState
+from magical_handy_cats.pet.wish_catalog import WISH_CATALOG
+from magical_handy_cats.pet.wishes import (
     ActiveWish,
     GameWishProgress,
     WishArea,
@@ -60,7 +60,7 @@ def flexible_wishes() -> WishState:
 
 class SqliteWishRowsTests(unittest.TestCase):
     def setUp(self) -> None:
-        folder = tempfile.TemporaryDirectory(prefix="aiko-wish-rows-")
+        folder = tempfile.TemporaryDirectory(prefix="companion-wish-rows-")
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "fixture.sqlite3"
         with open_database(self.path, initialize=True) as connection:

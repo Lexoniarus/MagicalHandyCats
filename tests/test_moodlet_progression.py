@@ -5,9 +5,9 @@ from __future__ import annotations
 import unittest
 from dataclasses import replace
 
-from aiko_pet.infrastructure.moodlet_codec import decode_moodlets, encode_moodlets
-from aiko_pet.pet.moodlet_catalog import MOODLET_CATALOG
-from aiko_pet.pet.moodlets import (
+from magical_handy_cats.infrastructure.moodlet_codec import decode_moodlets, encode_moodlets
+from magical_handy_cats.pet.moodlet_catalog import MOODLET_CATALOG
+from magical_handy_cats.pet.moodlets import (
     MoodletCause,
     MoodletCauseKind,
     MoodletEpisode,
@@ -22,7 +22,7 @@ from aiko_pet.pet.moodlets import (
     relieve_moodlet,
     resolve_moodlet_cause,
 )
-from aiko_pet.pet.needs import NeedLevels
+from magical_handy_cats.pet.needs import NeedLevels
 
 DEFINITIONS = MOODLET_CATALOG.definitions
 HEALTHY = NeedLevels(80, 80, 80, 80, 80)

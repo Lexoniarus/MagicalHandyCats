@@ -3,21 +3,21 @@
 import unittest
 from unittest.mock import Mock
 
-from aiko_pet.application.object_feedback import FeedbackReceipt
-from aiko_pet.application.object_interaction import ObjectInteractionCoordinator
-from aiko_pet.pet.animation.character import PlaybackEvent
-from aiko_pet.pet.mind.object_decisions import ObjectUseDecision
-from aiko_pet.pet.mind.object_intentions import ObjectGoal
-from aiko_pet.pet.mind.object_memory import ObjectMemory
-from aiko_pet.pet.mind.object_perception import ObjectObservation
-from aiko_pet.world.contracts import (
+from magical_handy_cats.application.object_feedback import FeedbackReceipt
+from magical_handy_cats.application.object_interaction import ObjectInteractionCoordinator
+from magical_handy_cats.pet.animation.character import PlaybackEvent
+from magical_handy_cats.pet.mind.object_decisions import ObjectUseDecision
+from magical_handy_cats.pet.mind.object_intentions import ObjectGoal
+from magical_handy_cats.pet.mind.object_memory import ObjectMemory
+from magical_handy_cats.pet.mind.object_perception import ObjectObservation
+from magical_handy_cats.world.contracts import (
     ObjectDefinition,
     ObjectFootprint,
     ObjectInteraction,
     ObjectState,
     WorldSurface,
 )
-from aiko_pet.world.state import WorldState
+from magical_handy_cats.world.state import WorldState
 
 
 class ReadableInteractionTests(unittest.TestCase):

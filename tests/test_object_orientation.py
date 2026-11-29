@@ -3,9 +3,9 @@
 import unittest
 from dataclasses import replace
 
-from aiko_pet.application.object_orientation import OrientationProgress
-from aiko_pet.pet.mind.object_attention import ObjectAttention
-from aiko_pet.pet.mind.object_knowledge import ObjectKnowledge
+from magical_handy_cats.application.object_orientation import OrientationProgress
+from magical_handy_cats.pet.mind.object_attention import ObjectAttention
+from magical_handy_cats.pet.mind.object_knowledge import ObjectKnowledge
 
 KNOWN = ObjectKnowledge("known", "cookie", "food", 100, 0, True, 0)
 LEFT = ObjectAttention("survey", (-1, 0), origin=(500, 60), width=100)

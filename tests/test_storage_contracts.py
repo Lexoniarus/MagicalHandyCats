@@ -3,7 +3,7 @@
 import unittest
 from pathlib import Path
 
-from aiko_pet.application.storage_contracts import (
+from magical_handy_cats.application.storage_contracts import (
     MAX_SAVE_REVISION,
     SaveRevision,
     StorageError,

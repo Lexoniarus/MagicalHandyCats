@@ -6,11 +6,11 @@ import unittest
 from dataclasses import replace
 from types import MappingProxyType
 
-from aiko_pet.infrastructure.item_assets import load_item_catalog
-from aiko_pet.infrastructure.world_catalog import build_food_object_definitions
-from aiko_pet.pet.food_catalog import DEFAULT_CATALOG
-from aiko_pet.world.contracts import ObjectFootprint, ObjectInteraction, WorldSurface
-from aiko_pet.world.state import WorldState
+from magical_handy_cats.infrastructure.item_assets import load_item_catalog
+from magical_handy_cats.infrastructure.world_catalog import build_food_object_definitions
+from magical_handy_cats.pet.food_catalog import DEFAULT_CATALOG
+from magical_handy_cats.world.contracts import ObjectFootprint, ObjectInteraction, WorldSurface
+from magical_handy_cats.world.state import WorldState
 
 
 class WorldCatalogTests(unittest.TestCase):

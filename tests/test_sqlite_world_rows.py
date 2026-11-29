@@ -7,25 +7,25 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from aiko_pet.application.settings import PetSettings
-from aiko_pet.application.storage_contracts import StorageError
-from aiko_pet.infrastructure.sqlite.connection import open_database
-from aiko_pet.infrastructure.sqlite.pet_rows import read_pet_core, write_pet_core
-from aiko_pet.infrastructure.sqlite.relationship_rows import (
+from magical_handy_cats.application.settings import PetSettings
+from magical_handy_cats.application.storage_contracts import StorageError
+from magical_handy_cats.infrastructure.sqlite.connection import open_database
+from magical_handy_cats.infrastructure.sqlite.pet_rows import read_pet_core, write_pet_core
+from magical_handy_cats.infrastructure.sqlite.relationship_rows import (
     read_friendship,
     write_friendship,
 )
-from aiko_pet.infrastructure.sqlite.settings_rows import read_settings, write_settings
-from aiko_pet.infrastructure.sqlite.world_rows import (
+from magical_handy_cats.infrastructure.sqlite.settings_rows import read_settings, write_settings
+from magical_handy_cats.infrastructure.sqlite.world_rows import (
     read_world_memory,
     write_world_memory,
 )
-from aiko_pet.pet.mind.object_knowledge import (
+from magical_handy_cats.pet.mind.object_knowledge import (
     ObjectMemorySnapshot,
     SavedObjectKnowledge,
 )
-from aiko_pet.pet.state import PetState
-from aiko_pet.world.contracts import (
+from magical_handy_cats.pet.state import PetState
+from magical_handy_cats.world.contracts import (
     ObjectDefinition,
     ObjectFootprint,
     ObjectInteraction,
@@ -39,7 +39,7 @@ from aiko_pet.world.contracts import (
 
 class SqliteWorldRowsTests(unittest.TestCase):
     def setUp(self) -> None:
-        folder = tempfile.TemporaryDirectory(prefix="aiko-world-rows-")
+        folder = tempfile.TemporaryDirectory(prefix="companion-world-rows-")
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "fixture.sqlite3"
         self.definitions = (

@@ -4,7 +4,7 @@ import unittest
 from threading import Event
 from typing import cast
 
-from aiko_pet.games.connect_four import (
+from magical_handy_cats.games.connect_four import (
     SEARCH_NODE_LIMIT,
     Board,
     ConnectFourSession,

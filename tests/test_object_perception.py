@@ -3,7 +3,7 @@
 import unittest
 from dataclasses import replace
 
-from aiko_pet.pet.mind.object_perception import (
+from magical_handy_cats.pet.mind.object_perception import (
     ItemPresentation,
     ObjectCandidate,
     ObjectPerception,

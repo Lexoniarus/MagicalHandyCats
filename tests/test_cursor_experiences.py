@@ -4,15 +4,15 @@ import unittest
 from dataclasses import replace
 from typing import Literal
 
-from aiko_pet.infrastructure.moodlet_codec import decode_moodlets, encode_moodlets
-from aiko_pet.pet.cursor_experiences import (
+from magical_handy_cats.infrastructure.moodlet_codec import decode_moodlets, encode_moodlets
+from magical_handy_cats.pet.cursor_experiences import (
     active_cursor_feeling,
     apply_cursor_experience,
 )
-from aiko_pet.pet.interaction_events import CursorExperience
-from aiko_pet.pet.moodlet_catalog import MOODLET_CATALOG
-from aiko_pet.pet.moodlet_types import MoodletId
-from aiko_pet.pet.state import PetState
+from magical_handy_cats.pet.interaction_events import CursorExperience
+from magical_handy_cats.pet.moodlet_catalog import MOODLET_CATALOG
+from magical_handy_cats.pet.moodlet_types import MoodletId
+from magical_handy_cats.pet.state import PetState
 
 
 class CursorExperienceTests(unittest.TestCase):

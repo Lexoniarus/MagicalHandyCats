@@ -3,8 +3,8 @@
 import unittest
 from dataclasses import replace
 
-from aiko_pet.application.object_tracking import ObjectTracker
-from aiko_pet.pet.mind.object_perception import ObjectCandidate
+from magical_handy_cats.application.object_tracking import ObjectTracker
+from magical_handy_cats.pet.mind.object_perception import ObjectCandidate
 
 
 class ObjectTrackingTests(unittest.TestCase):

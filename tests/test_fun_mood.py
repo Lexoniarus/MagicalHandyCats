@@ -5,8 +5,8 @@ from __future__ import annotations
 import unittest
 from datetime import datetime
 
-from aiko_pet.infrastructure.pet_codec import decode_pet_state, encode_pet_state
-from aiko_pet.pet.fun import (
+from magical_handy_cats.infrastructure.pet_codec import decode_pet_state, encode_pet_state
+from magical_handy_cats.pet.fun import (
     FUN_BALANCE,
     GAME_FUN_PROFILES,
     GameExperience,
@@ -14,12 +14,12 @@ from aiko_pet.pet.fun import (
     calculate_game_session_fun,
     completed_unit_reward_fraction,
 )
-from aiko_pet.pet.mood import (
+from magical_handy_cats.pet.mood import (
     NeedMoodFactors,
     advance_mood,
     calculate_need_mood_target,
 )
-from aiko_pet.pet.state import PetState
+from magical_handy_cats.pet.state import PetState
 
 
 def timestamp() -> float:

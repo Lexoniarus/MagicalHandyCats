@@ -8,16 +8,16 @@ from dataclasses import FrozenInstanceError
 from pathlib import Path
 from typing import Any, cast
 
-from aiko_pet.pet.balance import BALANCE, parse_balance
-from aiko_pet.pet.catalog_validation import load_json
-from aiko_pet.pet.content import GERMAN_TEXT
-from aiko_pet.pet.moodlet_catalog import (
+from magical_handy_cats.pet.balance import BALANCE, parse_balance
+from magical_handy_cats.pet.catalog_validation import load_json
+from magical_handy_cats.pet.content import GERMAN_TEXT
+from magical_handy_cats.pet.moodlet_catalog import (
     MOODLET_CATALOG,
     load_packaged_moodlet_catalog,
     parse_moodlet_catalog,
 )
-from aiko_pet.pet.moodlet_patterns import LongTermPatternParameters
-from aiko_pet.pet.moodlets import (
+from magical_handy_cats.pet.moodlet_patterns import LongTermPatternParameters
+from magical_handy_cats.pet.moodlets import (
     EmotionalDirection,
     FoodMonotonyParameters,
     MoodletDecay,
@@ -28,7 +28,7 @@ from aiko_pet.pet.moodlets import (
     PoorCareParameters,
 )
 
-DATA = Path(__file__).resolve().parents[1] / "aiko_pet/data"
+DATA = Path(__file__).resolve().parents[1] / "magical_handy_cats/data"
 
 
 class MoodletCatalogTests(unittest.TestCase):

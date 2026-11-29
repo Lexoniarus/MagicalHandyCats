@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import FrozenInstanceError
 from typing import Callable
 
-from aiko_pet.world.contracts import (
+from magical_handy_cats.world.contracts import (
     ObjectDefinition,
     ObjectFootprint,
     ObjectInteraction,
@@ -16,7 +16,7 @@ from aiko_pet.world.contracts import (
     WorldPosition,
     WorldSurface,
 )
-from aiko_pet.world.state import WorldFailure, WorldOperationError, WorldState
+from magical_handy_cats.world.state import WorldFailure, WorldOperationError, WorldState
 
 FOOD = ObjectDefinition(
     "onigiri", "onigiri", "onigiri", frozenset((ObjectInteraction.EAT,)),

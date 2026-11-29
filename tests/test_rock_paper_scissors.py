@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from aiko_pet.games.rock_paper_scissors import (
+from magical_handy_cats.games.rock_paper_scissors import (
     Move,
     Outcome,
     RockPaperScissors,
@@ -20,16 +20,16 @@ class RockPaperScissorsTests(unittest.TestCase):
             (Outcome.LOSS, Outcome.WIN, Outcome.DRAW),
         )
         for player_index, move in enumerate(choices):
-            for aiko_index, outcome in enumerate(expected[player_index]):
-                with self.subTest(player=move, aiko=aiko_index):
+            for companion_index, outcome in enumerate(expected[player_index]):
+                with self.subTest(player=move, companion=companion_index):
                     game = RockPaperScissors(
-                        random_index=lambda _size, n=aiko_index: n,
+                        random_index=lambda _size, n=companion_index: n,
                     )
                     game.begin(move)
                     self.assertEqual(game.score.games, 0)
                     result = game.reveal()
                     self.assertEqual(result.player, move)
-                    self.assertEqual(result.aiko, choices[aiko_index])
+                    self.assertEqual(result.companion, choices[companion_index])
                     self.assertEqual(result.outcome, outcome)
                     self.assertEqual(game.score.games, 1)
 
@@ -51,7 +51,7 @@ class RockPaperScissorsTests(unittest.TestCase):
         game.begin(Move.PAPER)
         with self.assertRaises(RuntimeError):
             game.begin(Move.ROCK)
-        self.assertEqual(game.reveal().aiko, Move.ROCK)
+        self.assertEqual(game.reveal().companion, Move.ROCK)
 
     def test_cancel_aborts_unrevealed_round_without_score(self) -> None:
         game = RockPaperScissors(random_index=lambda _size: 0)

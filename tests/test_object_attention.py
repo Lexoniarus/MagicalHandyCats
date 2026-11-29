@@ -2,9 +2,9 @@
 
 import unittest
 
-from aiko_pet.application.object_behavior import choose_object_attention
-from aiko_pet.application.object_feedback import InteractionPhase
-from aiko_pet.pet.mind.object_attention import ObjectAttention
+from magical_handy_cats.application.object_behavior import choose_object_attention
+from magical_handy_cats.application.object_feedback import InteractionPhase
+from magical_handy_cats.pet.mind.object_attention import ObjectAttention
 
 
 class ObjectAttentionTests(unittest.TestCase):

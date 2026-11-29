@@ -3,9 +3,9 @@
 import unittest
 from dataclasses import replace
 
-from aiko_pet.pet.interaction_events import CursorWarningReceipt
-from aiko_pet.pet.mind.cursor_attention import CursorPerception
-from aiko_pet.pet.mind.cursor_behaviour import (
+from magical_handy_cats.pet.interaction_events import CursorWarningReceipt
+from magical_handy_cats.pet.mind.cursor_attention import CursorPerception
+from magical_handy_cats.pet.mind.cursor_behaviour import (
     CursorBehaviourContext,
     CursorBehaviourPolicy,
 )

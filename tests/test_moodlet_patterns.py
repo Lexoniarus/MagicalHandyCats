@@ -6,10 +6,10 @@ from dataclasses import FrozenInstanceError, fields
 from pathlib import Path
 from typing import Any, cast
 
-from aiko_pet.pet.catalog_validation import load_json
-from aiko_pet.pet.content import GERMAN_TEXT
-from aiko_pet.pet.moodlet_catalog import MOODLET_CATALOG, parse_moodlet_catalog
-from aiko_pet.pet.moodlet_patterns import (
+from magical_handy_cats.pet.catalog_validation import load_json
+from magical_handy_cats.pet.content import GERMAN_TEXT
+from magical_handy_cats.pet.moodlet_catalog import MOODLET_CATALOG, parse_moodlet_catalog
+from magical_handy_cats.pet.moodlet_patterns import (
     AppreciationParameters,
     GuardedParameters,
     LongTermMoodletPolicy,
@@ -18,9 +18,9 @@ from aiko_pet.pet.moodlet_patterns import (
     TrustParameters,
     UncertaintyParameters,
 )
-from aiko_pet.pet.moodlets import MoodletDecay, MoodletGroup, MoodletId
+from magical_handy_cats.pet.moodlets import MoodletDecay, MoodletGroup, MoodletId
 
-DATA = Path(__file__).resolve().parents[1] / "aiko_pet/data/moodlets.json"
+DATA = Path(__file__).resolve().parents[1] / "magical_handy_cats/data/moodlets.json"
 
 
 class MoodletPatternCatalogTests(unittest.TestCase):

@@ -3,12 +3,12 @@
 import copy
 import unittest
 
-from aiko_pet.infrastructure.moodlet_codec import decode_moodlets, encode_moodlets
-from aiko_pet.pet.emotions import derive_emotional_state
-from aiko_pet.pet.friendship_decay import balance_friendship, emotional_friendship_rates
-from aiko_pet.pet.friendship_history import FriendshipHistory
-from aiko_pet.pet.moodlet_catalog import MOODLET_CATALOG
-from aiko_pet.pet.moodlets import (
+from magical_handy_cats.infrastructure.moodlet_codec import decode_moodlets, encode_moodlets
+from magical_handy_cats.pet.emotions import derive_emotional_state
+from magical_handy_cats.pet.friendship_decay import balance_friendship, emotional_friendship_rates
+from magical_handy_cats.pet.friendship_history import FriendshipHistory
+from magical_handy_cats.pet.moodlet_catalog import MOODLET_CATALOG
+from magical_handy_cats.pet.moodlets import (
     MoodletContributions,
     MoodletEpisode,
     MoodletGroup,
@@ -18,8 +18,8 @@ from aiko_pet.pet.moodlets import (
     calculate_moodlet_contributions,
     reinforce_moodlet,
 )
-from aiko_pet.pet.needs import NeedLevels
-from aiko_pet.pet.state import PetState
+from magical_handy_cats.pet.needs import NeedLevels
+from magical_handy_cats.pet.state import PetState
 
 DEFINITIONS = MOODLET_CATALOG.definitions
 POLICY = MOODLET_CATALOG.long_term_policy

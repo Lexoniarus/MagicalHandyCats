@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from aiko_pet.application.settings import (
+from magical_handy_cats.application.settings import (
     DesktopDisplaySettings,
     PetBehaviorSettings,
     PetSettings,

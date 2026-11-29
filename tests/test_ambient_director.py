@@ -5,9 +5,9 @@ from __future__ import annotations
 import unittest
 from dataclasses import replace
 
-from aiko_pet.pet.animation.ambient import AmbientDirector
-from aiko_pet.pet.animation.animation import SpriteSelection
-from aiko_pet.pet.animation.idle_behaviour import IdleBehaviourProfile
+from magical_handy_cats.pet.animation.ambient import AmbientDirector
+from magical_handy_cats.pet.animation.animation import SpriteSelection
+from magical_handy_cats.pet.animation.idle_behaviour import IdleBehaviourProfile
 
 
 class AmbientDirectorTests(unittest.TestCase):

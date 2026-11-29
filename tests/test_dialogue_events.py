@@ -6,16 +6,16 @@ import unittest
 from datetime import datetime
 from typing import cast
 
-from aiko_pet.pet.emotions import derive_emotional_state
-from aiko_pet.pet.mind.adaptive_models import Behaviour
-from aiko_pet.pet.mind.click_policy import (
+from magical_handy_cats.pet.emotions import derive_emotional_state
+from magical_handy_cats.pet.mind.adaptive_models import Behaviour
+from magical_handy_cats.pet.mind.click_policy import (
     ClickButton,
     ClickDecision,
     choose_click_reaction,
 )
-from aiko_pet.pet.moodlet_catalog import MOODLET_CATALOG
-from aiko_pet.pet.routine import context_at
-from aiko_pet.pet.state import PetState
+from magical_handy_cats.pet.moodlet_catalog import MOODLET_CATALOG
+from magical_handy_cats.pet.routine import context_at
+from magical_handy_cats.pet.state import PetState
 
 
 def decision(
@@ -90,7 +90,7 @@ class ClickDecisionTests(unittest.TestCase):
                 self.assertEqual(selected.wakes, count == 4)
                 self.assertFalse(selected.irritates)
 
-    def test_withdrawn_aiko_stops_at_seven_clicks(self) -> None:
+    def test_withdrawn_companion_stops_at_seven_clicks(self) -> None:
         sad = PetState(mood=20)
         self.assertEqual(decision(count=3, state=sad).event, "click_notice_withdrawn")
         self.assertEqual(decision(count=6, state=sad).event, "click_last_word")

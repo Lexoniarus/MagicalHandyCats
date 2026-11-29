@@ -2,7 +2,7 @@
 
 import unittest
 
-from aiko_pet.pet.mind.object_attention import (
+from magical_handy_cats.pet.mind.object_attention import (
     AttentionMode,
     KnownPlaceCoverage,
     LookSide,

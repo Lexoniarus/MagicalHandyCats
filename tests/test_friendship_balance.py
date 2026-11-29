@@ -3,16 +3,16 @@
 import unittest
 from dataclasses import replace
 
-from aiko_pet.infrastructure.friendship_codec import (
+from magical_handy_cats.infrastructure.friendship_codec import (
     decode_friendship,
     encode_friendship,
 )
-from aiko_pet.pet.friendship_decay import (
+from magical_handy_cats.pet.friendship_decay import (
     balance_friendship,
     emotional_friendship_rates,
 )
-from aiko_pet.pet.friendship_history import FriendshipHistory
-from aiko_pet.pet.moodlets import MoodletEpisode, MoodletId, MoodletState
+from magical_handy_cats.pet.friendship_history import FriendshipHistory
+from magical_handy_cats.pet.moodlets import MoodletEpisode, MoodletId, MoodletState
 
 
 class ContinuousFriendshipTests(unittest.TestCase):

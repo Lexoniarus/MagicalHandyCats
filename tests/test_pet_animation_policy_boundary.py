@@ -2,7 +2,7 @@
 
 import unittest
 
-from aiko_pet.pet.animation.priority import (
+from magical_handy_cats.pet.animation.priority import (
     AnimationPriority,
     choose_animation_priority,
 )

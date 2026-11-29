@@ -4,17 +4,17 @@ import copy
 import unittest
 from dataclasses import replace
 
-from aiko_pet.infrastructure.pet_codec import decode_pet_state, encode_pet_state
-from aiko_pet.infrastructure.wish_codec import decode_wishes, encode_wishes
-from aiko_pet.pet.food_handover import (
+from magical_handy_cats.infrastructure.pet_codec import decode_pet_state, encode_pet_state
+from magical_handy_cats.infrastructure.wish_codec import decode_wishes, encode_wishes
+from magical_handy_cats.pet.food_handover import (
     MAX_FOOD_HANDOVERS,
     FoodHandoverReceipt,
     FoodWishSnapshot,
     HandoverStatus,
 )
-from aiko_pet.pet.state import PetState
-from aiko_pet.pet.wish_catalog import WISH_CATALOG
-from aiko_pet.pet.wishes import (
+from magical_handy_cats.pet.state import PetState
+from magical_handy_cats.pet.wish_catalog import WISH_CATALOG
+from magical_handy_cats.pet.wishes import (
     ActiveWish,
     GameWishProgress,
     WishArea,

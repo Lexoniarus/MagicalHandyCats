@@ -6,1207 +6,1207 @@
   "files": [
     {
       "source_path": "aiko_pet/__init__.py",
-      "target_path": "aiko_pet/__init__.py",
+      "target_path": "magical_handy_cats/__init__.py",
       "source_sha256": "b202258409a2e857c185f1e01b03babb246cb32da8c157dbc0e74339a10e012d"
     },
     {
       "source_path": "aiko_pet/application/__init__.py",
-      "target_path": "aiko_pet/application/__init__.py",
+      "target_path": "magical_handy_cats/application/__init__.py",
       "source_sha256": "94f572b3bab9bccadc1c267b485856fe5d740ce511bd329df060785d2b1f1e08"
     },
     {
       "source_path": "aiko_pet/application/active_time.py",
-      "target_path": "aiko_pet/application/active_time.py",
+      "target_path": "magical_handy_cats/application/active_time.py",
       "source_sha256": "ca83857f004b04b5aa6041a1be4dddeef9ddf4cead783da4f1a85f11dd2ba318"
     },
     {
       "source_path": "aiko_pet/application/activity.py",
-      "target_path": "aiko_pet/application/activity.py",
+      "target_path": "magical_handy_cats/application/activity.py",
       "source_sha256": "c68af59d9e0b628062ef1e3f081ac22ee639f8d0c151e42d0fde7eb50e6688dc"
     },
     {
       "source_path": "aiko_pet/application/assembly.py",
-      "target_path": "aiko_pet/application/assembly.py",
+      "target_path": "magical_handy_cats/application/assembly.py",
       "source_sha256": "a82d76f0926af0637eeab4a4c61c7179391bdb2398a7eea8599812eabaa016d5"
     },
     {
       "source_path": "aiko_pet/application/attention.py",
-      "target_path": "aiko_pet/application/attention.py",
+      "target_path": "magical_handy_cats/application/attention.py",
       "source_sha256": "753d46d290305205c03960cfc2e5f58a7d588f721ccbcd381bcd92bdb6b77ed7"
     },
     {
       "source_path": "aiko_pet/application/care_requests.py",
-      "target_path": "aiko_pet/application/care_requests.py",
+      "target_path": "magical_handy_cats/application/care_requests.py",
       "source_sha256": "73280c03a3bc903728f6627aa736a955856d2dae80b17508f6db48939589b647"
     },
     {
       "source_path": "aiko_pet/application/commands.py",
-      "target_path": "aiko_pet/application/commands.py",
+      "target_path": "magical_handy_cats/application/commands.py",
       "source_sha256": "dfb87e2947ea29426857f7f1b704eaf01f9b668ab3dbc276847c731170b833d3"
     },
     {
       "source_path": "aiko_pet/application/contact.py",
-      "target_path": "aiko_pet/application/contact.py",
+      "target_path": "magical_handy_cats/application/contact.py",
       "source_sha256": "73b018cde3f2839978b003ab741b0116c63e8bdc5bddeceb6977e532c35e2356"
     },
     {
       "source_path": "aiko_pet/application/controller.py",
-      "target_path": "aiko_pet/application/controller.py",
+      "target_path": "magical_handy_cats/application/controller.py",
       "source_sha256": "6da082b2996d8285cd2ec305a817bee0fcf13f03cbb25a38d0d453423a6b10ea"
     },
     {
       "source_path": "aiko_pet/application/cursor_behaviour.py",
-      "target_path": "aiko_pet/application/cursor_behaviour.py",
+      "target_path": "magical_handy_cats/application/cursor_behaviour.py",
       "source_sha256": "db025101120b3debb7f10cfb86f6110b732f6bc27352a1e190ed8d9ab80a1dbb"
     },
     {
       "source_path": "aiko_pet/application/cursor_observation.py",
-      "target_path": "aiko_pet/application/cursor_observation.py",
+      "target_path": "magical_handy_cats/application/cursor_observation.py",
       "source_sha256": "ad5ebc32b2903715f0ad8cd83faec5f6cce74468ebf2f6e0d93225316dd4433a"
     },
     {
       "source_path": "aiko_pet/application/events.py",
-      "target_path": "aiko_pet/application/events.py",
+      "target_path": "magical_handy_cats/application/events.py",
       "source_sha256": "63478c0dc88e9ad31b83a1c60098d786fd23e89ed9fd8352df8168bf60c13136"
     },
     {
       "source_path": "aiko_pet/application/food_activity.py",
-      "target_path": "aiko_pet/application/food_activity.py",
+      "target_path": "magical_handy_cats/application/food_activity.py",
       "source_sha256": "31b5b25a2ceb41dc2bd98ecd888889d5c796929f9bd8d493295d9bedb4e3a365"
     },
     {
       "source_path": "aiko_pet/application/game_experience.py",
-      "target_path": "aiko_pet/application/game_experience.py",
+      "target_path": "magical_handy_cats/application/game_experience.py",
       "source_sha256": "7d7058082c02b80fdbe710a6078c4d0d1f3bdb5e30c197e108b7880a9a6e5f98"
     },
     {
       "source_path": "aiko_pet/application/horoscope.py",
-      "target_path": "aiko_pet/application/horoscope.py",
+      "target_path": "magical_handy_cats/application/horoscope.py",
       "source_sha256": "0f63643ad4c8831fcd90b876dde1886df0b55d6f8dd993f2ddf51bc1ad9afc32"
     },
     {
       "source_path": "aiko_pet/application/horoscope_coordinator.py",
-      "target_path": "aiko_pet/application/horoscope_coordinator.py",
+      "target_path": "magical_handy_cats/application/horoscope_coordinator.py",
       "source_sha256": "5ea64f477c38fe0d3af1a9368016131e2466e31f56666a5e7e9c800208cbf38b"
     },
     {
       "source_path": "aiko_pet/application/horoscope_models.py",
-      "target_path": "aiko_pet/application/horoscope_models.py",
+      "target_path": "magical_handy_cats/application/horoscope_models.py",
       "source_sha256": "a7cab67b3fd610b6d153a6b2892bf82e20d7c9247bf95ef46352ccc919eff01d"
     },
     {
       "source_path": "aiko_pet/application/inbox.py",
-      "target_path": "aiko_pet/application/inbox.py",
+      "target_path": "magical_handy_cats/application/inbox.py",
       "source_sha256": "8f6b59572bde33c4ca4de1be21d5e0f4e10ada836d30272fdf6178f96c4bffd8"
     },
     {
       "source_path": "aiko_pet/application/joke_content_policy.py",
-      "target_path": "aiko_pet/application/joke_content_policy.py",
+      "target_path": "magical_handy_cats/application/joke_content_policy.py",
       "source_sha256": "dbc1a5853ed8f840f7b90da48003801e7f3df27a4b4a0264081b6d3657ae4883"
     },
     {
       "source_path": "aiko_pet/application/object_awareness.py",
-      "target_path": "aiko_pet/application/object_awareness.py",
+      "target_path": "magical_handy_cats/application/object_awareness.py",
       "source_sha256": "3f9e7b3bd4efd6ed89063ed8058f93bd61dcfe58ddd6ce6334681dea98ea772f"
     },
     {
       "source_path": "aiko_pet/application/object_behavior.py",
-      "target_path": "aiko_pet/application/object_behavior.py",
+      "target_path": "magical_handy_cats/application/object_behavior.py",
       "source_sha256": "8aadcb7d24cbc43b025c3c98e7ae252392f9bb2470048a53bfba2bc66c25a247"
     },
     {
       "source_path": "aiko_pet/application/object_consumption.py",
-      "target_path": "aiko_pet/application/object_consumption.py",
+      "target_path": "magical_handy_cats/application/object_consumption.py",
       "source_sha256": "f3657e3216dc031664183c2fab92fbeaabf38cd4d6be58d2da0b5f98f88bdc90"
     },
     {
       "source_path": "aiko_pet/application/object_custody.py",
-      "target_path": "aiko_pet/application/object_custody.py",
+      "target_path": "magical_handy_cats/application/object_custody.py",
       "source_sha256": "6b2ccd4bf0a7b56c1524279d2fd482713eb5c4cc8e7c9aeb347c8d72d3a641b0"
     },
     {
       "source_path": "aiko_pet/application/object_feedback.py",
-      "target_path": "aiko_pet/application/object_feedback.py",
+      "target_path": "magical_handy_cats/application/object_feedback.py",
       "source_sha256": "9f4e99c7f31f63c35b5ce46eb35f066d3206eb10ffd8a2ececd77ac81c204b84"
     },
     {
       "source_path": "aiko_pet/application/object_geometry.py",
-      "target_path": "aiko_pet/application/object_geometry.py",
+      "target_path": "magical_handy_cats/application/object_geometry.py",
       "source_sha256": "4e8b3ff4dc2cf1c8deed7f39e1ab71cc73c45b24fb70e36b6c1933cac96c98e3"
     },
     {
       "source_path": "aiko_pet/application/object_interaction.py",
-      "target_path": "aiko_pet/application/object_interaction.py",
+      "target_path": "magical_handy_cats/application/object_interaction.py",
       "source_sha256": "9568a79975c2aabfa01d2c93607a8147f8433ffde3ce94e6db63ea62de392272"
     },
     {
       "source_path": "aiko_pet/application/object_interaction_state.py",
-      "target_path": "aiko_pet/application/object_interaction_state.py",
+      "target_path": "magical_handy_cats/application/object_interaction_state.py",
       "source_sha256": "ba797c80cdeef016f2ce40b62591b827dde0cbbbc24adf109e7420b81d751acc"
     },
     {
       "source_path": "aiko_pet/application/object_orientation.py",
-      "target_path": "aiko_pet/application/object_orientation.py",
+      "target_path": "magical_handy_cats/application/object_orientation.py",
       "source_sha256": "fc4fcc65b6fe2bdfb1847e468c8261fa8bb433ac3a4f526d149267564d042e7f"
     },
     {
       "source_path": "aiko_pet/application/object_relationship.py",
-      "target_path": "aiko_pet/application/object_relationship.py",
+      "target_path": "magical_handy_cats/application/object_relationship.py",
       "source_sha256": "9275a2ef86f4be872a12c9af70092b6d45c2e2fc8b0da35e50944904ddf0d657"
     },
     {
       "source_path": "aiko_pet/application/object_status.py",
-      "target_path": "aiko_pet/application/object_status.py",
+      "target_path": "magical_handy_cats/application/object_status.py",
       "source_sha256": "536b61a2fea46a960d83a2ba322f30f1c086f0cc76f082d527f1d1770231f7fa"
     },
     {
       "source_path": "aiko_pet/application/object_tracking.py",
-      "target_path": "aiko_pet/application/object_tracking.py",
+      "target_path": "magical_handy_cats/application/object_tracking.py",
       "source_sha256": "1ae8fffd528ac711f3495837d043f3754760fe00527a05711a84d79605feb091"
     },
     {
       "source_path": "aiko_pet/application/ports.py",
-      "target_path": "aiko_pet/application/ports.py",
+      "target_path": "magical_handy_cats/application/ports.py",
       "source_sha256": "46b8663672fabe6d6bc919bf25e0360b238896387feb9a8f72d704b39a2ae9ef"
     },
     {
       "source_path": "aiko_pet/application/read_snapshot.py",
-      "target_path": "aiko_pet/application/read_snapshot.py",
+      "target_path": "magical_handy_cats/application/read_snapshot.py",
       "source_sha256": "2ae30286774773f60f7c37dbaccac1ae08d70f57548443c1e47b89884aa59909"
     },
     {
       "source_path": "aiko_pet/application/room_contracts.py",
-      "target_path": "aiko_pet/application/room_contracts.py",
+      "target_path": "magical_handy_cats/application/room_contracts.py",
       "source_sha256": "3c4095c54e283fd01190296f49c31f665feaf54399db46c0646fa4a4c0d754a5"
     },
     {
       "source_path": "aiko_pet/application/room_routine.py",
-      "target_path": "aiko_pet/application/room_routine.py",
+      "target_path": "magical_handy_cats/application/room_routine.py",
       "source_sha256": "097e83b77c57425a642df6f851c80b6d204185c5ba41f968d963e42c7abb11f0"
     },
     {
       "source_path": "aiko_pet/application/router.py",
-      "target_path": "aiko_pet/application/router.py",
+      "target_path": "magical_handy_cats/application/router.py",
       "source_sha256": "98e9db96ae07ac9bbe70ee5df8a1b17afe5c64671f29384264fe53e1923741d5"
     },
     {
       "source_path": "aiko_pet/application/runtime_resources.py",
-      "target_path": "aiko_pet/application/runtime_resources.py",
+      "target_path": "magical_handy_cats/application/runtime_resources.py",
       "source_sha256": "ff90863af162900cb2ffefa4a06ca3bc77f7f9226d6c34254d5e4428514bed02"
     },
     {
       "source_path": "aiko_pet/application/session.py",
-      "target_path": "aiko_pet/application/session.py",
+      "target_path": "magical_handy_cats/application/session.py",
       "source_sha256": "650864c36ad316f472ebb43e0fd44f9b1c4fa515024c3ec07957081d827b6cdd"
     },
     {
       "source_path": "aiko_pet/application/session_time.py",
-      "target_path": "aiko_pet/application/session_time.py",
+      "target_path": "magical_handy_cats/application/session_time.py",
       "source_sha256": "359ae71a4f71e1f829426a1ac8e0acd636ddd430307186131b910fa1bc809396"
     },
     {
       "source_path": "aiko_pet/application/settings.py",
-      "target_path": "aiko_pet/application/settings.py",
+      "target_path": "magical_handy_cats/application/settings.py",
       "source_sha256": "ffc74eaff6c4b3ea448f7262d6830fac4780ba237fcddf381f1ac7b7993c1817"
     },
     {
       "source_path": "aiko_pet/application/social_candidates.py",
-      "target_path": "aiko_pet/application/social_candidates.py",
+      "target_path": "magical_handy_cats/application/social_candidates.py",
       "source_sha256": "57c538d4faa637340604af27205509834ea591b332a74999a7c3c27ae9e9dfd7"
     },
     {
       "source_path": "aiko_pet/application/social_content.py",
-      "target_path": "aiko_pet/application/social_content.py",
+      "target_path": "magical_handy_cats/application/social_content.py",
       "source_sha256": "13edfb6ef635b3ff83e26f552e4f45f1ff177a4e29ddcd951c03c0d2a3af083e"
     },
     {
       "source_path": "aiko_pet/application/social_coordinator.py",
-      "target_path": "aiko_pet/application/social_coordinator.py",
+      "target_path": "magical_handy_cats/application/social_coordinator.py",
       "source_sha256": "dc1f3abd1a223ed9f6e1f0b7e9dd3b72822f5d7e13bf7aee7d1ec57c6ebeeafb"
     },
     {
       "source_path": "aiko_pet/application/social_fetch.py",
-      "target_path": "aiko_pet/application/social_fetch.py",
+      "target_path": "magical_handy_cats/application/social_fetch.py",
       "source_sha256": "d144636547cfdc29710ae6f38f714f6ea52354097cb3fa62825c7a0a11859279"
     },
     {
       "source_path": "aiko_pet/application/social_history.py",
-      "target_path": "aiko_pet/application/social_history.py",
+      "target_path": "magical_handy_cats/application/social_history.py",
       "source_sha256": "5ef43e524bfeab973c89540e792b15500090bf52b008f2118cb9182b96300b25"
     },
     {
       "source_path": "aiko_pet/application/social_repeat.py",
-      "target_path": "aiko_pet/application/social_repeat.py",
+      "target_path": "magical_handy_cats/application/social_repeat.py",
       "source_sha256": "8fec6019867f3bf3cb8953c8fdcd944dbb30e9a0af6b821265c74890e4425d19"
     },
     {
       "source_path": "aiko_pet/application/social_requests.py",
-      "target_path": "aiko_pet/application/social_requests.py",
+      "target_path": "magical_handy_cats/application/social_requests.py",
       "source_sha256": "2cb395fdf6f26af419c2bdf3b2cfb32d54d81d98d0006bd208f641d35f3a4d7d"
     },
     {
       "source_path": "aiko_pet/application/storage_contracts.py",
-      "target_path": "aiko_pet/application/storage_contracts.py",
+      "target_path": "magical_handy_cats/application/storage_contracts.py",
       "source_sha256": "ef75ca8e7aacc39bbbc085ae68b3fdf4599d8d1852083f739a681d200e1d31ca"
     },
     {
       "source_path": "aiko_pet/application/wish_context.py",
-      "target_path": "aiko_pet/application/wish_context.py",
+      "target_path": "magical_handy_cats/application/wish_context.py",
       "source_sha256": "0df23484282863e67edddf8be0f75d890e94479def7fdb90c44e6c5aab56ae30"
     },
     {
       "source_path": "aiko_pet/application/wish_forecast.py",
-      "target_path": "aiko_pet/application/wish_forecast.py",
+      "target_path": "magical_handy_cats/application/wish_forecast.py",
       "source_sha256": "38a86404cdefa6db78ed82fedc47c7d8fc41df2e05fbc9321e9d453025951c03"
     },
     {
       "source_path": "aiko_pet/asset_paths.py",
-      "target_path": "aiko_pet/asset_paths.py",
+      "target_path": "magical_handy_cats/asset_paths.py",
       "source_sha256": "7634d0c96510bfa4eb9ffbdd7cdb07a296af4fd81d896b4d65a12e67cdf0634c"
     },
     {
       "source_path": "aiko_pet/games/__init__.py",
-      "target_path": "aiko_pet/games/__init__.py",
+      "target_path": "magical_handy_cats/games/__init__.py",
       "source_sha256": "2faf3a3097fe869c690a4fd87c9ad27755e744793556660fbfea12a95b03d64a"
     },
     {
       "source_path": "aiko_pet/games/blackjack.py",
-      "target_path": "aiko_pet/games/blackjack.py",
+      "target_path": "magical_handy_cats/games/blackjack.py",
       "source_sha256": "2a955fa70a57b2f8ac87176620ee9be7b442859a9296f8ba778d05715d4e8757"
     },
     {
       "source_path": "aiko_pet/games/connect_four.py",
-      "target_path": "aiko_pet/games/connect_four.py",
+      "target_path": "magical_handy_cats/games/connect_four.py",
       "source_sha256": "0e792fc2f4d8430ab1bed449a775814b9c941ef0f017d588bcc09940674bb8ea"
     },
     {
       "source_path": "aiko_pet/games/contracts.py",
-      "target_path": "aiko_pet/games/contracts.py",
+      "target_path": "magical_handy_cats/games/contracts.py",
       "source_sha256": "fc0326b3c4fb2afd05167c9e8a44a558d0b8b0c9f0130bf81bf1dd97ea585fa6"
     },
     {
       "source_path": "aiko_pet/games/mastermind.py",
-      "target_path": "aiko_pet/games/mastermind.py",
+      "target_path": "magical_handy_cats/games/mastermind.py",
       "source_sha256": "b88b4989cc1c0bc325d06482b1e071af1f5ecb03e01972e9421a04f19edef92d"
     },
     {
       "source_path": "aiko_pet/games/playing_cards.py",
-      "target_path": "aiko_pet/games/playing_cards.py",
+      "target_path": "magical_handy_cats/games/playing_cards.py",
       "source_sha256": "e9ff983c629a833ca4275bf1f4e079ac81f8cd1216691218a6e0dfc1fee85acc"
     },
     {
       "source_path": "aiko_pet/games/quiz.py",
-      "target_path": "aiko_pet/games/quiz.py",
+      "target_path": "magical_handy_cats/games/quiz.py",
       "source_sha256": "e2fb97a20f1948051e88bf4fb272da3f237af8a2086a4c7174210bdc50890120"
     },
     {
       "source_path": "aiko_pet/games/quiz_catalogue.py",
-      "target_path": "aiko_pet/games/quiz_catalogue.py",
+      "target_path": "magical_handy_cats/games/quiz_catalogue.py",
       "source_sha256": "d92922f6b4f49dc2f954f2ce4cffcfbc0b8d6e1311575cc9acd74732c5328e9d"
     },
     {
       "source_path": "aiko_pet/games/rock_paper_scissors.py",
-      "target_path": "aiko_pet/games/rock_paper_scissors.py",
+      "target_path": "magical_handy_cats/games/rock_paper_scissors.py",
       "source_sha256": "fd9860649a8bae560ebf672041506a732a588c00121069adf7b99399e9810645"
     },
     {
       "source_path": "aiko_pet/games/tic_tac_toe.py",
-      "target_path": "aiko_pet/games/tic_tac_toe.py",
+      "target_path": "magical_handy_cats/games/tic_tac_toe.py",
       "source_sha256": "7896c98750c5dbfcbb959bea049a71469eb46bac85f2d84906fc995a4746d1c9"
     },
     {
       "source_path": "aiko_pet/games/tic_tac_toe_analysis.py",
-      "target_path": "aiko_pet/games/tic_tac_toe_analysis.py",
+      "target_path": "magical_handy_cats/games/tic_tac_toe_analysis.py",
       "source_sha256": "681ba77f898695106005183fe048fedfbec609c1b3b13605941ad65efbe096e2"
     },
     {
       "source_path": "aiko_pet/infrastructure/__init__.py",
-      "target_path": "aiko_pet/infrastructure/__init__.py",
+      "target_path": "magical_handy_cats/infrastructure/__init__.py",
       "source_sha256": "dbb196faffaeb8e77bc6a02e8847c390188319640b960a1bf8758cd835bb00de"
     },
     {
       "source_path": "aiko_pet/infrastructure/adaptive_codec.py",
-      "target_path": "aiko_pet/infrastructure/adaptive_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/adaptive_codec.py",
       "source_sha256": "a70046d3b23feb5e90255912177b73b75bd45675f8ce2c9a6a3dc8c2d873d729"
     },
     {
       "source_path": "aiko_pet/infrastructure/care_evidence_codec.py",
-      "target_path": "aiko_pet/infrastructure/care_evidence_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/care_evidence_codec.py",
       "source_sha256": "a07385ba3f932ba09afd34788be660e08edde86e8cd952662561f849f85cb49d"
     },
     {
       "source_path": "aiko_pet/infrastructure/food_handover_codec.py",
-      "target_path": "aiko_pet/infrastructure/food_handover_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/food_handover_codec.py",
       "source_sha256": "dbe574190b0316709c3e57798d0e1088ec72f16d91140d67543dc85ac21db26f"
     },
     {
       "source_path": "aiko_pet/infrastructure/friendship_codec.py",
-      "target_path": "aiko_pet/infrastructure/friendship_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/friendship_codec.py",
       "source_sha256": "a3c512444103d49d20f30ca2f31a3451bd034d78cbaf7dad1eac2912047f3909"
     },
     {
       "source_path": "aiko_pet/infrastructure/horoscope_codec.py",
-      "target_path": "aiko_pet/infrastructure/horoscope_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/horoscope_codec.py",
       "source_sha256": "14166be05d59c0abf900eb107a229c4515a3b265e9c1c171c1978c00ef43419c"
     },
     {
       "source_path": "aiko_pet/infrastructure/item_assets.py",
-      "target_path": "aiko_pet/infrastructure/item_assets.py",
+      "target_path": "magical_handy_cats/infrastructure/item_assets.py",
       "source_sha256": "c76c357e3bc4cbd8f921afa1832c9320f7543bf7db3905b1f904f74782effe09"
     },
     {
       "source_path": "aiko_pet/infrastructure/legacy_json_codec.py",
-      "target_path": "aiko_pet/infrastructure/legacy_json_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/legacy_json_codec.py",
       "source_sha256": "70501dab827cf0230bd00eed58d38433d02900d6c55929b03553dafa44ce54a9"
     },
     {
       "source_path": "aiko_pet/infrastructure/legacy_pet_codec.py",
-      "target_path": "aiko_pet/infrastructure/legacy_pet_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/legacy_pet_codec.py",
       "source_sha256": "903eb971cd7a926077ea41c9668d5b03c007c7839d9279bac4216d8f10f4de91"
     },
     {
       "source_path": "aiko_pet/infrastructure/moodlet_cause_codec.py",
-      "target_path": "aiko_pet/infrastructure/moodlet_cause_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/moodlet_cause_codec.py",
       "source_sha256": "fbaeb4f6b99dc659acf1810f7024559821ea2d7ae301938e14e17f0813a16fea"
     },
     {
       "source_path": "aiko_pet/infrastructure/moodlet_codec.py",
-      "target_path": "aiko_pet/infrastructure/moodlet_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/moodlet_codec.py",
       "source_sha256": "e45ceded02c9df6abe63d7b80e34d57612f5650b52e5e83f4ebb1bbf909eb1ca"
     },
     {
       "source_path": "aiko_pet/infrastructure/object_memory_codec.py",
-      "target_path": "aiko_pet/infrastructure/object_memory_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/object_memory_codec.py",
       "source_sha256": "82ce50dff6dbcd07de04860285cfa12a7c5fb195ab365f7cbde9d3d91f424b0b"
     },
     {
       "source_path": "aiko_pet/infrastructure/persistence.py",
-      "target_path": "aiko_pet/infrastructure/persistence.py",
+      "target_path": "magical_handy_cats/infrastructure/persistence.py",
       "source_sha256": "374b814ebd542268a77d1e690d8c8daca92dc26323f17fc34b3867a0e328844d"
     },
     {
       "source_path": "aiko_pet/infrastructure/pet_codec.py",
-      "target_path": "aiko_pet/infrastructure/pet_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/pet_codec.py",
       "source_sha256": "d168394ddbeb9112ad11a2c0687705979909f38f003391e89abb88876cef7de1"
     },
     {
       "source_path": "aiko_pet/infrastructure/poor_care_codec.py",
-      "target_path": "aiko_pet/infrastructure/poor_care_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/poor_care_codec.py",
       "source_sha256": "35a0d2c57e09ff5aa14d5ce551edcdd176506ee01ad2cc4b2d8c5026dcbc0e9b"
     },
     {
       "source_path": "aiko_pet/infrastructure/room_layout.py",
-      "target_path": "aiko_pet/infrastructure/room_layout.py",
+      "target_path": "magical_handy_cats/infrastructure/room_layout.py",
       "source_sha256": "dc8331e2136bd8d61d23ef750ca86d78bf0ac93a4cc78699d80c990f89378e2f"
     },
     {
       "source_path": "aiko_pet/infrastructure/room_migration.py",
-      "target_path": "aiko_pet/infrastructure/room_migration.py",
+      "target_path": "magical_handy_cats/infrastructure/room_migration.py",
       "source_sha256": "6cad941b1cc9133db924e7a086e77fa274f8aeeaffdba187c993356a0dbc8ebd"
     },
     {
       "source_path": "aiko_pet/infrastructure/save_paths.py",
-      "target_path": "aiko_pet/infrastructure/save_paths.py",
+      "target_path": "magical_handy_cats/infrastructure/save_paths.py",
       "source_sha256": "a12de8ccd522004b250c8df9e392e08e45ff4bef1bfd10d6f58cdb223cd64f49"
     },
     {
       "source_path": "aiko_pet/infrastructure/settings_codec.py",
-      "target_path": "aiko_pet/infrastructure/settings_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/settings_codec.py",
       "source_sha256": "a3928fd090ed7d11880509fd63e28a16c95be1da549e3514e0ff3e5bffea9a93"
     },
     {
       "source_path": "aiko_pet/infrastructure/sleep_codec.py",
-      "target_path": "aiko_pet/infrastructure/sleep_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/sleep_codec.py",
       "source_sha256": "3ec7e6a1e7830f79acb06376e3b020238e64d85f53a79e7a32f6d04280432dae"
     },
     {
       "source_path": "aiko_pet/infrastructure/social_candidate_codec.py",
-      "target_path": "aiko_pet/infrastructure/social_candidate_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/social_candidate_codec.py",
       "source_sha256": "a5ace0d08573ac2d57b1dab2d84e38dc230382d1b972908c164268c33ab54c0a"
     },
     {
       "source_path": "aiko_pet/infrastructure/social_history_codec.py",
-      "target_path": "aiko_pet/infrastructure/social_history_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/social_history_codec.py",
       "source_sha256": "6700ab490f9102db7e14c232fcd1360c4215c2a4dbc0e603ca9ae07d6f4ab929"
     },
     {
       "source_path": "aiko_pet/infrastructure/social_request_codec.py",
-      "target_path": "aiko_pet/infrastructure/social_request_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/social_request_codec.py",
       "source_sha256": "4897c0a1a509984830380b93730c1efe43523464cb3cea9c408a8b0bce8fa2d7"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/__init__.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/__init__.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/__init__.py",
       "source_sha256": "2fcdb2d486a74c1315dd3ad284b3bd90c58f6b3fca08cf696ced7a68233579ba"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/adaptive_rows.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/adaptive_rows.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/adaptive_rows.py",
       "source_sha256": "3c24b0a8baf7226eee757b03e66fc507bd7e8db76d8dbd48f684e6ad4ce23adb"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/adaptive_schema.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/adaptive_schema.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/adaptive_schema.py",
       "source_sha256": "31ce8b26a44c67820def9e01003f766683f0bb4fe2e11da9341063bc80aa4b94"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/backups.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/backups.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/backups.py",
       "source_sha256": "617ca4d2600620e8825369c790ef18b0f4eef7a09a1e4d2c996b15971aacadc4"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/care_evidence_rows.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/care_evidence_rows.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/care_evidence_rows.py",
       "source_sha256": "4796b4db83fc77722f265ce8e73216ef732fa5e96771aa74a920082730023220"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/care_evidence_schema.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/care_evidence_schema.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/care_evidence_schema.py",
       "source_sha256": "4e07b2c595aee13b3df4645466996c612ae2cb39c1759e28042726f585d7e45f"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/connection.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/connection.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/connection.py",
       "source_sha256": "765dd1f83ae751bc3cddb8388dcb9079d5e052eaa012fb595e4fd2284c7fe9c5"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/errors.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/errors.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/errors.py",
       "source_sha256": "3db86b35a543337e6e8a896532fb6e8b16f86aa7444a741785501c8985959efa"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/food_handover_rows.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/food_handover_rows.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/food_handover_rows.py",
       "source_sha256": "7e2fd5ed5caa209a9eeddcf969064a39d15d74c83eda844c81a9b234364d5f4a"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/food_handover_schema.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/food_handover_schema.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/food_handover_schema.py",
       "source_sha256": "a9e03bcbac294cead9003c2045010e593ffa88952ce5e47de0a9ebbbc1ea97e9"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/horoscope_rows.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/horoscope_rows.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/horoscope_rows.py",
       "source_sha256": "a1500bd650859442cd256981de09cf756e286a2e5fc6f16652b432a34209dd2d"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/horoscope_schema.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/horoscope_schema.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/horoscope_schema.py",
       "source_sha256": "ea791c4f77675628b67eb2fd571dba04d52ab4a9f691fe1deada3717b6d3236c"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/interaction_rows.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/interaction_rows.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/interaction_rows.py",
       "source_sha256": "a2811ed9486f8a1a40c3704511a8632b5a608c372acc7d57e551926f2728167d"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/interaction_schema.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/interaction_schema.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/interaction_schema.py",
       "source_sha256": "8d7e960348c1c5d5a1d4e3d39af88cd36025e691eff492ceb15e35b2f255dac8"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/legacy_import.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/legacy_import.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/legacy_import.py",
       "source_sha256": "5902981c819bc91edacecbb295b0528350ff7863474c060291679c04c0c6ceb0"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/moodlet_cause_rows.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/moodlet_cause_rows.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/moodlet_cause_rows.py",
       "source_sha256": "e056fd568d5ee8b44cd12be5920fab2f087525bfd4b361a09f7b66c4ce360cd4"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/moodlet_rows.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/moodlet_rows.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/moodlet_rows.py",
       "source_sha256": "4d114911168363088978e085cb2542e0c2b42f64a36d0b6f6ac4868cd05833f4"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/moodlet_schema.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/moodlet_schema.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/moodlet_schema.py",
       "source_sha256": "d4dffe48d93ece674aee11e4493b0f8c2dc7dc256eb53b06676a42f968b8d47a"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/pet_rows.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/pet_rows.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/pet_rows.py",
       "source_sha256": "4e8e71605c1e5d0525320bdae6c70c5e532e9733b0fd5d96b2603559d953b29e"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/pet_schema.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/pet_schema.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/pet_schema.py",
       "source_sha256": "da2c4459d92782f66dc58de4ff9b6939ae66e8027d3f7ec4d7d92800bc8e0f6d"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/poor_care_rows.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/poor_care_rows.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/poor_care_rows.py",
       "source_sha256": "34849cc2805fb658a5187c0728f642f1a1f13d459c6fbedf0e1b3845d3f35f7f"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/publication.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/publication.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/publication.py",
       "source_sha256": "747f89375cdf01a7747c2e908eea9b506f60d709403a98e0e637e9a14ddda69e"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/relationship_rows.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/relationship_rows.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/relationship_rows.py",
       "source_sha256": "befa6950c71edc28d726b258aa6b37152bb10bdf06643ac064d095b3f0bc1695"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/relationship_schema.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/relationship_schema.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/relationship_schema.py",
       "source_sha256": "302ebf2e9c4e6db61c29b615697e9e8f73499ca67d77ad48a1ba14ceded1b506"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/room_grid_schema.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/room_grid_schema.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/room_grid_schema.py",
       "source_sha256": "cd0519e1a5b5a3b09deccea327819c7aa0320d1a4bf15ad355d322b8d03aa82b"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/room_rows.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/room_rows.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/room_rows.py",
       "source_sha256": "0365db2dd3bb72eac849f7d863907422927ded6a55d158232d195e3bf834ab1d"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/rows.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/rows.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/rows.py",
       "source_sha256": "9a63fb2564f9bf8217c22a647e26dd9ae576701085f6ba4d087cae68cd5fc1d1"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/schema.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/schema.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/schema.py",
       "source_sha256": "f80baa685414d7b6332f2c3b80bce4e7acd05beb55276ce311a56b6f4b72beea"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/session_rows.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/session_rows.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/session_rows.py",
       "source_sha256": "df950b95830c613059bc35ac016b5da4111cbe8397877176917197d3d4fb2b52"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/settings_rows.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/settings_rows.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/settings_rows.py",
       "source_sha256": "cf4534fdc13c4bd6efea3f12d7a23b6c45af9c384e667fca983be3b0d0675250"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/social_rows.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/social_rows.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/social_rows.py",
       "source_sha256": "95afa64c69374b88ffdb220173bdc61452cf56760376fcc5273d3fa6610a488e"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/social_schema.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/social_schema.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/social_schema.py",
       "source_sha256": "f85478c2ee4334659267ef751b84d2ae853d3a6f04409dc6705efc7ee65ff7b1"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/store.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/store.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/store.py",
       "source_sha256": "3e482421380c3d6831b4fa6be3a1e83cd92bf19430fda47266bf53b09b4be2c2"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/wish_rows.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/wish_rows.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/wish_rows.py",
       "source_sha256": "414ce7f71aa142fbac032e812d9ac67a37bf2a9c86915a6c8c17a166abf8fe19"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/wish_schema.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/wish_schema.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/wish_schema.py",
       "source_sha256": "dcbdbf1897c00f2a63655c9b44b96be5cb0744b5fad968f9e799f061bc028f4a"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/world_rows.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/world_rows.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/world_rows.py",
       "source_sha256": "eface151760780b825246b898a13b1688cf3fd9e32341227ec0783bf3da6b31d"
     },
     {
       "source_path": "aiko_pet/infrastructure/sqlite/world_schema.py",
-      "target_path": "aiko_pet/infrastructure/sqlite/world_schema.py",
+      "target_path": "magical_handy_cats/infrastructure/sqlite/world_schema.py",
       "source_sha256": "4214734e9da16425d53bf4606813496c6e60306b522aa4b1b91363f6c3037ab3"
     },
     {
       "source_path": "aiko_pet/infrastructure/wish_codec.py",
-      "target_path": "aiko_pet/infrastructure/wish_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/wish_codec.py",
       "source_sha256": "330cd0fd0998a19e91a3a12cda24171743499e09d9b14998e8533aa7647c7cba"
     },
     {
       "source_path": "aiko_pet/infrastructure/wish_snapshot_codec.py",
-      "target_path": "aiko_pet/infrastructure/wish_snapshot_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/wish_snapshot_codec.py",
       "source_sha256": "c83866bb8155c4d4bf2b9c97ef64c5a4f1ac71ed3bd6ba1715a32576b4af51aa"
     },
     {
       "source_path": "aiko_pet/infrastructure/world_catalog.py",
-      "target_path": "aiko_pet/infrastructure/world_catalog.py",
+      "target_path": "magical_handy_cats/infrastructure/world_catalog.py",
       "source_sha256": "087f1a1737328dad3a63f59035e4cf88978f336f2744c76817f7a558a1c4b713"
     },
     {
       "source_path": "aiko_pet/infrastructure/world_codec.py",
-      "target_path": "aiko_pet/infrastructure/world_codec.py",
+      "target_path": "magical_handy_cats/infrastructure/world_codec.py",
       "source_sha256": "6150760075dc895f4c2b105d965d670e7302fa9876501e87556ba489b1273348"
     },
     {
       "source_path": "aiko_pet/pet/__init__.py",
-      "target_path": "aiko_pet/pet/__init__.py",
+      "target_path": "magical_handy_cats/pet/__init__.py",
       "source_sha256": "759219e393ff619a26e9843ef4b3c59aba37bf19ed6d1a2ad365c5e578080e33"
     },
     {
       "source_path": "aiko_pet/pet/animation/__init__.py",
-      "target_path": "aiko_pet/pet/animation/__init__.py",
+      "target_path": "magical_handy_cats/pet/animation/__init__.py",
       "source_sha256": "427bb1fefcb533d57ff8ed20ae4593052f96c9a684a8eaa5b8cf16bd8ecd940d"
     },
     {
       "source_path": "aiko_pet/pet/animation/ambient.py",
-      "target_path": "aiko_pet/pet/animation/ambient.py",
+      "target_path": "magical_handy_cats/pet/animation/ambient.py",
       "source_sha256": "4b1f29263d857d64be5d9004e7adbcd601058fa23cd61005e0d9efecb81f5590"
     },
     {
       "source_path": "aiko_pet/pet/animation/animation.py",
-      "target_path": "aiko_pet/pet/animation/animation.py",
+      "target_path": "magical_handy_cats/pet/animation/animation.py",
       "source_sha256": "954865c275f613454f1ffe717350fa262e8f02106bc8f1f46694926ec632b840"
     },
     {
       "source_path": "aiko_pet/pet/animation/body_orientation.py",
-      "target_path": "aiko_pet/pet/animation/body_orientation.py",
+      "target_path": "magical_handy_cats/pet/animation/body_orientation.py",
       "source_sha256": "d4f78c04b9f5dab292631ecfbcd4f6651bb5df8f3ca4209312d11ec81933f077"
     },
     {
       "source_path": "aiko_pet/pet/animation/character.py",
-      "target_path": "aiko_pet/pet/animation/character.py",
+      "target_path": "magical_handy_cats/pet/animation/character.py",
       "source_sha256": "4c4d56e62298b67fb5095aa0bb8486366904f166cfe5658eaa9e9066fbce164b"
     },
     {
       "source_path": "aiko_pet/pet/animation/expression.py",
-      "target_path": "aiko_pet/pet/animation/expression.py",
+      "target_path": "magical_handy_cats/pet/animation/expression.py",
       "source_sha256": "4c8311d2937e1b51e9c48e5343678d7e035051d963426cf1b081eb87c6180323"
     },
     {
       "source_path": "aiko_pet/pet/animation/expression_playback.py",
-      "target_path": "aiko_pet/pet/animation/expression_playback.py",
+      "target_path": "magical_handy_cats/pet/animation/expression_playback.py",
       "source_sha256": "eed49d6783a557553fe79f577fd65c9c3605c787b589aa9413a34d8c69d6fbfd"
     },
     {
       "source_path": "aiko_pet/pet/animation/gaze.py",
-      "target_path": "aiko_pet/pet/animation/gaze.py",
+      "target_path": "magical_handy_cats/pet/animation/gaze.py",
       "source_sha256": "97fefc604e749ed80ad952071a7d1b5255d6e9dfb5d908cd084eae70ae0e6f23"
     },
     {
       "source_path": "aiko_pet/pet/animation/idle_behaviour.py",
-      "target_path": "aiko_pet/pet/animation/idle_behaviour.py",
+      "target_path": "magical_handy_cats/pet/animation/idle_behaviour.py",
       "source_sha256": "ab7036e489c4a0ea912377b164eb169033a0f68a7f74e4ebf37a0a179dab3fd1"
     },
     {
       "source_path": "aiko_pet/pet/animation/idle_emote.py",
-      "target_path": "aiko_pet/pet/animation/idle_emote.py",
+      "target_path": "magical_handy_cats/pet/animation/idle_emote.py",
       "source_sha256": "7c87b7e56976599be728c503d1f3bb1cb22c11d5f682774101d0b53f2c140fdf"
     },
     {
       "source_path": "aiko_pet/pet/animation/idle_gesture.py",
-      "target_path": "aiko_pet/pet/animation/idle_gesture.py",
+      "target_path": "magical_handy_cats/pet/animation/idle_gesture.py",
       "source_sha256": "2d1599943c6833bd23b17e6c61bb60eac41f403edfac74aa60973da59bce3a93"
     },
     {
       "source_path": "aiko_pet/pet/animation/item_assets.py",
-      "target_path": "aiko_pet/pet/animation/item_assets.py",
+      "target_path": "magical_handy_cats/pet/animation/item_assets.py",
       "source_sha256": "6b8af490df19d146ca40c284df6ce4fc85d115b4af685e46d6c971c7975f104c"
     },
     {
       "source_path": "aiko_pet/pet/animation/priority.py",
-      "target_path": "aiko_pet/pet/animation/priority.py",
+      "target_path": "magical_handy_cats/pet/animation/priority.py",
       "source_sha256": "f4d8ecfc333a422043bbb1d1e49f4f13242abdd1be2c15a5034a0b4fd2ef55b9"
     },
     {
       "source_path": "aiko_pet/pet/animation/timing.py",
-      "target_path": "aiko_pet/pet/animation/timing.py",
+      "target_path": "magical_handy_cats/pet/animation/timing.py",
       "source_sha256": "e6838bcf2858cdab1d6ca77bde1c2c99559c5dc4aa432ccd4fb8bb67ef42d817"
     },
     {
       "source_path": "aiko_pet/pet/balance.py",
-      "target_path": "aiko_pet/pet/balance.py",
+      "target_path": "magical_handy_cats/pet/balance.py",
       "source_sha256": "a97a6df53ec3b2b06331e54a15ae5ee0d5f79a07dc804721ccddbb54c81deb9b"
     },
     {
       "source_path": "aiko_pet/pet/balance_contract.py",
-      "target_path": "aiko_pet/pet/balance_contract.py",
+      "target_path": "magical_handy_cats/pet/balance_contract.py",
       "source_sha256": "7568f83b680c290f5da6b475d91b951356cecb658210dae97b4ae92b1bb7d9a8"
     },
     {
       "source_path": "aiko_pet/pet/care_actions.py",
-      "target_path": "aiko_pet/pet/care_actions.py",
+      "target_path": "magical_handy_cats/pet/care_actions.py",
       "source_sha256": "965322626a9618605eda5a4cc4cd0086a10f6a60e0c39415b8404c911400a56f"
     },
     {
       "source_path": "aiko_pet/pet/care_evidence.py",
-      "target_path": "aiko_pet/pet/care_evidence.py",
+      "target_path": "magical_handy_cats/pet/care_evidence.py",
       "source_sha256": "71645ff1b7d536ab16533af59ab8f6be839559b69f96e3143336d31ce4268031"
     },
     {
       "source_path": "aiko_pet/pet/care_experiences.py",
-      "target_path": "aiko_pet/pet/care_experiences.py",
+      "target_path": "magical_handy_cats/pet/care_experiences.py",
       "source_sha256": "e4f8e57558f8659a2cc19cee3c964a22466c891a9fe3c14f75ef3e5aac997415"
     },
     {
       "source_path": "aiko_pet/pet/care_result.py",
-      "target_path": "aiko_pet/pet/care_result.py",
+      "target_path": "magical_handy_cats/pet/care_result.py",
       "source_sha256": "fee7b7facbe56c06626c7cf0aad66b087f769db2062df20ebb0318b96964671d"
     },
     {
       "source_path": "aiko_pet/pet/catalog_validation.py",
-      "target_path": "aiko_pet/pet/catalog_validation.py",
+      "target_path": "magical_handy_cats/pet/catalog_validation.py",
       "source_sha256": "665bbd36bbd1fb5411bfc4ec18331739f4e2af87b19521600796108f2991360b"
     },
     {
       "source_path": "aiko_pet/pet/consumption.py",
-      "target_path": "aiko_pet/pet/consumption.py",
+      "target_path": "magical_handy_cats/pet/consumption.py",
       "source_sha256": "f104887c04cf8ce6dd2aa79e76ea3d0b1337bc1436fd7d7c4fa275a1744e3a0e"
     },
     {
       "source_path": "aiko_pet/pet/content.py",
-      "target_path": "aiko_pet/pet/content.py",
+      "target_path": "magical_handy_cats/pet/content.py",
       "source_sha256": "2589db9b4bbe0480fd48eca0d1c1d3f11ec993d0f45dad31b0f537cc09ed17c6"
     },
     {
       "source_path": "aiko_pet/pet/cursor_experiences.py",
-      "target_path": "aiko_pet/pet/cursor_experiences.py",
+      "target_path": "magical_handy_cats/pet/cursor_experiences.py",
       "source_sha256": "9bc88dd9c714ffc2225e414ce31eeec30b0a5036df8cd5a01d0cb33364096710"
     },
     {
       "source_path": "aiko_pet/pet/emotions.py",
-      "target_path": "aiko_pet/pet/emotions.py",
+      "target_path": "magical_handy_cats/pet/emotions.py",
       "source_sha256": "bec2d2f5ab07b81e68deb3c640cc49e55cdd3c67386665b272c74862a5e64784"
     },
     {
       "source_path": "aiko_pet/pet/food.py",
-      "target_path": "aiko_pet/pet/food.py",
+      "target_path": "magical_handy_cats/pet/food.py",
       "source_sha256": "08d4e6f3ad728120039f422f0be720cc7f1c5bfccefc292c8ef57d6eed68942f"
     },
     {
       "source_path": "aiko_pet/pet/food_catalog.py",
-      "target_path": "aiko_pet/pet/food_catalog.py",
+      "target_path": "magical_handy_cats/pet/food_catalog.py",
       "source_sha256": "d6c853db95dbc42d220b4a87b98b6445be391a373c4b8abfff556b1d8d4844a3"
     },
     {
       "source_path": "aiko_pet/pet/food_handover.py",
-      "target_path": "aiko_pet/pet/food_handover.py",
+      "target_path": "magical_handy_cats/pet/food_handover.py",
       "source_sha256": "66b62c6730f684b762c5011c9bb56e0c793c7cd4c0c95b674594f2ce225d920f"
     },
     {
       "source_path": "aiko_pet/pet/food_wishes.py",
-      "target_path": "aiko_pet/pet/food_wishes.py",
+      "target_path": "magical_handy_cats/pet/food_wishes.py",
       "source_sha256": "bc9dec485cc98e6f9564ec4d32afd34751191515b7c4be8afc0bc46cf36464d6"
     },
     {
       "source_path": "aiko_pet/pet/friendship.py",
-      "target_path": "aiko_pet/pet/friendship.py",
+      "target_path": "magical_handy_cats/pet/friendship.py",
       "source_sha256": "e1bbca6dbf965f73f60d03a751710157e92b74be35e5b87675edc46d1c5cc1f9"
     },
     {
       "source_path": "aiko_pet/pet/friendship_decay.py",
-      "target_path": "aiko_pet/pet/friendship_decay.py",
+      "target_path": "magical_handy_cats/pet/friendship_decay.py",
       "source_sha256": "7f40572b7c37783de1a6d9be76de1a1dbf51ce579d0d09c0d06e54d2153d0e67"
     },
     {
       "source_path": "aiko_pet/pet/friendship_history.py",
-      "target_path": "aiko_pet/pet/friendship_history.py",
+      "target_path": "magical_handy_cats/pet/friendship_history.py",
       "source_sha256": "6c88ccec014202221e37c63fcf050f5fbf5022e4312989f69f0ed217ba022920"
     },
     {
       "source_path": "aiko_pet/pet/fun.py",
-      "target_path": "aiko_pet/pet/fun.py",
+      "target_path": "magical_handy_cats/pet/fun.py",
       "source_sha256": "4034d3c0083e917d8a06bbc696cbb7de05302a1232520fef49f5ac4ca49de1b5"
     },
     {
       "source_path": "aiko_pet/pet/horoscope.py",
-      "target_path": "aiko_pet/pet/horoscope.py",
+      "target_path": "magical_handy_cats/pet/horoscope.py",
       "source_sha256": "4ef3a53d5c17de279ba2cff2a340fb7235991ec4b65b6fa7759de8dafe2b6092"
     },
     {
       "source_path": "aiko_pet/pet/interaction_events.py",
-      "target_path": "aiko_pet/pet/interaction_events.py",
+      "target_path": "magical_handy_cats/pet/interaction_events.py",
       "source_sha256": "a94f81ec95ef51fa56f38adcdadad72da1f983e87d9e9167dae9e80fd8713fdb"
     },
     {
       "source_path": "aiko_pet/pet/interaction_experiences.py",
-      "target_path": "aiko_pet/pet/interaction_experiences.py",
+      "target_path": "magical_handy_cats/pet/interaction_experiences.py",
       "source_sha256": "7272be7f4863e80089439d474d9f08f36cbf5d912f173a350093920c867181b2"
     },
     {
       "source_path": "aiko_pet/pet/interaction_rules.py",
-      "target_path": "aiko_pet/pet/interaction_rules.py",
+      "target_path": "magical_handy_cats/pet/interaction_rules.py",
       "source_sha256": "7de8e3255965e49454b2e91d27977560b4cced3416d8ace3b5fc611a2d71a052"
     },
     {
       "source_path": "aiko_pet/pet/lifecycle.py",
-      "target_path": "aiko_pet/pet/lifecycle.py",
+      "target_path": "magical_handy_cats/pet/lifecycle.py",
       "source_sha256": "d354fe319ad6530cbb90f37451ed76012a0d920f79590e2dfa0409540c34d95a"
     },
     {
       "source_path": "aiko_pet/pet/long_term_moodlets.py",
-      "target_path": "aiko_pet/pet/long_term_moodlets.py",
+      "target_path": "magical_handy_cats/pet/long_term_moodlets.py",
       "source_sha256": "cd7acb55229245a2bf04aa95756be52e613c32e97385a472fbdb488f1c14e54c"
     },
     {
       "source_path": "aiko_pet/pet/mind/__init__.py",
-      "target_path": "aiko_pet/pet/mind/__init__.py",
+      "target_path": "magical_handy_cats/pet/mind/__init__.py",
       "source_sha256": "e419f73aff8000309dd38972ec60f13eeb42032eae28381ab73c78ee44706d91"
     },
     {
       "source_path": "aiko_pet/pet/mind/adaptive.py",
-      "target_path": "aiko_pet/pet/mind/adaptive.py",
+      "target_path": "magical_handy_cats/pet/mind/adaptive.py",
       "source_sha256": "b13696dcdb6795905ac0453ce8f8964acce7deeb708aa3538cf9899f601a35f8"
     },
     {
       "source_path": "aiko_pet/pet/mind/adaptive_models.py",
-      "target_path": "aiko_pet/pet/mind/adaptive_models.py",
+      "target_path": "magical_handy_cats/pet/mind/adaptive_models.py",
       "source_sha256": "d302fdac0c6a4a9222eeeba31e95d2bcfd15a454a48c12d557ec4a2e09b5f487"
     },
     {
       "source_path": "aiko_pet/pet/mind/adaptive_policy.py",
-      "target_path": "aiko_pet/pet/mind/adaptive_policy.py",
+      "target_path": "magical_handy_cats/pet/mind/adaptive_policy.py",
       "source_sha256": "17d4c717cd60350b2caac5695e3fa329130932bd0328749ba582166b2aff83e2"
     },
     {
       "source_path": "aiko_pet/pet/mind/catalog.py",
-      "target_path": "aiko_pet/pet/mind/catalog.py",
+      "target_path": "magical_handy_cats/pet/mind/catalog.py",
       "source_sha256": "4482d87c00982997ceb9a3b41d96694cfc5a01c9ab19765c5aee820a22932b1d"
     },
     {
       "source_path": "aiko_pet/pet/mind/click_policy.py",
-      "target_path": "aiko_pet/pet/mind/click_policy.py",
+      "target_path": "magical_handy_cats/pet/mind/click_policy.py",
       "source_sha256": "ae16d93d99d5bcf07158f6267f3084349240b09531356c7800e297907c72c410"
     },
     {
       "source_path": "aiko_pet/pet/mind/conversation_topics.py",
-      "target_path": "aiko_pet/pet/mind/conversation_topics.py",
+      "target_path": "magical_handy_cats/pet/mind/conversation_topics.py",
       "source_sha256": "fc38546113372fa0308a059686adb3c2d52baba5d3e1b013fb52b7f2d31f651d"
     },
     {
       "source_path": "aiko_pet/pet/mind/cursor_attention.py",
-      "target_path": "aiko_pet/pet/mind/cursor_attention.py",
+      "target_path": "magical_handy_cats/pet/mind/cursor_attention.py",
       "source_sha256": "21378d0f1d4ca4cf1897ec97675f86243e571717c3ce0cf2e142009410083f6d"
     },
     {
       "source_path": "aiko_pet/pet/mind/cursor_behaviour.py",
-      "target_path": "aiko_pet/pet/mind/cursor_behaviour.py",
+      "target_path": "magical_handy_cats/pet/mind/cursor_behaviour.py",
       "source_sha256": "0826f9aca36c79fba5d12ff723a5f5bbf9a638bfd789261095b18f0c32a22082"
     },
     {
       "source_path": "aiko_pet/pet/mind/dialogue_context.py",
-      "target_path": "aiko_pet/pet/mind/dialogue_context.py",
+      "target_path": "magical_handy_cats/pet/mind/dialogue_context.py",
       "source_sha256": "453d894bb1c916c4df881f88343324b622e8411c802ea144da5561c82a3dc4a8"
     },
     {
       "source_path": "aiko_pet/pet/mind/dialogue_events.py",
-      "target_path": "aiko_pet/pet/mind/dialogue_events.py",
+      "target_path": "magical_handy_cats/pet/mind/dialogue_events.py",
       "source_sha256": "e23198df06de1d7ea166a601c15fbd2ddeb9054ff99b09d6e9232949443f4982"
     },
     {
       "source_path": "aiko_pet/pet/mind/expression_policy.py",
-      "target_path": "aiko_pet/pet/mind/expression_policy.py",
+      "target_path": "magical_handy_cats/pet/mind/expression_policy.py",
       "source_sha256": "6fc2eb76216b522ad1ce6fc259f38f9deea2c1f9a525b78bbb2559742bd4f862"
     },
     {
       "source_path": "aiko_pet/pet/mind/mind.py",
-      "target_path": "aiko_pet/pet/mind/mind.py",
+      "target_path": "magical_handy_cats/pet/mind/mind.py",
       "source_sha256": "2a085cb2479f15fbc95d1fb1fca0ce19ad05011af7ce2f77f5f3ba274a274907"
     },
     {
       "source_path": "aiko_pet/pet/mind/object_absence.py",
-      "target_path": "aiko_pet/pet/mind/object_absence.py",
+      "target_path": "magical_handy_cats/pet/mind/object_absence.py",
       "source_sha256": "f4408dbe15d489f576106c41cb923c1be13821c61c55dca44821c356365342e5"
     },
     {
       "source_path": "aiko_pet/pet/mind/object_attention.py",
-      "target_path": "aiko_pet/pet/mind/object_attention.py",
+      "target_path": "magical_handy_cats/pet/mind/object_attention.py",
       "source_sha256": "11c3d1f0658fc76a5bdc47d1fc8a1e0a5e3f738621b240845cdc35881f61a9cc"
     },
     {
       "source_path": "aiko_pet/pet/mind/object_decisions.py",
-      "target_path": "aiko_pet/pet/mind/object_decisions.py",
+      "target_path": "magical_handy_cats/pet/mind/object_decisions.py",
       "source_sha256": "af81872207e5ed1949c2e934e08a625f698bc01d1ce404bac5d8e0927455d9e6"
     },
     {
       "source_path": "aiko_pet/pet/mind/object_events.py",
-      "target_path": "aiko_pet/pet/mind/object_events.py",
+      "target_path": "magical_handy_cats/pet/mind/object_events.py",
       "source_sha256": "ecfebd98ea0d168bcb5657eb71dbe78842027acdbbf275d9ae942ed1f988af3d"
     },
     {
       "source_path": "aiko_pet/pet/mind/object_intentions.py",
-      "target_path": "aiko_pet/pet/mind/object_intentions.py",
+      "target_path": "magical_handy_cats/pet/mind/object_intentions.py",
       "source_sha256": "f389301e06b276976a046ecb993fab475c617ff4dc6eb12e9bc1ce8f0f77c31c"
     },
     {
       "source_path": "aiko_pet/pet/mind/object_knowledge.py",
-      "target_path": "aiko_pet/pet/mind/object_knowledge.py",
+      "target_path": "magical_handy_cats/pet/mind/object_knowledge.py",
       "source_sha256": "5439a8668813f922589e9827c6c98bd49b2463337f1ba5808f472fccb2b5ddc5"
     },
     {
       "source_path": "aiko_pet/pet/mind/object_memory.py",
-      "target_path": "aiko_pet/pet/mind/object_memory.py",
+      "target_path": "magical_handy_cats/pet/mind/object_memory.py",
       "source_sha256": "c545ac17d3bea339d43b3e235a81b9734719c1fb769787d810827665210f3c7d"
     },
     {
       "source_path": "aiko_pet/pet/mind/object_perception.py",
-      "target_path": "aiko_pet/pet/mind/object_perception.py",
+      "target_path": "magical_handy_cats/pet/mind/object_perception.py",
       "source_sha256": "26400e84c6963d04e82751d1f9e43ffb03889c46586a1d295826db137173a3f9"
     },
     {
       "source_path": "aiko_pet/pet/mind/object_stock.py",
-      "target_path": "aiko_pet/pet/mind/object_stock.py",
+      "target_path": "magical_handy_cats/pet/mind/object_stock.py",
       "source_sha256": "5c41c35f1a8a370e5400e9c88cdbe961c621708e04765a6e8c609b4c1377216d"
     },
     {
       "source_path": "aiko_pet/pet/mind/object_withholding.py",
-      "target_path": "aiko_pet/pet/mind/object_withholding.py",
+      "target_path": "magical_handy_cats/pet/mind/object_withholding.py",
       "source_sha256": "876f71df42706094165979c4a6f29136aa59b86bf25a5c00e4b9394e5e657317"
     },
     {
       "source_path": "aiko_pet/pet/mind/quiet_rhythm.py",
-      "target_path": "aiko_pet/pet/mind/quiet_rhythm.py",
+      "target_path": "magical_handy_cats/pet/mind/quiet_rhythm.py",
       "source_sha256": "6b25c80e38d71ed46d8e8e96c79ded1a7255a1dbf08d514cde32bf3c1f22e012"
     },
     {
       "source_path": "aiko_pet/pet/mind/reaction_sequence.py",
-      "target_path": "aiko_pet/pet/mind/reaction_sequence.py",
+      "target_path": "magical_handy_cats/pet/mind/reaction_sequence.py",
       "source_sha256": "e5fe424bd12fa0e2522da5aeb39f79c3ca76ed1cd9f6e7cc95dcf0c5370e8bed"
     },
     {
       "source_path": "aiko_pet/pet/mind/work_episode.py",
-      "target_path": "aiko_pet/pet/mind/work_episode.py",
+      "target_path": "magical_handy_cats/pet/mind/work_episode.py",
       "source_sha256": "3b8adc0864fabf074324e16cc79ba7826ffc91575261e8cbcc32f7a7c6f3f463"
     },
     {
       "source_path": "aiko_pet/pet/mind/workload_events.py",
-      "target_path": "aiko_pet/pet/mind/workload_events.py",
+      "target_path": "magical_handy_cats/pet/mind/workload_events.py",
       "source_sha256": "eac24f921a3a2ad54e747610f695f716dad02f6530ad912a0922eb929e807df0"
     },
     {
       "source_path": "aiko_pet/pet/mood.py",
-      "target_path": "aiko_pet/pet/mood.py",
+      "target_path": "magical_handy_cats/pet/mood.py",
       "source_sha256": "cb01df2210af04d95d88bed99fb459dd3fce9884b7c0a1d50e4d306f49eccb4c"
     },
     {
       "source_path": "aiko_pet/pet/moodlet_catalog.py",
-      "target_path": "aiko_pet/pet/moodlet_catalog.py",
+      "target_path": "magical_handy_cats/pet/moodlet_catalog.py",
       "source_sha256": "779ce691b3b57b859cec17df4e0d68b8885e7821dd3c087fc97d968cfae6c0bf"
     },
     {
       "source_path": "aiko_pet/pet/moodlet_models.py",
-      "target_path": "aiko_pet/pet/moodlet_models.py",
+      "target_path": "magical_handy_cats/pet/moodlet_models.py",
       "source_sha256": "f4fa62ce2530ac41171e1a729d66de8f1498bfcbf79324d301e16c830c0f02f3"
     },
     {
       "source_path": "aiko_pet/pet/moodlet_pattern_catalog.py",
-      "target_path": "aiko_pet/pet/moodlet_pattern_catalog.py",
+      "target_path": "magical_handy_cats/pet/moodlet_pattern_catalog.py",
       "source_sha256": "1b877f371108dd997c607d2ce27b1be20036444cf7d87c2525be2572fe6a8843"
     },
     {
       "source_path": "aiko_pet/pet/moodlet_patterns.py",
-      "target_path": "aiko_pet/pet/moodlet_patterns.py",
+      "target_path": "magical_handy_cats/pet/moodlet_patterns.py",
       "source_sha256": "4214f33da804a55e1885dc6a804c81812a935add2fca4d4fa014416ea66a4dfa"
     },
     {
       "source_path": "aiko_pet/pet/moodlet_timing.py",
-      "target_path": "aiko_pet/pet/moodlet_timing.py",
+      "target_path": "magical_handy_cats/pet/moodlet_timing.py",
       "source_sha256": "9a5c4b9b440499adfa55efd6ade24d1de0e4fe0609e54d6f2da2a269c0a7c55e"
     },
     {
       "source_path": "aiko_pet/pet/moodlet_types.py",
-      "target_path": "aiko_pet/pet/moodlet_types.py",
+      "target_path": "magical_handy_cats/pet/moodlet_types.py",
       "source_sha256": "bc65d7a29809716d3a6247abcc1dd30c01fc55dde803be23c001e32d10e8ac8b"
     },
     {
       "source_path": "aiko_pet/pet/moodlets.py",
-      "target_path": "aiko_pet/pet/moodlets.py",
+      "target_path": "magical_handy_cats/pet/moodlets.py",
       "source_sha256": "e00b9806e5d20c6c7bb699a63148593cedd748ade9a6febb0ecea7342ae483a4"
     },
     {
       "source_path": "aiko_pet/pet/movement/__init__.py",
-      "target_path": "aiko_pet/pet/movement/__init__.py",
+      "target_path": "magical_handy_cats/pet/movement/__init__.py",
       "source_sha256": "138e0b797c56fa7d9d8823e494a49d797c8d1b796a77888974ee69582cda6b08"
     },
     {
       "source_path": "aiko_pet/pet/movement/contracts.py",
-      "target_path": "aiko_pet/pet/movement/contracts.py",
+      "target_path": "magical_handy_cats/pet/movement/contracts.py",
       "source_sha256": "658129d9f2cd0f0fb7ad0e8c46430cec92823c0f6d4f1e00194884d936003c6d"
     },
     {
       "source_path": "aiko_pet/pet/movement/controller.py",
-      "target_path": "aiko_pet/pet/movement/controller.py",
+      "target_path": "magical_handy_cats/pet/movement/controller.py",
       "source_sha256": "1f85b821c8875beecd2213eb0424049e7b456d22789bdb35155be829679c1a82"
     },
     {
       "source_path": "aiko_pet/pet/movement/random_walk.py",
-      "target_path": "aiko_pet/pet/movement/random_walk.py",
+      "target_path": "magical_handy_cats/pet/movement/random_walk.py",
       "source_sha256": "938f6537d0a48b56b76fabbefcce4ce69ff15e80238936fee0c0f6bc92662ea4"
     },
     {
       "source_path": "aiko_pet/pet/need_exposure.py",
-      "target_path": "aiko_pet/pet/need_exposure.py",
+      "target_path": "magical_handy_cats/pet/need_exposure.py",
       "source_sha256": "abeeb6b17561e6a8caf4273c97e7bd3be978799ce276bf2fad1035fad85a49e1"
     },
     {
       "source_path": "aiko_pet/pet/needs.py",
-      "target_path": "aiko_pet/pet/needs.py",
+      "target_path": "magical_handy_cats/pet/needs.py",
       "source_sha256": "24fb21a3975fd4159eec3f0bd1629c8d90da4f3ecef983407f453380951a88ec"
     },
     {
       "source_path": "aiko_pet/pet/object_text_contract.py",
-      "target_path": "aiko_pet/pet/object_text_contract.py",
+      "target_path": "magical_handy_cats/pet/object_text_contract.py",
       "source_sha256": "043b83d943aba8cf259428f1ba887e45ad4d7cb017bfe52bb982f1bd012ad8b1"
     },
     {
       "source_path": "aiko_pet/pet/poor_care.py",
-      "target_path": "aiko_pet/pet/poor_care.py",
+      "target_path": "magical_handy_cats/pet/poor_care.py",
       "source_sha256": "9992f6b1a04455545a686af996cc10859c3911c649f63272af286123ce4f7469"
     },
     {
       "source_path": "aiko_pet/pet/progression.py",
-      "target_path": "aiko_pet/pet/progression.py",
+      "target_path": "magical_handy_cats/pet/progression.py",
       "source_sha256": "a786f0451ba26f2ceeac5b7ee4527f3a1346c13619b70e8474d87a07184a6a52"
     },
     {
       "source_path": "aiko_pet/pet/routine.py",
-      "target_path": "aiko_pet/pet/routine.py",
+      "target_path": "magical_handy_cats/pet/routine.py",
       "source_sha256": "0da75eaae34f1922d4e9674f622aa92a38ae0226bf028dd8bb49af54b456a033"
     },
     {
       "source_path": "aiko_pet/pet/routine_catalog.py",
-      "target_path": "aiko_pet/pet/routine_catalog.py",
+      "target_path": "magical_handy_cats/pet/routine_catalog.py",
       "source_sha256": "a44408805e749bf01f3984aa9e1d15fa8ba720bb0b89ddda7704eeb015562081"
     },
     {
       "source_path": "aiko_pet/pet/sleep.py",
-      "target_path": "aiko_pet/pet/sleep.py",
+      "target_path": "magical_handy_cats/pet/sleep.py",
       "source_sha256": "b01a1b2579ff30827249b5ff22149e705fef500ad149f8112a85337388db248a"
     },
     {
       "source_path": "aiko_pet/pet/social_content_evidence.py",
-      "target_path": "aiko_pet/pet/social_content_evidence.py",
+      "target_path": "magical_handy_cats/pet/social_content_evidence.py",
       "source_sha256": "8fbc1e09ffc191b7117ce2a509ac36a2f3b5b26cd394467b935d9f1299bf4c57"
     },
     {
       "source_path": "aiko_pet/pet/state.py",
-      "target_path": "aiko_pet/pet/state.py",
+      "target_path": "magical_handy_cats/pet/state.py",
       "source_sha256": "91a07e415bd44a5bef740eae7ddcd159181016c10702c6187ef6572637a72691"
     },
     {
       "source_path": "aiko_pet/pet/state_values.py",
-      "target_path": "aiko_pet/pet/state_values.py",
+      "target_path": "magical_handy_cats/pet/state_values.py",
       "source_sha256": "ac0dd416e067fe4fe9d0ab7d16c36fff06b5583fac873fafb4964d135c6cea93"
     },
     {
       "source_path": "aiko_pet/pet/status_hints.py",
-      "target_path": "aiko_pet/pet/status_hints.py",
+      "target_path": "magical_handy_cats/pet/status_hints.py",
       "source_sha256": "1979beff35129826876375ed887ab3d9dc77ca8664214f0b43968818a1ca8777"
     },
     {
       "source_path": "aiko_pet/pet/text_contract.py",
-      "target_path": "aiko_pet/pet/text_contract.py",
+      "target_path": "magical_handy_cats/pet/text_contract.py",
       "source_sha256": "9b8b65d41aad403ad57d29300fb92c8fc9744adde4b29b9642fc9dc3d27cda11"
     },
     {
       "source_path": "aiko_pet/pet/value_rules.py",
-      "target_path": "aiko_pet/pet/value_rules.py",
+      "target_path": "magical_handy_cats/pet/value_rules.py",
       "source_sha256": "b6a8496261f1ce2432313ae37f97fce891bb3f86fa77aca6833ab6b00f9e0461"
     },
     {
       "source_path": "aiko_pet/pet/wish_catalog.py",
-      "target_path": "aiko_pet/pet/wish_catalog.py",
+      "target_path": "magical_handy_cats/pet/wish_catalog.py",
       "source_sha256": "72e655336a8a4ca81ddfbcf70cc84b79d375f04d2c0f8ab34315650d74753c45"
     },
     {
       "source_path": "aiko_pet/pet/wish_fulfillment.py",
-      "target_path": "aiko_pet/pet/wish_fulfillment.py",
+      "target_path": "magical_handy_cats/pet/wish_fulfillment.py",
       "source_sha256": "306cf0d3db53f078dfefb44e11250c38f53362dd2b0160ab28bf3262ae3bdc78"
     },
     {
       "source_path": "aiko_pet/pet/wish_matching.py",
-      "target_path": "aiko_pet/pet/wish_matching.py",
+      "target_path": "magical_handy_cats/pet/wish_matching.py",
       "source_sha256": "d90fa4422c0271dfc746a60a117bbdd38d55903761b2eb26f1cb2854735c460f"
     },
     {
       "source_path": "aiko_pet/pet/wish_selection.py",
-      "target_path": "aiko_pet/pet/wish_selection.py",
+      "target_path": "magical_handy_cats/pet/wish_selection.py",
       "source_sha256": "6e7332df71188c13c8222fc4bbcbc876cb1afaada5490e6b0b57592c893db056"
     },
     {
       "source_path": "aiko_pet/pet/wish_types.py",
-      "target_path": "aiko_pet/pet/wish_types.py",
+      "target_path": "magical_handy_cats/pet/wish_types.py",
       "source_sha256": "6a7952200adf9e5b6586bd8cc9faf0e802b4530854b110357a18663538b67a9a"
     },
     {
       "source_path": "aiko_pet/pet/wishes.py",
-      "target_path": "aiko_pet/pet/wishes.py",
+      "target_path": "magical_handy_cats/pet/wishes.py",
       "source_sha256": "567d92ea44cc3dd90f2c471d55dbf8ac057e6e3c146faebebec8a1108067c312"
     },
     {
       "source_path": "aiko_pet/telemetry.py",
-      "target_path": "aiko_pet/telemetry.py",
+      "target_path": "magical_handy_cats/telemetry.py",
       "source_sha256": "401ed58aa59d7281d0212dc6cc25e2ea4a7cac7013a1d54148c8436b95e80c49"
     },
     {
       "source_path": "aiko_pet/world/__init__.py",
-      "target_path": "aiko_pet/world/__init__.py",
+      "target_path": "magical_handy_cats/world/__init__.py",
       "source_sha256": "fefcf0d3eb6da8a73cf45954365164a89b1f0afd254e60fef6ee68584d358c91"
     },
     {
       "source_path": "aiko_pet/world/contracts.py",
-      "target_path": "aiko_pet/world/contracts.py",
+      "target_path": "magical_handy_cats/world/contracts.py",
       "source_sha256": "9cb09fb9cde06e021d5de1c35bf60158156dbacaf88f4c5eb4ec364f9119ed6c"
     },
     {
       "source_path": "aiko_pet/world/motion.py",
-      "target_path": "aiko_pet/world/motion.py",
+      "target_path": "magical_handy_cats/world/motion.py",
       "source_sha256": "97ec07b17b39726b8e6a29c0f038f2a53c25e0d0f9154b77d58cd2bff8981503"
     },
     {
       "source_path": "aiko_pet/world/room.py",
-      "target_path": "aiko_pet/world/room.py",
+      "target_path": "magical_handy_cats/world/room.py",
       "source_sha256": "bffac5f985ceec8ac8fd4747ccf5a7ba2e3291a60320ced038c2bf028a741f37"
     },
     {
       "source_path": "aiko_pet/world/room_layout.py",
-      "target_path": "aiko_pet/world/room_layout.py",
+      "target_path": "magical_handy_cats/world/room_layout.py",
       "source_sha256": "4f1cd2aba36aa93e683dc437a81934a69f78f1e4568b1c177abc3430c177ae5d"
     },
     {
       "source_path": "aiko_pet/world/room_navigation.py",
-      "target_path": "aiko_pet/world/room_navigation.py",
+      "target_path": "magical_handy_cats/world/room_navigation.py",
       "source_sha256": "be8ec29fecf4e0130fbe239d0251d4698086952efcd1a402b8f046ddbc03e4c0"
     },
     {
       "source_path": "aiko_pet/world/state.py",
-      "target_path": "aiko_pet/world/state.py",
+      "target_path": "magical_handy_cats/world/state.py",
       "source_sha256": "0bd7f1c4eabca39d880116a7e0054908441a5bdbab46f8243f581bd6d8221167"
     },
     {
       "source_path": "aiko_pet/data/balance.json",
-      "target_path": "aiko_pet/data/balance.json",
+      "target_path": "magical_handy_cats/data/balance.json",
       "source_sha256": "99728e333d61c8f690ffce395e5097c1d7ffa808a5c07317bd29753978f1f9e4"
     },
     {
       "source_path": "aiko_pet/data/food_catalog.json",
-      "target_path": "aiko_pet/data/food_catalog.json",
+      "target_path": "magical_handy_cats/data/food_catalog.json",
       "source_sha256": "f9f1e5c3274047ca360394dada15407a683bb7f17b1356e7cbd595c7eb6baa2d"
     },
     {
       "source_path": "aiko_pet/data/moodlets.json",
-      "target_path": "aiko_pet/data/moodlets.json",
+      "target_path": "magical_handy_cats/data/moodlets.json",
       "source_sha256": "59e66bc47d80cdc679a2c5310c55be23ad5a02e82e4fb103877037fa26d6e2aa"
     },
     {
       "source_path": "aiko_pet/data/object_grammar.de.json",
-      "target_path": "aiko_pet/data/object_grammar.de.json",
+      "target_path": "magical_handy_cats/data/object_grammar.de.json",
       "source_sha256": "960f05fdb9462e8769a82999703c4ad3beee62a91e713cb807d577f2c606724c"
     },
     {
       "source_path": "aiko_pet/data/routine.de.json",
-      "target_path": "aiko_pet/data/routine.de.json",
+      "target_path": "magical_handy_cats/data/routine.de.json",
       "source_sha256": "94fb1b39f04bd7a7fd0e5b9f49c1da619677e10daee5921a70fe0fef63efce14"
     },
     {
       "source_path": "aiko_pet/data/texts.de.json",
-      "target_path": "aiko_pet/data/texts.de.json",
+      "target_path": "magical_handy_cats/data/texts.de.json",
       "source_sha256": "b035c9185831c8a7ae90766e98c6299e4f2f61f8a886185a32990cbdb6996125"
     },
     {
       "source_path": "aiko_pet/data/wishes.json",
-      "target_path": "aiko_pet/data/wishes.json",
+      "target_path": "magical_handy_cats/data/wishes.json",
       "source_sha256": "fc8f742bc93f71021b17b9cc6ebe7ff4d359eeb1c240ac83d561612a4924fdf5"
     },
     {
@@ -1554,5 +1554,12 @@
       "target_path": "LICENSE",
       "source_sha256": "9c49270079649e9ca5017850706c7c7b6d3e55c87351f50db343c9cf8a3947ac"
     }
-  ]
+  ],
+  "derivation": {
+    "package_namespace": "magical_handy_cats",
+    "character_role": "companion",
+    "save_environment": "MAGICAL_HANDY_CATS_SAVE_PATH",
+    "save_directory": "MagicalHandyCats",
+    "dialogue_policy": "Aiko authored dialogue corpus excluded; own cat dialogue is a separate product resource."
+  }
 }

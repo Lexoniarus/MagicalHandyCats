@@ -5,9 +5,9 @@ from __future__ import annotations
 import unittest
 from datetime import datetime
 
-from aiko_pet.pet.mind.adaptive import AdaptiveRoutine
-from aiko_pet.pet.mind.adaptive_models import AdaptiveMemory, Observation
-from aiko_pet.pet.mind.quiet_rhythm import QuietPhase, QuietWindow
+from magical_handy_cats.pet.mind.adaptive import AdaptiveRoutine
+from magical_handy_cats.pet.mind.adaptive_models import AdaptiveMemory, Observation
+from magical_handy_cats.pet.mind.quiet_rhythm import QuietPhase, QuietWindow
 
 START = datetime(2026, 10, 12, 23).timestamp()
 

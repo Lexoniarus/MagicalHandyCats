@@ -3,8 +3,8 @@
 import unittest
 from dataclasses import replace
 
-from aiko_pet.pet.mind.object_memory import ObjectMemory
-from aiko_pet.pet.mind.object_perception import ObjectObservation
+from magical_handy_cats.pet.mind.object_memory import ObjectMemory
+from magical_handy_cats.pet.mind.object_perception import ObjectObservation
 
 
 class ObjectMemoryTests(unittest.TestCase):

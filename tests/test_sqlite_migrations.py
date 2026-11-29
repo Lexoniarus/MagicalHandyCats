@@ -9,40 +9,40 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from aiko_pet.application.settings import PetSettings
-from aiko_pet.application.social_candidates import (
+from magical_handy_cats.application.settings import PetSettings
+from magical_handy_cats.application.social_candidates import (
     JokeExclusion,
 )
-from aiko_pet.application.social_content import (
+from magical_handy_cats.application.social_content import (
     SocialCategory,
 )
-from aiko_pet.application.social_history import (
+from magical_handy_cats.application.social_history import (
     SocialContentHistory,
     SocialContentReceipt,
 )
-from aiko_pet.application.storage_contracts import (
+from magical_handy_cats.application.storage_contracts import (
     SaveRevision,
     StorageError,
     StorageFailureKind,
 )
-from aiko_pet.infrastructure.sqlite import schema
-from aiko_pet.infrastructure.sqlite.backups import backup_database
-from aiko_pet.infrastructure.sqlite.connection import open_database
-from aiko_pet.infrastructure.sqlite.schema import APPLICATION_ID, MIGRATIONS
-from aiko_pet.infrastructure.sqlite.social_rows import (
+from magical_handy_cats.infrastructure.sqlite import schema
+from magical_handy_cats.infrastructure.sqlite.backups import backup_database
+from magical_handy_cats.infrastructure.sqlite.connection import open_database
+from magical_handy_cats.infrastructure.sqlite.schema import APPLICATION_ID, MIGRATIONS
+from magical_handy_cats.infrastructure.sqlite.social_rows import (
     read_social_core,
     write_social_core,
 )
-from aiko_pet.infrastructure.sqlite.store import SqliteStateStore
-from aiko_pet.pet.mind.adaptive_models import AdaptiveMemory
-from aiko_pet.pet.state import PetState
+from magical_handy_cats.infrastructure.sqlite.store import SqliteStateStore
+from magical_handy_cats.pet.mind.adaptive_models import AdaptiveMemory
+from magical_handy_cats.pet.state import PetState
 
 TWO = SocialCategory.TWO_PARTS
 
 
 class SqliteMigrationTests(unittest.TestCase):
     def setUp(self) -> None:
-        folder = tempfile.TemporaryDirectory(prefix="aiko-migration-")
+        folder = tempfile.TemporaryDirectory(prefix="companion-migration-")
         self.addCleanup(folder.cleanup)
         self.path = Path(folder.name) / "fixture.sqlite3"
         self.base_version = schema.SCHEMA_VERSION
@@ -107,8 +107,8 @@ class SqliteMigrationTests(unittest.TestCase):
             )
             # Populate unchanged owners using the current mapper. Settings,
             # online receipts and local-book rows need their delivered v1 shape.
-            from aiko_pet.infrastructure.sqlite import session_rows
-            from aiko_pet.infrastructure.sqlite.rows import upsert_singleton
+            from magical_handy_cats.infrastructure.sqlite import session_rows
+            from magical_handy_cats.infrastructure.sqlite.rows import upsert_singleton
 
             def write_v1_settings(connection, settings):
                 row = settings.to_dict()

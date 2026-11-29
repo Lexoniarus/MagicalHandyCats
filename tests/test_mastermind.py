@@ -3,7 +3,7 @@
 import unittest
 from unittest.mock import Mock
 
-from aiko_pet.games.mastermind import Feedback, MastermindSession, evaluate
+from magical_handy_cats.games.mastermind import Feedback, MastermindSession, evaluate
 
 SECRET = ("red", "red", "blue", "green")
 MISS = ("white",) * 4

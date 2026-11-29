@@ -7,8 +7,8 @@ import unittest
 from pathlib import Path
 from typing import cast
 
-from aiko_pet.pet.food import DEFAULT_FOOD_ID, FOOD_CATALOG, FOOD_MENU_ORDER
-from aiko_pet.pet.food_catalog import (
+from magical_handy_cats.pet.food import DEFAULT_FOOD_ID, FOOD_CATALOG, FOOD_MENU_ORDER
+from magical_handy_cats.pet.food_catalog import (
     FoodProfile,
     load_packaged_food_catalog,
     parse_food_catalog,
@@ -19,7 +19,7 @@ class FoodCatalogDataTests(unittest.TestCase):
     def test_packaged_json_matches_runtime_food_profiles(self) -> None:
         source = (
             Path(__file__).resolve().parents[1]
-            / "aiko_pet" / "data" / "food_catalog.json"
+            / "magical_handy_cats" / "data" / "food_catalog.json"
         )
         loaded = parse_food_catalog(json.loads(source.read_text("utf-8")))
         self.assertEqual(dict(loaded.foods), dict(FOOD_CATALOG))

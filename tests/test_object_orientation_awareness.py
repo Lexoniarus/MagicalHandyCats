@@ -2,21 +2,21 @@
 
 import unittest
 
-from aiko_pet.application.object_awareness import ObjectAwareness
-from aiko_pet.pet.mind.object_attention import (
+from magical_handy_cats.application.object_awareness import ObjectAwareness
+from magical_handy_cats.pet.mind.object_attention import (
     AttentionMode,
     KnownPlaceCoverage,
     ObjectAttention,
 )
-from aiko_pet.pet.mind.object_perception import ObjectObservation
-from aiko_pet.pet.state import PetState
-from aiko_pet.world.contracts import (
+from magical_handy_cats.pet.mind.object_perception import ObjectObservation
+from magical_handy_cats.pet.state import PetState
+from magical_handy_cats.world.contracts import (
     ObjectDefinition,
     ObjectFootprint,
     ObjectInteraction,
     WorldSurface,
 )
-from aiko_pet.world.state import WorldState
+from magical_handy_cats.world.state import WorldState
 
 
 class ObjectOrientationAwarenessTests(unittest.TestCase):

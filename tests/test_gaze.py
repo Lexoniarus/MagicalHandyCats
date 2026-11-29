@@ -2,7 +2,7 @@
 
 import unittest
 
-from aiko_pet.pet.animation.gaze import gaze_sector
+from magical_handy_cats.pet.animation.gaze import gaze_sector
 
 
 class GlobalGazeTests(unittest.TestCase):

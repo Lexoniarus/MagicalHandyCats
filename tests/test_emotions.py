@@ -3,16 +3,16 @@
 import unittest
 from dataclasses import replace
 
-from aiko_pet.infrastructure.moodlet_codec import decode_moodlets, encode_moodlets
-from aiko_pet.pet.emotions import EmotionalState, derive_emotional_state
-from aiko_pet.pet.moodlet_catalog import MOODLET_CATALOG
-from aiko_pet.pet.moodlets import (
+from magical_handy_cats.infrastructure.moodlet_codec import decode_moodlets, encode_moodlets
+from magical_handy_cats.pet.emotions import EmotionalState, derive_emotional_state
+from magical_handy_cats.pet.moodlet_catalog import MOODLET_CATALOG
+from magical_handy_cats.pet.moodlets import (
     MoodletAttribution,
     MoodletEpisode,
     MoodletId,
     MoodletState,
 )
-from aiko_pet.pet.needs import NeedCondition, NeedLevels, assess_need_conditions
+from magical_handy_cats.pet.needs import NeedCondition, NeedLevels, assess_need_conditions
 
 DEFINITIONS = MOODLET_CATALOG.definitions
 

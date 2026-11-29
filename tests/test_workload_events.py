@@ -2,8 +2,8 @@
 
 import unittest
 
-from aiko_pet.pet.mind.workload_events import WorkloadEventDetector
-from aiko_pet.telemetry import ComputerSnapshot
+from magical_handy_cats.pet.mind.workload_events import WorkloadEventDetector
+from magical_handy_cats.telemetry import ComputerSnapshot
 
 
 class WorkloadEventTests(unittest.TestCase):

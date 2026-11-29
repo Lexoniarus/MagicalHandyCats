@@ -2,8 +2,8 @@
 
 import unittest
 
-from aiko_pet.application.cursor_observation import CursorObservation
-from aiko_pet.pet.mind.cursor_attention import CursorAttention
+from magical_handy_cats.application.cursor_observation import CursorObservation
+from magical_handy_cats.pet.mind.cursor_attention import CursorAttention
 
 
 class CursorObservationTests(unittest.TestCase):

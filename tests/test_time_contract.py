@@ -8,35 +8,35 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from aiko_pet.application.active_time import (
+from magical_handy_cats.application.active_time import (
     ActiveSessionClock,
     SessionInputs,
     advance_session_time,
 )
-from aiko_pet.application.session import PetSessionRestorer
-from aiko_pet.application.session_time import SessionTimeProgression
-from aiko_pet.application.settings import PetSettings
-from aiko_pet.application.social_history import SocialContentHistory
-from aiko_pet.application.storage_contracts import SaveRevision
-from aiko_pet.infrastructure.friendship_codec import (
+from magical_handy_cats.application.session import PetSessionRestorer
+from magical_handy_cats.application.session_time import SessionTimeProgression
+from magical_handy_cats.application.settings import PetSettings
+from magical_handy_cats.application.social_history import SocialContentHistory
+from magical_handy_cats.application.storage_contracts import SaveRevision
+from magical_handy_cats.infrastructure.friendship_codec import (
     decode_friendship,
     encode_friendship,
 )
-from aiko_pet.infrastructure.moodlet_codec import decode_moodlets, encode_moodlets
-from aiko_pet.infrastructure.sleep_codec import decode_sleep, encode_sleep
-from aiko_pet.infrastructure.sqlite.store import SqliteStateStore
-from aiko_pet.infrastructure.wish_codec import decode_wishes, encode_wishes
-from aiko_pet.pet.friendship_history import FriendshipHistory
-from aiko_pet.pet.lifecycle import plan_pet_time
-from aiko_pet.pet.long_term_moodlets import prepare_long_term
-from aiko_pet.pet.mind.adaptive_models import AdaptiveMemory
-from aiko_pet.pet.mind.object_memory import ObjectMemory
-from aiko_pet.pet.moodlets import MoodletEpisode, MoodletId, MoodletState
-from aiko_pet.pet.sleep import SleepContext, SleepEpisode
-from aiko_pet.pet.state import PetState
-from aiko_pet.pet.wishes import ActiveWish, WishArea, WishId, WishState
-from aiko_pet.world.contracts import WorldSurface
-from aiko_pet.world.state import WorldState
+from magical_handy_cats.infrastructure.moodlet_codec import decode_moodlets, encode_moodlets
+from magical_handy_cats.infrastructure.sleep_codec import decode_sleep, encode_sleep
+from magical_handy_cats.infrastructure.sqlite.store import SqliteStateStore
+from magical_handy_cats.infrastructure.wish_codec import decode_wishes, encode_wishes
+from magical_handy_cats.pet.friendship_history import FriendshipHistory
+from magical_handy_cats.pet.lifecycle import plan_pet_time
+from magical_handy_cats.pet.long_term_moodlets import prepare_long_term
+from magical_handy_cats.pet.mind.adaptive_models import AdaptiveMemory
+from magical_handy_cats.pet.mind.object_memory import ObjectMemory
+from magical_handy_cats.pet.moodlets import MoodletEpisode, MoodletId, MoodletState
+from magical_handy_cats.pet.sleep import SleepContext, SleepEpisode
+from magical_handy_cats.pet.state import PetState
+from magical_handy_cats.pet.wishes import ActiveWish, WishArea, WishId, WishState
+from magical_handy_cats.world.contracts import WorldSurface
+from magical_handy_cats.world.state import WorldState
 
 WALL = 1_800_000_000.0
 

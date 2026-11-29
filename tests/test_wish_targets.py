@@ -4,9 +4,9 @@ import unittest
 from dataclasses import FrozenInstanceError, replace
 from typing import cast
 
-from aiko_pet.infrastructure.wish_codec import decode_wish_goal
-from aiko_pet.pet.wish_catalog import WISH_CATALOG
-from aiko_pet.pet.wishes import (
+from magical_handy_cats.infrastructure.wish_codec import decode_wish_goal
+from magical_handy_cats.pet.wish_catalog import WISH_CATALOG
+from magical_handy_cats.pet.wishes import (
     ActiveWish,
     WishId,
     WishTarget,

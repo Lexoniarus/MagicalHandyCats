@@ -6,18 +6,18 @@ import json
 import unittest
 from pathlib import Path
 
-from aiko_pet.pet.routine import (
+from magical_handy_cats.pet.routine import (
     SUNDAY_SLOTS,
     WEEKDAY_SLOTS,
     WEEKEND_SLOTS,
 )
-from aiko_pet.pet.routine_catalog import parse_routine_catalog
+from magical_handy_cats.pet.routine_catalog import parse_routine_catalog
 
 
 class RoutineCatalogTests(unittest.TestCase):
     def test_weekday_and_weekend_slots_are_loaded_from_json(self) -> None:
         path = (Path(__file__).resolve().parents[1]
-                / "aiko_pet" / "data" / "routine.de.json")
+                / "magical_handy_cats" / "data" / "routine.de.json")
         catalog = parse_routine_catalog(json.loads(path.read_text("utf-8")))
         self.assertEqual(catalog.weekdays, WEEKDAY_SLOTS)
         self.assertEqual(catalog.saturday, WEEKEND_SLOTS)

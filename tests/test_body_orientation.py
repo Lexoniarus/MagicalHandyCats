@@ -2,9 +2,9 @@
 
 import unittest
 
-from aiko_pet.pet.animation.animation import SpriteSelection
-from aiko_pet.pet.animation.body_orientation import BodyOrientation, body_look_index
-from aiko_pet.pet.mind.cursor_behaviour import BodyIntent
+from magical_handy_cats.pet.animation.animation import SpriteSelection
+from magical_handy_cats.pet.animation.body_orientation import BodyOrientation, body_look_index
+from magical_handy_cats.pet.mind.cursor_behaviour import BodyIntent
 
 
 class BodyOrientationTests(unittest.TestCase):

@@ -3,19 +3,19 @@
 import unittest
 from dataclasses import replace
 
-from aiko_pet.infrastructure.pet_codec import decode_pet_state, encode_pet_state
-from aiko_pet.pet.friendship_decay import advance_friendship
-from aiko_pet.pet.friendship_history import FriendshipHistory, FriendshipProgress
-from aiko_pet.pet.moodlet_catalog import MOODLET_CATALOG
-from aiko_pet.pet.moodlets import (
+from magical_handy_cats.infrastructure.pet_codec import decode_pet_state, encode_pet_state
+from magical_handy_cats.pet.friendship_decay import advance_friendship
+from magical_handy_cats.pet.friendship_history import FriendshipHistory, FriendshipProgress
+from magical_handy_cats.pet.moodlet_catalog import MOODLET_CATALOG
+from magical_handy_cats.pet.moodlets import (
     MoodletId,
     MoodletState,
     advance_moodlets,
     calculate_moodlet_contributions,
 )
-from aiko_pet.pet.needs import NeedLevels
-from aiko_pet.pet.poor_care import prepare_poor_care, qualify_poor_care
-from aiko_pet.pet.state import PetState
+from magical_handy_cats.pet.needs import NeedLevels
+from magical_handy_cats.pet.poor_care import prepare_poor_care, qualify_poor_care
+from magical_handy_cats.pet.state import PetState
 
 DEFINITIONS = MOODLET_CATALOG.definitions
 HEALTHY = NeedLevels(50, 50, 50, 50, 50)

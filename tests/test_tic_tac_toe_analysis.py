@@ -2,8 +2,8 @@
 
 import unittest
 
-from aiko_pet.games.tic_tac_toe import Board
-from aiko_pet.games.tic_tac_toe_analysis import evaluate, read_board, winning_moves
+from magical_handy_cats.games.tic_tac_toe import Board
+from magical_handy_cats.games.tic_tac_toe_analysis import evaluate, read_board, winning_moves
 
 
 def board(cells: str, turn: str) -> Board:
@@ -20,7 +20,7 @@ class TicTacToeAnalysisTests(unittest.TestCase):
             ("XX.O...O.", "X", "player_threat", 2),
             ("OXOXO....", "X", "fork", 6),
             ("OO......X", "X", "threat", 2),
-            ("OX..O...X", "O", "forced_aiko", 4),
+            ("OX..O...X", "O", "forced_companion", 4),
             ("XO..X...O", "X", "forced_player", 4),
         )
         for cells, turn, event, target in cases:
