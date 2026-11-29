@@ -3,7 +3,9 @@
 ## Current scope
 
 The user has authorized core transfer, derivation, refactoring and cat-specific
-backend adaptation. The repository now contains the derived headless backend.
+backend adaptation. The repository now contains the derived headless backend and completed
+Shared Room functional composition; see docs/BACKEND_PARITY.md. Hygiene is the
+next separate increment.
 Preserve that scope: the portrait frontend, item interaction design, timed
 animation playback and PWA publication remain separate work. A later explicit
 request authorizes its stated scope without an extra approval step from this file.

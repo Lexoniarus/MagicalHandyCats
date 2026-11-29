@@ -1,6 +1,6 @@
 # MagicalHandyCats
 
-MagicalHandyCats is a standalone cat companion project that will retain the
+MagicalHandyCats is a standalone cat companion project that retains the
 existing core from Aiko's Shared Room PWA and provide a new cat frontend.
 The complete room stays visible in portrait orientation on a phone. The room,
 controls and menus require neither horizontal nor vertical scrolling.
@@ -16,10 +16,15 @@ The existing care, time, relationship, wish, object and game rules are retained
 with relevant storage dependencies and regression tests. The cat host has its
 own dialogue source, save identity and Pochi capability configuration.
 
+Runtime dependencies are pinned in requirements.txt; development checks use
+requirements-dev.txt. See [third-party notices](THIRD_PARTY_NOTICES.md).
+
 See [the transfer record](docs/CORE_TRANSFER.md),
 [backend architecture](docs/ARCHITECTURE.md) and [testing](docs/TESTING.md).
-The visible portrait frontend, item/feeding interaction design, timed animation
-playback and PWA delivery remain future work. Purchased artwork is not in Git.
+The [backend parity record](docs/BACKEND_PARITY.md) documents complete game,
+social, horoscope, care, wish and persistence flows. Hygiene is the next backend
+addition. The visible portrait frontend, asset-specific item/feeding interaction
+design, timed animation playback and PWA delivery remain future work. Purchased artwork is not in Git.
 
 ## Engineering standards and language
 

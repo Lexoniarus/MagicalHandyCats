@@ -1,11 +1,24 @@
 # MagicalHandyCats project plan
 
 As of November 29, 2026, the user has authorized core transfer, derivation and
-refactoring. The headless backend foundation is implemented; its scope and
+refactoring. The headless backend composition is implemented; its scope and
 verification are recorded in [CORE_TRANSFER.md](CORE_TRANSFER.md). The visible
 frontend and detailed cat interaction design remain future work.
 Product decisions below are established; delivery phases describe the overall
 product sequence.
+
+## Current backend increment
+
+The user requested completion of the missing Shared Room backend capabilities
+before hygiene and frontend work. The six minigame flows, reviewed joke stock,
+provider coordination, quiz/book content, offline horoscope calculation,
+reading/admission/completion, wishes, care, semantic items and lifecycle are now
+connected to the existing owners. See [BACKEND_PARITY.md](BACKEND_PARITY.md) for
+exact API coverage, tests and presentation boundaries.
+
+Hygiene remains the next distinct backend increment. It needs an agreed scale,
+decay, care action, balancing, wish effects and save migration. The visible
+portrait room, asset milestones and PWA delivery follow later.
 
 ## Product and core continuity
 

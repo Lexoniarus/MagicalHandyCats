@@ -12,10 +12,18 @@ application, world and games, plus their transitive storage dependencies.
 The initial extraction contained 234 Python modules, seven required data
 resources, 68 regression-test modules and the original MIT license.
 
-The extraction omitted the desktop host, Tk UI, browser host, TypeScript
+The initial extraction omitted the desktop host, Tk UI, browser host, TypeScript
 frontend, image assets, Aiko's authored dialogue corpus, joke selection and
 quiz questions. The algorithms for those retained capabilities remain
 available where they belong in the core.
+
+The functional completion subsequently selected portable game sequences,
+reaction/story playback, social admission and book-reading coordination,
+reviewed joke metadata, 200 general quiz questions, 96 neutral book entries,
+and four infrastructure adapters. These are derived under interaction/ and
+infrastructure/ rather than importing the old frontend or upstream checkout.
+Original cat copy replaces personality framing. Source choreography requiring
+Aiko body/hand clips is replaced with headless logical transitions.
 
 Two portable presentation modules were subsequently retained for formatting
 committed care outcomes and German object phrases.
@@ -63,8 +71,9 @@ print(reply.snapshot.pet.affection)
 ```
 
 Opening and reading a snapshot do not create a save. Mutating commands persist
-before returning their reply. The current host exposes petting, dialogue,
-manual sleep, explicit time ticks and save/retry operations.
+before returning their reply. The host now exposes the functional backend surface documented in
+[BACKEND_PARITY.md](BACKEND_PARITY.md), including all six game flows, content,
+items, settings, wishes, lifecycle and reading protocols.
 
 Dialogue returns an opaque completion receipt. Call acknowledge_dialogue only
 after presenting its full sequence. The original core owns completion credit;
@@ -79,19 +88,23 @@ another session's newer save.
 
 The source food catalogue, balance parameters and generic rule catalogues remain
 the regression baseline. They do not establish a cat menu, diet or new care
-mechanics. The public host rejects feeding, energy drinks and game selection
-until their cat-specific interaction designs are implemented.
+mechanics. The public host supports the baseline feed/drink calculations and six game
+sessions. This does not finalize cat diet, menu entries or visual actions.
 
-The retained game and object rules are still present independently of this
-initial host surface. The new host does not start sensors, learn computer
-activity, fetch online content or impose the previous human sleep schedule.
+The retained game and object rules are connected through the semantic host
+surface. The new host starts no sensors and learns no computer activity. Online content
+requires explicit opt-in; the previous human schedule is not imposed by default.
 Fresh cat sessions disable automatic routine while the cat schedule is open.
+Explicit opt-in uses the preserved Shared Room 23:00–08:00 routine.
+Online social content starts only after durable opt-in and quota reservation.
+Opening a session or reading snapshots starts no request.
 
 The first original cat lines provide an integration foundation. A complete
 dialogue rewrite and detailed personality remain product work.
-The initial host does not yet implement item/room input, timed animation
-playback, color-specific atlas crops, browser transport, the portrait frontend,
-PWA packaging or publication. Purchased artwork has not been copied into Git.
+Semantic item handover/inspection/intake is available. Spatial/touch room input,
+timed cat animation playback, color-specific atlas crops, browser transport,
+the portrait frontend, PWA packaging and publication remain future work.
+Purchased artwork has not been copied into Git.
 
 ## Verification
 

@@ -15,6 +15,11 @@ flowchart TD
     World["world object identity and physical state"]
     Games["games rule engines"]
     Storage["infrastructure SQLite and codecs"]
+    Interaction["interaction game, speech and book timelines"]
+    Host --> Interaction
+    Interaction --> Application
+    Interaction --> Games
+    Interaction --> Pet
     Host --> Character
     Host --> Presentation
     Host --> Application
@@ -41,8 +46,8 @@ write a second pet state.
 
 WorldState owns object identities, custody and physical state. ObjectMemory owns
 learned facts separately. Existing coordinators handle care, interaction, wishes
-and game experience. Retained capabilities remain available while the initial
-cat host exposes only its implemented interactions.
+and game experience. Retained capabilities remain available through the functional host composition documented in
+[BACKEND_PARITY.md](BACKEND_PARITY.md).
 
 CatSession owns composition, the last successful save revision and transient
 pending replies. It holds the existing live aggregate rather than a parallel
@@ -58,12 +63,18 @@ MagicalHandyCats application ID, so an Aiko database is not silently imported.
 SessionClock supplies explicit wall, reaction-clock and elapsed-time readings.
 SystemClock uses suspend-inclusive uptime on Windows and Linux; other hosts use
 the core's explicit wall-clock fallback. ActiveSessionClock admits each elapsed
-interval once. Care and tick commands share that clock.
+interval once. Care, games, items, contact and tick commands share that clock.
+InteractionPlayback has a separate deterministic reading/timeline clock; a long
+absence cannot fast-forward unseen presentation or replay physical actions.
 PetSessionRestorer handles closed time through the existing core progression.
 
 A successful mutation reply follows the SQLite commit. Failed persistence
 retains one pending state and blocks further input. retry_save writes it without
 replaying effects. Stale writers cannot overwrite a newer revision.
+HoroscopeCoordinator retains its source atomic rollback contract for provisional
+reading history/credit: failed reading writes resume at the last durable cue,
+rather than retaining rolled-back state as a pending command.
+Provider reservations persist before dispatch and failed reservations forbid HTTP.
 
 Read operations return frozen detached snapshots. Reading does not tick the pet
 or create a database.
@@ -92,3 +103,21 @@ It must acknowledge dialogue only after the associated content is presented.
 The future room remains fully visible in portrait orientation, without camera
 panning or scrolling. Geometry, item use and timed animation events still need
 their explicitly designed adapters.
+
+## Interaction owners
+
+GameSessionCoordinator composes the six source sequences. GameExperienceCoordinator
+alone settles durable pet effects. The headless effects adapter completes logical
+card/drop/finale transitions; it does not claim a matching cat animation or consume
+cosmetic food. Public game snapshots conceal dealer cards, code and quiz answers
+until their source reveal phase.
+
+CatContent composes source social coordination and HoroscopeCoordinator, with
+injected worker/calculator ports. Source metadata and history remain intact.
+ReactionPlayer owns serial speech. InteractionPlayback requires visible-text
+acknowledgment and keeps optional game commentary independent of gameplay timers.
+
+CatItems composes World custody, ObjectMemory inspection and ObjectConsumption.
+Physical placement is not subjective identification or nutrition. Inspection is
+an explicit trusted completion port for the future renderer. The existing spatial
+policies remain available for its eventual floor/input adapter.
