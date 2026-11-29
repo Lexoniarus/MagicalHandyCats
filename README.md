@@ -5,6 +5,7 @@ existing core from Aiko's Shared Room PWA and provide a new cat frontend.
 The complete room stays visible in portrait orientation on a phone. The room,
 controls and menus require neither horizontal nor vertical scrolling.
 
+The selected cat family is ToffeeCraft Pochi with native 64 by 64 pixel frames.
 The cat's personality direction is cheeky and cute. Dialogue, item use and
 specific behavior will be adapted to the cat and the available artwork.
 
@@ -31,6 +32,8 @@ Only player-facing in-game text, dialogue and UI copy are written in German.
   phases, open questions and acceptance criteria.
 - [Asset inventory](docs/ASSET_INVENTORY.md): inspected packs, animation sheets,
   backgrounds, limitations and source checksums.
+- [ToffeeCraft source mapping](docs/ASSET_SOURCES.md): product pages, developer
+  logs, verified Pochi duplicates and native resolution.
 - [Core transfer and frontend adaptation](docs/REUSE_PLAN.md): existing owners,
   preserved contracts and required cat-specific changes.
 

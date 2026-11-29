@@ -17,6 +17,8 @@ the available artwork. The transfer baseline preserves existing core
 capabilities while product details are defined. Changes to behavior or feature
 scope must be recorded separately from source transfer and renaming.
 
+The selected cat family is ToffeeCraft Pochi, using native 64 by 64 pixel frames.
+See the [source mapping](ASSET_SOURCES.md) for product and developer-log evidence.
 The personality direction is cheeky and cute. Dialogue will be fully rewritten.
 Further personality details, specific behavior and the use of spoken dialogue,
 animal sounds or visual-only feedback remain open.
@@ -88,6 +90,7 @@ E:\MagicalHandyCats\
 │   └── docs\
 │       ├── PROJECT_PLAN.md
 │       ├── ASSET_INVENTORY.md
+│       ├── ASSET_SOURCES.md
 │       └── REUSE_PLAN.md
 ├── lokale-daten\
 └── builds\
@@ -103,7 +106,7 @@ repository when needed. Existing source path names remain unchanged.
 
 ### Phase 1 Define the character and supported actions
 
-- Select a cat family and verify the required color variants.
+- Verify the required Pochi color variants and their actual clip definitions.
 - Match desired actions against the available clips.
 - Define initial actions, feedback, items and the dialogue direction.
 - Identify each action's artwork, required sequence and missing material.
@@ -174,7 +177,6 @@ cat behavior decision.
 
 | Topic | Current status |
 |---|---|
-| Cat family | Classical with mostly 32-pixel cells or Retro with mostly 64-pixel cells |
 | Color variants | Selection and equivalent action coverage need verification |
 | Personality | Cheeky and cute; specific reactions remain to be defined |
 | Dialogue | Full rewrite; scope and expression style remain open |

@@ -44,9 +44,16 @@ Its regions, ground anchors and interaction points require explicit definitions.
 The included 512 by 512 pixel room examples use an oblique view.
 They are source examples and do not define the new phone room layout.
 
+## Source identification and selected family
+
+The paid archives map to ToffeeCraft's Mochi, Pochi, Pet Mobile Pixel Asset Pack
+and Cat User Interface products. [ASSET_SOURCES.md](ASSET_SOURCES.md) records
+primary product links, developer logs, duplicate-file checks and clip differences.
+MagicalHandyCats will use Pochi with native 64 by 64 cat frames.
+
 ## Cat families
 
-### Classical
+### Classical or Mochi reference assets
 
 Individual base animations mostly use 32 by 32 pixel cells.
 Examples from `CatPackPaid/CatPackPaid/Sprites/Classical/Individual`:
@@ -68,7 +75,7 @@ Update sheets have different occupancy. In particular,
 `3Aug2025Update.png` is not a complete replacement for the earlier clips.
 A color variant therefore does not establish identical full action coverage.
 
-### Retro
+### Retro or Pochi selected assets
 
 Individual animations in `RetroCatsPaid/RetroCatsPaid/Cats/Sprites` mostly use
 64 by 64 pixel cells.
@@ -84,9 +91,12 @@ The pack also includes reactions and box actions. The GIFT subgroup contains
 other character layouts and is not automatically combined with the main Retro
 character.
 
-Select one character family before integration. Available views and movement
-clips determine presentation coverage. A full Aiko-style gaze atlas or arbitrary
-direction coverage has not been established.
+Pochi is the selected character family. Its available views and movement clips
+determine presentation coverage. All six color sheets and 19 individual strips
+are byte-identical to their copies in the Mobile pack. Individual strips and
+sheet-row crops are not uniformly identical; see ASSET_SOURCES.md before mapping
+clips. A full Aiko-style gaze atlas or arbitrary direction coverage has not been
+established.
 
 ## UI atlas and animation definitions
 

@@ -11,7 +11,8 @@ authorizes its stated scope without an extra approval step from this file.
 Read [CONTRIBUTING.md](CONTRIBUTING.md),
 [the project plan](docs/PROJECT_PLAN.md),
 [the core transfer plan](docs/REUSE_PLAN.md) and
-[the asset inventory](docs/ASSET_INVENTORY.md) before changing project direction.
+[the asset inventory](docs/ASSET_INVENTORY.md) and
+[the source mapping](docs/ASSET_SOURCES.md) before changing project direction.
 
 ## Inherited Aiko standards
 
@@ -55,8 +56,9 @@ application checks to run yet.
   panning or camera following. Paginate menus when needed.
 - Personality direction: cheeky and cute. Detailed behavior remains open.
 - Rewrite dialogue and adapt item use and behavior to the cat and available art.
-- Character family, color variants, detailed behavior, game presentation and audio
-  remain open. Retain core capabilities while these decisions are pending.
+- Character family: ToffeeCraft Pochi, using native 64 by 64 pixel cat frames.
+  Color variants, detailed behavior, game presentation and audio remain open.
+  Retain core capabilities while these decisions are pending.
 
 ## Source and assets
 

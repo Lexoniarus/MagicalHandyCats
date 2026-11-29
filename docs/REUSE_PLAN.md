@@ -87,6 +87,11 @@ anchors and interaction surfaces without assuming a panoramic camera.
 
 ### Character and playback
 
+Use native 64 by 64 ToffeeCraft Pochi frames, as established in the
+[source mapping](ASSET_SOURCES.md). Color-sheet and individual-strip layouts
+require explicit crop, ordering and anchor definitions. Pochi action gaps remain
+product decisions; enlarged Mochi clips are not equivalent native Pochi sources.
+
 browser/bootstrap.py loads the character catalog and make_aiko_mind().
 Dialogue injection is already separate from PetMind; provide the cat's authored
 German content through that boundary.
