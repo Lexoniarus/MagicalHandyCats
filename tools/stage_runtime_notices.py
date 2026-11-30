@@ -112,7 +112,7 @@ def verify_complete_package(site: Path) -> int:
         if line.strip() and not line.lstrip().startswith("#")
         for name, version in [line.strip().split("==")]
     }
-    required = {"index.html", "build.json", "runtime/pyodide.asm.wasm",
+    required = {"index.html", "upgrade.html", "build.json", "runtime/pyodide.asm.wasm",
                 "runtime/pyodide.mjs", "runtime/pyodide.asm.mjs",
                 "runtime/python_stdlib.zip", "runtime/pyodide-lock.json",
                 "python/cat.zip", "python/wheels.json", "runtime-assets/manifest.json",

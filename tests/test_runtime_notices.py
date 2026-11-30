@@ -17,7 +17,7 @@ class RuntimeNoticeTests(unittest.TestCase):
         stage(path)
         # Minimal file-roster fixtures; these bytes are not an executable game.
         for name in (
-            "index.html", "build.json", "runtime/pyodide.asm.wasm",
+            "index.html", "upgrade.html", "build.json", "runtime/pyodide.asm.wasm",
             "runtime/pyodide.mjs", "runtime/pyodide.asm.mjs",
             "runtime/python_stdlib.zip", "runtime/pyodide-lock.json",
             "python/cat.zip", "runtime-assets/manifest.json", "manifest.webmanifest",
@@ -94,6 +94,31 @@ class RuntimeNoticeTests(unittest.TestCase):
             self.seal(path)
             with self.assertRaisesRegex(ValueError, "missing legal notices"):
                 verify_complete_package(path)
+
+    def test_complete_package_requires_its_explicit_safe_upgrade_entry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            self.site(path)
+            with patch("tools.stage_runtime_notices.verify_assets", return_value=177):
+                self.assertGreater(verify_complete_package(path), 30)
+                (path / "upgrade.html").unlink()
+                self.seal(path)
+                with self.assertRaisesRegex(ValueError, "Incomplete game runtime"):
+                    verify_complete_package(path)
+
+    def test_upgrade_admission_does_not_allow_other_sealed_html_entries(self):
+        for name in ("extra.html", "upgrade-copy.html", "upgrade/index.html",
+                     "assets/extra.html"):
+            with (self.subTest(name=name),
+                  tempfile.TemporaryDirectory() as directory):
+                path = Path(directory)
+                self.site(path)
+                extra = path / name
+                extra.parent.mkdir(parents=True, exist_ok=True)
+                extra.write_text("<html>Unadmitted entry</html>", encoding="utf-8")
+                self.seal(path)
+                with self.assertRaisesRegex(ValueError, "Unadmitted.*" + name):
+                    verify_complete_package(path)
 
     def test_complete_flag_requires_every_pinned_wheel_and_its_index(self):
         for name in ("wheels.json", "astronomy_engine-2.1.19-py3-none-any.whl",
