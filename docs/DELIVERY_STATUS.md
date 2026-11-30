@@ -7,17 +7,18 @@ published build.
 
 ## Current candidate identity
 
-- Source: `364a794c179a921abee635dd046490a05134c365`.
-- [Complete package and publication evidence](https://github.com/Lexoniarus/MagicalHandyCats/releases/tag/cat-test-364a794c179a).
-- Archive: `mhc-test-364a794c179a.zip`.
-- SHA-256: `fec2f942c18d8549d63a1a894e02d843fa49b9de89ecd6411bb01c611998dea8`.
-- Package ID: `3f7217e43188a72388741153119f41f58747624062898e542c7e859717f31c87`.
+- Source: `e5eb6f94a56977a126ec108512a97278de4378ab`.
+- [Complete package and publication evidence](https://github.com/Lexoniarus/MagicalHandyCats/releases/tag/cat-test-e5eb6f94a569).
+- Archive: `mhc-test-e5eb6f94a569.zip`.
+- SHA-256: `555c409f90123c3f1ccf3cb91494d763e77576634384f300a86e87bcee685e1a`.
+- Package ID: `f1c50e79fa11b24b83b73fc4270d5a334896cfcad9379bcd97284f3989987644`.
 - Branch: `feature/cat-portrait-pwa`; [PR #5](https://github.com/Lexoniarus/MagicalHandyCats/pull/5).
 - Earlier contact increment: `2641506` and `646e948`; plans: `108f482`.
 - Update increment: saved startup/shutdown `9901482`, coordinated updates
   `8007bcc`, version/recovery UI `6eed58c`, real upgrade tests `1e905bd`,
   explicit safe-entry package admission `b7c7000`, startup fixture ordering
-  regression `5d30868`, native renderer-worker preservation `364a794`.
+  regression `5d30868`, native renderer-worker preservation `364a794`, settled game observation
+  `74fd70b` and foreground diagnostic capture `f9780d3`.
 - Local checks: 804 Python tests, Ruff, strict Mypy (303 sources), Pyright, TypeScript,
   84 Node tests and the complete 241-file production package passed.
 - Browser roster: 46 discovered cases across Chromium phone and WebKit iPad.
