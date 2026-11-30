@@ -351,3 +351,33 @@ export function roomActivityLabel(value: unknown): string {
     return "Der Weg ist gerade blockiert. Bitte brich die Aktion ab und wähle danach einen freien Platz.";
   return room.moving ? "Unterwegs …" : "Pochi beschäftigt sich.";
 }
+
+export function gameActionsDisabled(
+  value: unknown,
+  sleeping: boolean,
+): boolean {
+  const game = record(value);
+  return sleeping || Boolean(game.busy || game.preparing);
+}
+
+/** A cold restored result stays readable without becoming a new toast. */
+export class ResultNotices {
+  private initialized = false;
+  private seen = new Set<string>();
+  shouldNotify(id: string): boolean {
+    const initial = !this.initialized;
+    this.initialized = true;
+    if (!id || this.seen.has(id)) return false;
+    this.seen.add(id);
+    return !initial;
+  }
+}
+
+export function durabilityRecovery(
+  phase: string,
+): "saved" | "retry" | "reload" | null {
+  if (phase === "uncertain") return "saved";
+  if (["python_save_pending", "browser_flush_pending"].includes(phase))
+    return "retry";
+  return ["ready", "loading"].includes(phase) ? null : "reload";
+}

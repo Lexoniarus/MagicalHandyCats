@@ -101,6 +101,11 @@ export class CatRoomClient {
     localStorage.removeItem('mhc:pending'); this.savedPending = null;
     if (!document.hidden) await this.command('resume');
   }
+  reloadSaved(): void {
+    // Explicitly adopt the durable checkpoint; never replay an uncertain request.
+    localStorage.removeItem('mhc:pending');
+    location.reload();
+  }
   private publish(view: CatView): void {
     this.view = view;
     for (const listener of this.listeners) listener(view);

@@ -6,6 +6,7 @@ import { GamePanel } from "../games/GamePanel";
 import { button, element, paragraph } from "./dom";
 import {
   GAME_LABELS,
+  durabilityRecovery,
   itemDisplayName,
   numeric,
   pageItems,
@@ -13,6 +14,7 @@ import {
   physicalPlayIsShown,
   record,
   roomActivityLabel,
+  ResultNotices,
   socialStatusLabel,
   textPages,
   values,
@@ -83,7 +85,7 @@ export class CatFrontend {
   private speechId = -1;
   private acknowledgedSpeech = new Set<number>();
   private seenAbsence = "";
-  private seenResults = new Set<string>();
+  private resultNotices = new ResultNotices();
   private activitySignature = "";
   private durabilitySignature = "";
   private unsubscribe?: () => void;
@@ -132,7 +134,9 @@ export class CatFrontend {
     this.durability.setAttribute("role", "status");
     this.feedbackCue.hidden = true;
     this.feedbackCue.setAttribute("aria-live", "polite");
-    this.stage.append(this.speech, this.activity, this.feedbackCue);
+    const overlays = element("div", "room-overlays");
+    overlays.append(this.speech, this.activity, this.feedbackCue, this.notice);
+    this.stage.append(overlays);
     for (const event of ["contextmenu", "dragstart", "selectstart"]) {
       this.stage.addEventListener(event, (event) => event.preventDefault(), {
         signal: this.nativeBoundary.signal,
@@ -146,7 +150,6 @@ export class CatFrontend {
       this.dock,
       this.dialog,
       this.game.element,
-      this.notice,
       this.durability,
     );
     this.host.replaceChildren(this.shell);
@@ -219,7 +222,7 @@ export class CatFrontend {
     this.snapshot = view;
     this.scene.update(view);
     this.game.updateSpeech(view.speech);
-    this.game.update(view.game);
+    this.game.update(view.game, view.pet.sleeping);
     this.stateLabel.textContent = view.pet.sleeping
       ? "Pochi schläft"
       : view.room.moving
@@ -260,8 +263,7 @@ export class CatFrontend {
     }
     const result = record(view.last_result);
     const eventId = wording(result.event_id);
-    if (eventId && !this.seenResults.has(eventId)) {
-      this.seenResults.add(eventId);
+    if (this.resultNotices.shouldNotify(eventId)) {
       const text = wording(result.text) || wording(result.selected_text);
       if (text && !view.speech.active) this.message(text);
     }
@@ -304,11 +306,12 @@ export class CatFrontend {
           "Die Sitzung ist nicht bereit.",
       ),
     );
-    if (
-      ["python_save_pending", "browser_flush_pending", "uncertain"].includes(
-        phase,
-      )
-    ) {
+    const recovery = durabilityRecovery(phase);
+    if (recovery === "saved") {
+      this.durability.append(
+        button("Gespeicherten Stand laden", () => this.client.reloadSaved()),
+      );
+    } else if (recovery === "retry") {
       this.durability.append(
         button("Erneut sichern", () => {
           void this.client
@@ -316,7 +319,7 @@ export class CatFrontend {
             .catch((error) => this.message(String(error)));
         }),
       );
-    } else if (phase !== "loading")
+    } else if (recovery === "reload")
       this.durability.append(button("Neu laden", () => location.reload()));
   }
 
@@ -1374,7 +1377,8 @@ export class CatFrontend {
 
   private message(text: string): void {
     if (this.noticeTimer) clearTimeout(this.noticeTimer);
-    this.notice.textContent = text;
+    const pages = textPages(text, 110);
+    this.notice.textContent = `${pages[0] ?? ""}${pages.length > 1 ? " …" : ""}`;
     this.notice.hidden = false;
     this.noticeTimer = setTimeout(() => {
       this.notice.hidden = true;

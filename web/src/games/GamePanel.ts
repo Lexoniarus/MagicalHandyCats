@@ -6,6 +6,7 @@ import {
   cardLabel,
   COLOR_LABELS,
   GAME_LABELS,
+  gameActionsDisabled,
   numeric,
   pageItems,
   record,
@@ -25,6 +26,8 @@ export class GamePanel {
   private data: Data = {};
   private id = "";
   private signature = "";
+  private sleeping = false;
+  private sleepPause = element("div", "game-pause");
   private readonly draft = new GameDraft();
   private listen = button("Zuhören", () => {
     this.reading = !this.reading;
@@ -51,7 +54,20 @@ export class GamePanel {
     this.listen.hidden = true;
     header.append(this.title, this.listen, close);
     this.status.setAttribute("aria-live", "polite");
-    this.element.append(header, this.score, this.status, this.content);
+    this.sleepPause.hidden = true;
+    this.sleepPause.append(
+      paragraph("Pochi schläft. Die Partie pausiert."),
+      button("Pochi aufwecken", () => {
+        void this.command("game_wake", { episode_id: this.data.episode_id });
+      }),
+    );
+    this.element.append(
+      header,
+      this.sleepPause,
+      this.score,
+      this.status,
+      this.content,
+    );
     this.resizeObserver = new ResizeObserver(() => {
       const short = this.element.clientHeight < 620;
       if (short !== this.shortView) {
@@ -72,11 +88,15 @@ export class GamePanel {
       next.id !== this.speech.id || next.text !== this.speech.text;
     if (next.id !== this.speech.id) this.readingPage = 0;
     this.speech = next;
-    this.listen.hidden = !next.active || !next.text;
+    this.listen.hidden = this.sleeping || !next.active || !next.text;
     if (changed && this.reading && !this.element.hidden) this.render();
   }
 
-  update(value: unknown): void {
+  update(value: unknown, sleeping = false): void {
+    this.sleeping = sleeping;
+    this.sleepPause.hidden = !sleeping;
+    this.element.dataset.sleeping = String(sleeping);
+    this.listen.hidden = sleeping || !this.speech.active || !this.speech.text;
     if (!value) {
       this.element.hidden = true;
       this.signature = "";
@@ -88,7 +108,7 @@ export class GamePanel {
     const id = wording(next.id);
     if (this.draft.enter(id, wording(next.episode_id))) this.reading = false;
     this.id = id;
-    const signature = JSON.stringify(next);
+    const signature = JSON.stringify([next, sleeping]);
     if (signature === this.signature && !this.element.hidden) return;
     this.data = next;
     this.signature = signature;
@@ -102,6 +122,7 @@ export class GamePanel {
   }
 
   private action(action: string, value?: unknown): void {
+    if (this.sleeping) return;
     const args: Data = { action };
     if (this.data.episode_id !== undefined)
       args.episode_id = this.data.episode_id;
@@ -115,7 +136,7 @@ export class GamePanel {
     value?: unknown,
   ): HTMLButtonElement {
     const node = button(label, () => this.action(action, value));
-    node.disabled = Boolean(this.data.busy || this.data.preparing);
+    node.disabled = gameActionsDisabled(this.data, this.sleeping);
     return node;
   }
 
@@ -154,15 +175,16 @@ export class GamePanel {
             this.render();
           }),
         );
-      else
-        this.content.append(
-          button("Gelesen", () => {
-            void this.command("speech_ack", { id: this.speech.id }).then(() => {
-              this.reading = false;
-              this.render();
-            });
-          }),
-        );
+      else {
+        const acknowledge = button("Gelesen", () => {
+          void this.command("speech_ack", { id: this.speech.id }).then(() => {
+            this.reading = false;
+            this.render();
+          });
+        });
+        acknowledge.disabled = this.sleeping;
+        this.content.append(acknowledge);
+      }
       this.content.append(
         button("Zurück zum Spiel", () => {
           this.reading = false;
@@ -446,13 +468,14 @@ export class GamePanel {
         Math.floor(Math.max(0, guesses.length - 1) / 2),
       );
     }
-    const editable = !this.data.busy && !view.result;
+    const editable =
+      !gameActionsDisabled(this.data, this.sleeping) && !view.result;
     const historyOnly =
       this.shortView && this.draft.pages.get("history-view") === 1;
     this.status.textContent = view.result
       ? view.result === "win"
         ? "Code geknackt!"
-        : "Der Code bleibt diesmal geheim."
+        : "Diesmal gewinnt die Katze."
       : this.data.busy
         ? "Die Katze prüft …"
         : `Versuch ${guesses.length + 1} von 10`;

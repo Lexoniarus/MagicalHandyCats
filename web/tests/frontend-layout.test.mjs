@@ -242,3 +242,39 @@ test("book identity and blocked-route copy never use food or machine labels", ()
   assert.doesNotMatch(blocked, /route_blocked|beschäftigt/);
   assert.equal(model.roomActivityLabel({ moving: true }), "Unterwegs …");
 });
+
+test("sleeping pauses all game inputs without discarding the same episode draft", () => {
+  assert.equal(model.gameActionsDisabled({ busy: false }, true), true);
+  assert.equal(model.gameActionsDisabled({ busy: false }, false), false);
+  assert.equal(model.gameActionsDisabled({ preparing: true }, false), true);
+  const draft = new GameDraft();
+  draft.enter("mastermind", "saved-game");
+  draft.selected = ["red", "green", null, null];
+  draft.pages.set("history", 3);
+  for (const sleeping of [true, false]) {
+    assert.equal(draft.enter("mastermind", "saved-game"), false);
+    assert.equal(model.gameActionsDisabled({}, sleeping), sleeping);
+    assert.deepEqual(draft.selected, ["red", "green", null, null]);
+    assert.equal(draft.pages.get("history"), 3);
+  }
+});
+
+test("restored semantic feedback seeds quietly and only new IDs notify", () => {
+  const notices = new model.ResultNotices();
+  assert.equal(notices.shouldNotify("saved-event"), false);
+  assert.equal(notices.shouldNotify("saved-event"), false);
+  assert.equal(notices.shouldNotify("new-event"), true);
+  assert.equal(notices.shouldNotify("new-event"), false);
+  assert.equal(notices.shouldNotify("saved-event"), false);
+  const fresh = new model.ResultNotices();
+  assert.equal(fresh.shouldNotify(""), false);
+  assert.equal(fresh.shouldNotify("first-real-event"), true);
+});
+
+test("uncertain operations offer durable reload rather than mutation retry", () => {
+  assert.equal(model.durabilityRecovery("uncertain"), "saved");
+  assert.equal(model.durabilityRecovery("python_save_pending"), "retry");
+  assert.equal(model.durabilityRecovery("browser_flush_pending"), "retry");
+  assert.equal(model.durabilityRecovery("loading"), null);
+  assert.equal(model.durabilityRecovery("ready"), null);
+});

@@ -140,6 +140,14 @@ test('actual food contact and both occupied tree variants render at safe support
   await wet.getByRole('button', {name: 'Direkt füttern', exact: true}).click();
   await expect(canvas).toHaveAttribute('data-cat-clip', 'happy');
   await expect(canvas).toHaveAttribute('data-moving', 'false');
+  const floorTop = await canvas.evaluate(node => {
+    const bounds = node.getBoundingClientRect();
+    const scale = Math.min(bounds.width / 180, bounds.height / 320);
+    return bounds.y + (bounds.height - 320 * scale) / 2 + 188 * scale;
+  });
+  const overlayBottoms = await page.locator('.room-overlays > *').evaluateAll(nodes =>
+    nodes.map(node => node.getBoundingClientRect()).filter(bounds => bounds.height > 0).map(bounds => bounds.bottom));
+  for (const bottom of overlayBottoms) expect(bottom).toBeLessThanOrEqual(floorTop);
   await page.screenshot({path: info.outputPath('food-paw-rim-contact.png')});
 
   async function treeMenu() {
