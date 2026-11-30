@@ -1,0 +1,543 @@
+import {
+  Application,
+  Assets,
+  Container,
+  Rectangle,
+  Sprite,
+  Text,
+  Texture,
+} from "pixi.js";
+import type { FederatedPointerEvent } from "pixi.js";
+import type { CatView, JsonObject } from "../bridge/contracts";
+import {
+  containRoom,
+  floorPoint,
+  groomingIsShown,
+  itemDisplayName,
+  numeric,
+  physicalPlayIsShown,
+  projectPoint,
+  record,
+  values,
+  wording,
+  type Data,
+} from "../ui/model";
+import { AssetCatalog } from "./AssetCatalog";
+
+export interface RoomEvents {
+  station(id: string): void;
+  cat(): void;
+  floor(point: { x: number; depth: number }): void;
+  object(item: JsonObject, event: PointerEvent): void;
+  error(message: string): void;
+  visible(
+    view: CatView,
+    targetVisible: (id: string) => boolean,
+    renderedClip: string,
+  ): void;
+}
+
+/** Fixed projection and sprite playback; positions/route decisions come from Python. */
+export class PortraitRoom {
+  private app = new Application();
+  private world = new Container();
+  private cat = new Sprite();
+  private tree = new Sprite();
+  private bedFront = new Sprite();
+  private supportFront = new Sprite();
+  private brush = new Sprite();
+  private textures = new Map<string, Texture>();
+  private pixels = new Map<string, ImageData>();
+  private frames = new Map<string, Texture[]>();
+  private objects = new Map<string, Sprite>();
+  private heldObjects = new Set<string>();
+  private staticObjects = new Map<string, Sprite>();
+  private snapshot: CatView | null = null;
+  private clip = "idle";
+  private serial = -1;
+  private since = 0;
+  private received = 0;
+  private from = { x: 84, depth: 50, elevation: 0 };
+  private display = { x: 84, depth: 50, elevation: 0 };
+  private reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  private observer?: ResizeObserver;
+  private destroyed = false;
+  private variant = "";
+  private enabled = false;
+
+  constructor(
+    private host: HTMLElement,
+    private assets: AssetCatalog,
+    private events: RoomEvents,
+  ) {}
+
+  async initialize(): Promise<void> {
+    await this.app.init({
+      resizeTo: this.host,
+      backgroundAlpha: 0,
+      antialias: false,
+      resolution: Math.min(2, devicePixelRatio || 1),
+      autoDensity: true,
+      preference: "webgl",
+    });
+    if (this.destroyed) return;
+    this.app.canvas.setAttribute("aria-label", "Katzenzimmer");
+    this.host.append(this.app.canvas);
+    this.world.sortableChildren = true;
+    this.app.stage.addChild(this.world);
+    await Promise.all(
+      Object.keys(this.assets.manifest.assets)
+        .filter(
+          (key) =>
+            key.startsWith("room.") ||
+            key.startsWith("pochi.") ||
+            key.startsWith("items."),
+        )
+        .map(async (key) => {
+          const texture = await Assets.load<Texture>(this.assets.url(key));
+          texture.source.style.scaleMode = "nearest";
+          this.textures.set(key, texture);
+          const source = texture.source.resource as CanvasImageSource;
+          const canvas = document.createElement("canvas");
+          canvas.width = texture.width;
+          canvas.height = texture.height;
+          const context = canvas.getContext("2d", { willReadFrequently: true });
+          if (context) {
+            context.drawImage(source, 0, 0);
+            this.pixels.set(
+              key,
+              context.getImageData(0, 0, canvas.width, canvas.height),
+            );
+          }
+        }),
+    );
+    const background = new Sprite(
+      this.texture(wording(this.assets.manifest.room.background)),
+    );
+    background.zIndex = -1000;
+    background.eventMode = "static";
+    background.on("pointertap", (event: FederatedPointerEvent) => {
+      const point = this.floorAt(event.clientX, event.clientY);
+      if (point) this.events.floor(point);
+    });
+    this.world.addChild(background);
+    const targets: Record<string, string> = {
+      bed: "bed",
+      food: "food",
+      water: "water",
+      mouse: "mouse",
+    };
+    for (const item of this.assets.objects()) {
+      const key = wording(item.asset);
+      const id = wording(item.id);
+      const sprite = new Sprite(this.texture(key));
+      const origin = values(item.origin);
+      sprite.position.set(numeric(origin[0]), numeric(origin[1]));
+      sprite.scale.set(numeric(item.scale, 1));
+      sprite.zIndex = numeric(item.depth);
+      if (targets[id]) this.bindStation(sprite, key, targets[id] ?? id);
+      this.world.addChild(sprite);
+      this.staticObjects.set(id, sprite);
+    }
+    this.tree.zIndex = 275;
+    this.world.addChild(this.tree);
+    this.cat.eventMode = "static";
+    this.cat.cursor = "pointer";
+    this.cat.on("pointertap", () => this.events.cat());
+    this.world.addChild(this.cat);
+    this.bedFront.texture = this.texture("room.bed-front");
+    this.bedFront.visible = false;
+    const front = values(record(this.assets.manifest.care.bed).frontOrigin);
+    this.bedFront.position.set(numeric(front[0], 97), numeric(front[1], 251.4));
+    this.bedFront.scale.set(0.7);
+    this.world.addChild(this.bedFront);
+    this.supportFront.visible = false;
+    this.world.addChild(this.supportFront);
+    if (this.textures.has("room.brush")) {
+      this.brush.texture = this.texture("room.brush");
+      this.brush.visible = false;
+      this.world.addChild(this.brush);
+    }
+    this.observer = new ResizeObserver(() => this.fit());
+    this.observer.observe(this.host);
+    this.app.ticker.add(this.draw);
+    this.fit();
+  }
+
+  private texture(key: string): Texture {
+    const found = this.textures.get(key);
+    if (!found) throw new Error(`Missing room texture: ${key}`);
+    return found;
+  }
+
+  private alphaHit(
+    key: string,
+    anchorX = 0,
+    anchorY = 0,
+  ): { contains(x: number, y: number): boolean } {
+    return {
+      contains: (x, y) => {
+        const data = this.pixels.get(key);
+        if (!data) return true;
+        const px = Math.floor(x + anchorX),
+          py = Math.floor(y + anchorY);
+        return (
+          px >= 0 &&
+          py >= 0 &&
+          px < data.width &&
+          py < data.height &&
+          (data.data[(py * data.width + px) * 4 + 3] ?? 0) >= 32
+        );
+      },
+    };
+  }
+
+  private bindStation(sprite: Sprite, key: string, id: string): void {
+    sprite.eventMode = "static";
+    sprite.cursor = "pointer";
+    sprite.hitArea = this.alphaHit(key);
+    sprite.on("pointertap", (event: FederatedPointerEvent) => {
+      event.stopPropagation();
+      this.events.station(id);
+    });
+  }
+
+  update(view: CatView): void {
+    this.from = { ...this.display };
+    this.received = performance.now();
+    this.snapshot = view;
+    if (this.variant !== view.room.variant) {
+      this.variant = view.room.variant;
+      const variant = record(
+        record(this.assets.manifest.room.variants)[this.variant],
+      );
+      const key = wording(variant.asset);
+      this.tree.texture = this.texture(key);
+      const origin = values(variant.origin);
+      this.tree.position.set(numeric(origin[0]), numeric(origin[1]));
+      this.tree.scale.set(numeric(variant.scale, 0.7));
+      this.tree.removeAllListeners();
+      this.bindStation(this.tree, key, "tree");
+    }
+    this.updateObjects(view);
+  }
+
+  private updateObjects(view: CatView): void {
+    const live = new Set<string>();
+    this.heldObjects.clear();
+    for (const item of view.objects) {
+      const id = wording(item.instance_id);
+      const position = record(item.position);
+      const held = item.state === "pet_held";
+      if (
+        !id ||
+        (!held && !Object.keys(position).length) ||
+        ["consumed", "removed", "user_held"].includes(wording(item.state))
+      )
+        continue;
+      live.add(id);
+      if (held) this.heldObjects.add(id);
+      const definition = wording(item.definition_id);
+      let sprite = this.objects.get(id);
+      if (!sprite) {
+        const illustrated = this.textures.has(`items.${definition}`);
+        const key = illustrated ? `items.${definition}` : "ui.button";
+        sprite = new Sprite(this.texture(key));
+        sprite.anchor.set(0.5, 1);
+        sprite.scale.set(0.7);
+        if (!illustrated) {
+          const marker = new Text({
+            text:
+              definition === "horoscope_book"
+                ? "Buch"
+                : definition === "water"
+                  ? "Wasser"
+                  : "Objekt",
+            style: {
+              fontFamily: "monospace",
+              fontSize: 10,
+              fontWeight: "bold",
+              fill: 0x523d43,
+            },
+          });
+          marker.anchor.set(0.5);
+          marker.position.set(0, -sprite.texture.height / 2);
+          sprite.addChild(marker);
+          sprite.label = itemDisplayName(definition);
+        }
+        sprite.hitArea = this.alphaHit(
+          key,
+          sprite.texture.width / 2,
+          sprite.texture.height,
+        );
+        sprite.eventMode = "static";
+        sprite.cursor = "grab";
+        sprite.on("pointerdown", (event: FederatedPointerEvent) => {
+          event.stopPropagation();
+          const current = this.snapshot?.objects.find(
+            (entry) => entry.instance_id === id,
+          );
+          if (current)
+            this.events.object(current, event.nativeEvent as PointerEvent);
+        });
+        this.world.addChild(sprite);
+        this.objects.set(id, sprite);
+      }
+      const depth = numeric(position.depth, numeric(item.depth));
+      const [x, y] = projectPoint(
+        numeric(position.x),
+        depth,
+        numeric(position.height),
+      );
+      sprite.position.set(x, y);
+      sprite.zIndex = 188 + depth + 0.1;
+    }
+    for (const [id, sprite] of this.objects)
+      if (!live.has(id)) {
+        sprite.destroy();
+        this.objects.delete(id);
+      }
+  }
+
+  private clipFrames(id: string): Texture[] {
+    const cached = this.frames.get(id);
+    if (cached) return cached;
+    const clip =
+      this.assets.manifest.clips[id] ?? this.assets.manifest.clips.idle ?? {};
+    const sheet = this.texture(wording(clip.asset, "pochi.idle"));
+    const frames = values(clip.frames).map((value) => {
+      const r = values(value);
+      return new Texture({
+        source: sheet.source,
+        frame: new Rectangle(
+          numeric(r[0]),
+          numeric(r[1]),
+          numeric(r[2], 64),
+          numeric(r[3], 64),
+        ),
+      });
+    });
+    this.frames.set(id, frames);
+    return frames;
+  }
+
+  private draw = (): void => {
+    const view = this.snapshot;
+    if (!view) return;
+    const now = performance.now();
+    const room = view.room;
+    const fraction =
+      this.reduced.matches || !room.moving
+        ? 1
+        : Math.min(1, (now - this.received) / 250);
+    this.display = {
+      x: this.from.x + (room.x - this.from.x) * fraction,
+      depth: this.from.depth + (room.depth - this.from.depth) * fraction,
+      elevation:
+        this.from.elevation + (room.elevation - this.from.elevation) * fraction,
+    };
+    const requested = view.presentation.clip;
+    const clipId = this.assets.manifest.clips[requested]
+      ? requested
+      : view.pet.sleeping
+        ? "sleeping"
+        : "idle";
+    if (this.clip !== clipId || this.serial !== view.presentation.serial) {
+      this.clip = clipId;
+      this.serial = view.presentation.serial;
+      this.since = now;
+    }
+    const clip = this.assets.manifest.clips[this.clip] ?? {};
+    const frames = this.clipFrames(this.clip);
+    const sequence = values(clip.sequence).length
+      ? values(clip.sequence).map((v) => numeric(v))
+      : frames.map((_, i) => i);
+    const suppliedTimings = view.presentation.timings;
+    const durations =
+      suppliedTimings?.length === sequence.length &&
+      suppliedTimings.every((ms) => ms > 0)
+        ? suppliedTimings
+        : sequence.map(() => numeric(clip.durationMs, 180));
+    const total = durations.reduce((a, b) => a + b, 0) || 180;
+    const physicalPlay = physicalPlayIsShown(view, this.clip);
+    let elapsed =
+      clip.loop || physicalPlay
+        ? (now - this.since) % total
+        : Math.min(total - 1, now - this.since);
+    let phase = 0;
+    while (phase < sequence.length - 1 && elapsed >= (durations[phase] ?? 180))
+      elapsed -= durations[phase++] ?? 180;
+    const selected =
+      room.activity === "groom" && this.clip === "chilling"
+        ? 0
+        : physicalPlay
+          ? ((this.reduced.matches
+              ? sequence[sequence.length - 1]
+              : sequence[phase]) ?? 0)
+          : (view.presentation.frame ??
+            (this.reduced.matches ? sequence[0] : sequence[phase]) ??
+            0);
+    this.cat.texture =
+      frames[Math.max(0, Math.min(frames.length - 1, selected))] ??
+      Texture.EMPTY;
+    this.app.canvas.dataset.catClip = this.clip;
+    this.app.canvas.dataset.supportId = room.support_id;
+    this.app.canvas.dataset.moving = String(room.moving);
+    const baseline = numeric(clip.baselineY, 64);
+    this.cat.anchor.set(0.5, baseline / 64);
+    this.cat.scale.set(view.presentation.mirror ? -0.7 : 0.7, 0.7);
+    const [x, y] = projectPoint(
+      this.display.x,
+      this.display.depth,
+      this.display.elevation,
+    );
+    this.cat.position.set(x, y);
+    this.cat.zIndex = 188 + this.display.depth;
+    this.bedFront.visible = false;
+    this.supportFront.visible = false;
+    const station = view.presentation.station_id ?? room.station;
+    if (
+      ["food", "food_bowl", "water", "water_bowl"].includes(station ?? "") &&
+      this.clip === "happy" &&
+      !room.moving
+    ) {
+      const water = station?.includes("water");
+      const bowl = this.staticObjects.get(water ? "water" : "food");
+      if (bowl) {
+        this.cat.anchor.set(0, 0);
+        this.cat.scale.set(0.7);
+        this.cat.position.set(bowl.x - 0.7, bowl.y - 39.2);
+        this.cat.zIndex = 315.5;
+      }
+    } else if (room.support_id === "bed" && this.clip === "sleeping") {
+      const bed = record(this.assets.manifest.care.bed);
+      const origin = values(bed.origin);
+      this.cat.anchor.set(0, 0);
+      this.cat.position.set(numeric(origin[0], 113), numeric(origin[1], 213));
+      this.cat.zIndex = 266.1;
+      this.bedFront.zIndex = 266.2;
+      this.bedFront.visible = true;
+    } else if (room.support_id === "bed") {
+      this.cat.zIndex = Math.max(266.1, this.cat.zIndex);
+      this.bedFront.zIndex = this.cat.zIndex + 0.1;
+      this.bedFront.visible = !room.moving;
+    } else if (
+      room.support_id.startsWith("tree_") &&
+      room.support_id !== "tree_entry"
+    ) {
+      this.cat.zIndex = 275.1;
+      const variant = record(
+        record(this.assets.manifest.room.variants)[this.variant],
+      );
+      const mask = record(record(variant.foregrounds)[room.support_id]);
+      const key = wording(mask.asset);
+      if (key && this.textures.has(key)) {
+        this.supportFront.texture = this.texture(key);
+        const origin = values(mask.origin);
+        this.supportFront.position.set(numeric(origin[0]), numeric(origin[1]));
+        this.supportFront.scale.set(numeric(mask.scale, 0.7));
+        this.supportFront.zIndex = 275.2;
+        this.supportFront.visible = true;
+      }
+    }
+    if (
+      room.activity === "physical_play" &&
+      ["mouse", "play_mouse", "toy"].includes(station ?? "")
+    )
+      this.cat.zIndex = 315.5;
+    const groomTime = now - this.since;
+    this.brush.visible =
+      groomingIsShown(view, this.clip) &&
+      groomTime < 1200 &&
+      this.textures.has("room.brush");
+    if (this.brush.visible) {
+      const progress = this.reduced.matches
+        ? 0.5
+        : (Math.sin(Math.min(1, groomTime / 1200) * Math.PI * 4) + 1) / 2;
+      const nativeX = 39 + progress,
+        nativeY = 44 + 4 * progress;
+      this.brush.anchor.set(0.5, 5 / this.brush.texture.height);
+      this.brush.rotation = (135 * Math.PI) / 180;
+      this.brush.scale.set(0.5);
+      this.brush.position.set(
+        this.cat.x - 22.4 + nativeX * 0.7,
+        this.cat.y - 44.8 + nativeY * 0.7,
+      );
+      this.brush.zIndex = this.cat.zIndex + 0.5;
+    }
+    for (const id of this.heldObjects) {
+      const sprite = this.objects.get(id);
+      if (sprite) {
+        sprite.position.set(this.cat.x + 11, this.cat.y - 6);
+        sprite.scale.set(0.4);
+        sprite.zIndex = this.cat.zIndex + 0.3;
+      }
+    }
+    this.cat.hitArea = {
+      contains: (px, py) => {
+        const frame = this.cat.texture.frame;
+        const data = this.pixels.get(wording(clip.asset));
+        const ix = Math.floor(px + this.cat.anchor.x * 64 + frame.x),
+          iy = Math.floor(py + this.cat.anchor.y * 64 + frame.y);
+        return (
+          !data ||
+          (ix >= frame.x &&
+            iy >= frame.y &&
+            ix < frame.x + 64 &&
+            iy < frame.y + 64 &&
+            (data.data[(iy * data.width + ix) * 4 + 3] ?? 0) >= 32)
+        );
+      },
+    };
+    if (this.enabled && !document.hidden)
+      this.events.visible(view, (id) => this.objects.has(id), this.clip);
+  };
+
+  setEnabled(enabled: boolean): void {
+    this.enabled = enabled;
+    this.world.eventMode = enabled ? "passive" : "none";
+  }
+
+  floorAt(
+    clientX: number,
+    clientY: number,
+  ): { x: number; depth: number } | null {
+    const bounds = this.app.canvas.getBoundingClientRect();
+    const fit = containRoom(bounds.width, bounds.height);
+    return fit.scale > 0
+      ? floorPoint(
+          (clientX - bounds.left - fit.x) / fit.scale,
+          (clientY - bounds.top - fit.y) / fit.scale,
+        )
+      : null;
+  }
+
+  petContains(clientX: number, clientY: number): boolean {
+    const canvas = this.app.canvas.getBoundingClientRect();
+    const bounds = this.cat.getBounds();
+    const x = clientX - canvas.left,
+      y = clientY - canvas.top;
+    return (
+      x >= bounds.x &&
+      y >= bounds.y &&
+      x <= bounds.x + bounds.width &&
+      y <= bounds.y + bounds.height
+    );
+  }
+
+  private fit(): void {
+    if (this.host.clientWidth > 0 && this.host.clientHeight > 0) {
+      this.app.renderer.resize(this.host.clientWidth, this.host.clientHeight);
+    }
+    const frame = containRoom(this.host.clientWidth, this.host.clientHeight);
+    this.world.position.set(frame.x, frame.y);
+    this.world.scale.set(frame.scale);
+  }
+
+  destroy(): void {
+    this.destroyed = true;
+    this.observer?.disconnect();
+    this.app.ticker.remove(this.draw);
+    this.app.destroy(true, { children: true });
+  }
+}
