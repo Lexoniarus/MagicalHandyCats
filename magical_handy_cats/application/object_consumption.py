@@ -128,11 +128,18 @@ class ObjectConsumption:
 
     def finish_handover(self, world: WorldState, instance_id: str) -> None:
         """Actual completed put-down releases evaluated transfer markers."""
+        self.settle_handover_placement(self._state, world, instance_id)
+
+    @staticmethod
+    def settle_handover_placement(
+        state: PetState, world: WorldState, instance_id: str,
+    ) -> None:
+        """Shared live/recovery placement, without recognition or credit replay."""
         if world.get(instance_id).state == ObjectState.RESTING and any(
             r.object_id == instance_id and r.status == HandoverStatus.EVALUATED
-            for r in self._state.wishes.food_handovers
+            for r in state.wishes.food_handovers
         ):
-            self._state.release_food_handovers(frozenset((instance_id,)))
+            state.release_food_handovers(frozenset((instance_id,)))
 
     @staticmethod
     def reconcile_handovers(state: PetState, world: WorldState) -> None:

@@ -14,6 +14,7 @@ from ..pet.mind.object_intentions import ObjectGoal, ObjectIntentions
 from ..pet.mind.object_knowledge import ObjectKnowledge, ObjectMemorySnapshot
 from ..pet.mind.object_memory import ObjectMemory
 from ..pet.mind.object_perception import (
+    ConsumableKind,
     ItemPresentation,
     ObjectCandidate,
     ObjectObservation,
@@ -72,6 +73,9 @@ class ObjectAwareness:
     def __init__(self, saved: ObjectMemorySnapshot | None = None) -> None:
         self.spatial: ObjectSpatialGeometry | None = None
         self.readable: Callable[[str], bool] = lambda _instance: False
+        # A browser host may require an identified, actually displayed inspection
+        # receipt before exposing hand-recognition evidence. Desktop defaults stay.
+        self.inspection_allowed: Callable[[str], bool] = lambda _record: True
         self.perception = ObjectPerception()
         self._absence = ObjectAbsencePerception()
         self._absences: dict[str, ObjectKnowledge] = {}
@@ -304,6 +308,47 @@ class ObjectAwareness:
         self.memory.mark_assessed(token)
         return decision
 
+    def witness_personal_offer(
+        self, world: WorldSnapshot, instance: str, *, now: float,
+    ) -> str:
+        """Notice an explicit near-face handover without identifying its contents.
+
+        The host must first establish USER_HELD custody and actual reach. This
+        is acquisition evidence, not a synthetic pointer-presentation gesture.
+        Identity still requires the existing hand-inspection policy.
+        """
+        item = next(row for row in world.objects if row.instance_id == instance)
+        if item.state != ObjectState.USER_HELD or item.position is None:
+            raise ValueError("Personal offer requires a physically held object")
+        definition = next(row for row in world.definitions
+                          if row.definition_id == item.definition_id)
+        kind: ConsumableKind = (
+            "book" if ObjectInteraction.READ in definition.interactions
+            else "drink" if ObjectInteraction.DRINK in definition.interactions
+            else "food"
+        )
+        depth = world.room.depth_for(instance) if world.room is not None else None
+        tracked = self._tracker.witness_take(ObjectCandidate(
+            instance, definition.food_id or definition.definition_id, kind,
+            item.position.x, item.position.height, False, depth=depth,
+        ), now=now)
+        self.perception.notice_acquisition(tracked.token)
+        observed = ObjectObservation(
+            tracked.token, None, None, item.position.x, item.position.height,
+            False, now, depth=depth,
+        )
+        record = self.memory.observe_find(
+            observed, now=now, record=None, claimed=frozenset(), maximum_distance=0,
+            instance_id=instance,
+        )
+        self._sighting_records[tracked.token] = record
+        self._world_records[instance] = record
+        self.observations = tuple(row for row in self.observations
+                                  if row.token != record) + (
+            replace(observed, token=record),
+        )
+        return record
+
     def _collect_candidates(
         self,
         world: WorldSnapshot,
@@ -358,6 +403,7 @@ class ObjectAwareness:
                     item.state == ObjectState.RESTING,
                     inspecting=record is not None
                     and record == inspecting
+                    and self.inspection_allowed(record)
                     and item.state == ObjectState.PET_HELD,
                     presentation=presentation[1]
                     if presentation is not None

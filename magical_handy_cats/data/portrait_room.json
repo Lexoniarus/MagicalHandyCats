@@ -156,8 +156,8 @@
       "id": "toy",
       "station": "toy",
       "point": [
-        28,
-        110,
+        27.3,
+        123.3,
         0
       ],
       "halfWidth": 12,
@@ -168,10 +168,35 @@
         "attack"
       ],
       "approach": [
-        28,
-        110,
+        27.3,
+        123.3,
         0
-      ]
+      ],
+      "playContact": {
+        "clip": "attack",
+        "frame": 4,
+        "pawNative": [
+          41,
+          51
+        ],
+        "pivotNative": [
+          32,
+          58
+        ],
+        "mirror": true,
+        "scale": 0.7,
+        "targetScreen": [
+          21.0,
+          306.4
+        ],
+        "targetAsset": "room.mouse",
+        "targetSourceNative": [
+          20,
+          16
+        ],
+        "targetKind": "toy_body",
+        "sourceAlphaVerified": true
+      }
     },
     {
       "id": "brush",
@@ -237,6 +262,51 @@
             89,
             0
           ]
+        },
+        {
+          "id": "tree_play",
+          "station": "tree",
+          "point": [
+            37.7,
+            90.5,
+            0
+          ],
+          "halfWidth": 8,
+          "halfDepth": 3,
+          "clearance": 70,
+          "poses": [
+            "attack"
+          ],
+          "approach": [
+            37.7,
+            90.5,
+            0
+          ],
+          "playContact": {
+            "clip": "attack",
+            "frame": 4,
+            "pawNative": [
+              41,
+              51
+            ],
+            "pivotNative": [
+              32,
+              58
+            ],
+            "mirror": true,
+            "scale": 0.7,
+            "targetScreen": [
+              31.4,
+              273.6
+            ],
+            "targetAsset": "room.perch",
+            "targetSourceNative": [
+              42,
+              173
+            ],
+            "targetKind": "base_front_edge",
+            "sourceAlphaVerified": true
+          }
         },
         {
           "id": "tree_base",
@@ -390,6 +460,51 @@
             91,
             0
           ]
+        },
+        {
+          "id": "tree_play",
+          "station": "tree",
+          "point": [
+            69.8,
+            91.2,
+            0
+          ],
+          "halfWidth": 8,
+          "halfDepth": 3,
+          "clearance": 70,
+          "poses": [
+            "attack"
+          ],
+          "approach": [
+            69.8,
+            91.2,
+            0
+          ],
+          "playContact": {
+            "clip": "attack",
+            "frame": 4,
+            "pawNative": [
+              41,
+              51
+            ],
+            "pivotNative": [
+              32,
+              58
+            ],
+            "mirror": true,
+            "scale": 0.7,
+            "targetScreen": [
+              63.5,
+              274.3
+            ],
+            "targetAsset": "room.stairs",
+            "targetSourceNative": [
+              85,
+              157
+            ],
+            "targetKind": "lowest_step_front",
+            "sourceAlphaVerified": true
+          }
         },
         {
           "id": "tree_step",

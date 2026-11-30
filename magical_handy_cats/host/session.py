@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import random
 from pathlib import Path
 from threading import get_ident
 from typing import Any
+from uuid import uuid4
 
 from ..application.active_time import ActiveSessionClock, SessionInputs
+from ..application.cat_stations import CatStationCoordinator
 from ..application.commands import CareCommand
 from ..application.contact import (
     ContactCoordinator,
@@ -18,6 +22,7 @@ from ..application.controller import CareController, CareOutcome
 from ..application.game_experience import GameExperienceCoordinator
 from ..application.horoscope_models import HoroscopeHistory, SkyCalculator
 from ..application.read_snapshot import snapshot_pet
+from ..application.room_contracts import json_value
 from ..application.room_routine import RoomRoutine
 from ..application.router import ApplicationRouter
 from ..application.session import PetSessionRestorer
@@ -35,21 +40,25 @@ from ..character.animation import CatIntent
 from ..character.profile import CatProfile
 from ..games.contracts import GameId
 from ..infrastructure.astronomy import AstronomyEngineCalculator
+from ..infrastructure.horoscope_codec import encode_horoscope
 from ..infrastructure.social_api import HttpSocialContentWorker
 from ..infrastructure.sqlite.store import SqliteStateStore
 from ..infrastructure.world_catalog import build_domain_definitions
 from ..interaction.games.session import GameSessionCoordinator
 from ..interaction.room_playback import InteractionPlayback, SpeechSnapshot
 from ..pet.care_result import CareEffect
+from ..pet.content import GERMAN_TEXT
 from ..pet.food import FoodId
 from ..pet.food_catalog import DEFAULT_CATALOG
 from ..pet.interaction_events import SocialCompletion
+from ..pet.mind.catalog import render_wish_text
 from ..pet.mind.object_memory import ObjectMemory
 from ..pet.routine import context_at
 from ..pet.state import PetState
 from ..pet.wish_catalog import WISH_CATALOG
 from ..pet.wishes import WishContext, wish_to_express
 from ..presentation.care_text import format_care_response
+from ..presentation.object_feedback import format_object_feedback
 from ..world.contracts import (
     ObjectFootprint,
     ObjectState,
@@ -57,11 +66,16 @@ from ..world.contracts import (
     WorldSnapshot,
     WorldSurface,
 )
+from ..world.portrait import PortraitPoint
+from ..world.portrait_navigation import floor_point_clear
 from ..world.state import WorldState
 from .clock import SessionClock, SystemClock
 from .content import CatContent
-from .contracts import CareReply, CatSnapshot, PendingSaveError
+from .contracts import CareReply, CatSnapshot, PendingSaveError, UncertainOperationError
 from .items import CatItems
+from .offline_portrait import OfflinePortraitAccess, PreparedPortraitReader
+from .portrait_items import PortraitItems
+from .portrait_session import PortraitSession
 
 
 class CatSession:
@@ -83,12 +97,28 @@ class CatSession:
     ) -> None:
         self._owner_thread = get_ident()
         self._store, self._profile, self._clock = store, profile, clock
+        self._runtime = store.load_runtime()
+        saved_spatial = self._runtime.setdefault("spatial", {})
+        offline_access = OfflinePortraitAccess(
+            saved_spatial, self._runtime.setdefault("items", {})
+        )
+        self._operation: dict[str, Any] | None = None
+        self._executing_operation = False
+        self._operation_dirty = False
+        self._operation_uncertain = False
+        self._operation_before = ""
+        self._operation_result_before = "null"
+        self._journal: list[dict[str, Any]] = self._runtime.get("journal", [])
+        self._last_result: Any = None
+        self._forecast_rows: list[Any] = []
+        self._care_pose: tuple[str, float] | None = None
+        self._item_consumption_id: str | None = None
         self._time = ActiveSessionClock(
             clock.elapsed_time,
             wall_time=clock.wall_time,
         )
         restored = PetSessionRestorer(
-            store,
+            PreparedPortraitReader(store, offline_access),
             wall_time=clock.wall_time,
             clock=self._time,
             wish_context=lambda state, settings: wish_context_for(
@@ -96,6 +126,9 @@ class CatSession:
                 online_social=settings.online_social,
             ),
             routine_factory=RoomRoutine,
+            station_accessible=offline_access.accessible,
+            station_travel_seconds=offline_access.travel,
+            station_arrive=offline_access.arrive,
         ).restore()
         self._state, self._settings = restored.state, restored.settings
         self._adaptive, self._revision = restored.adaptive, restored.revision
@@ -121,8 +154,26 @@ class CatSession:
             now=clock.monotonic_time(),
         )
         self._content: CatContent | None = None
+        self._spatial = PortraitSession(
+            self._world, self._station_effect, saved_spatial
+        )
+        self._stations = CatStationCoordinator(
+            self._state,
+            restored.stations,
+            accessible=self._spatial.accessible,
+        )
+        if (
+            self._spatial.episode is not None
+            and self._spatial.episode.action == "physical_play"
+        ):
+            self._spatial.cancel()
+        if (
+            self._spatial.episode is not None
+            and self._spatial.episode.action == "physical_play"
+        ):
+            self._spatial.cancel()
         self._progression = RoomTimeProgression(
-            SessionTimeProgression(self._world, self._memory),
+            SessionTimeProgression(self._world, self._memory, stations=self._stations),
             self._wish_context,
         )
         progression = self._progression
@@ -213,6 +264,20 @@ class CatSession:
             progression=progression,
             inputs=self._inputs,
         )
+        self._portrait_items = PortraitItems(
+            self._world,
+            self._items,
+            self._state,
+            self._memory,
+            self._spatial,
+            inputs=self._inputs,
+            saved=self._runtime.get("items"),
+            busy=lambda: self._games.game_id is not None
+            or (
+                self._spatial.episode is not None
+                and self._spatial.episode.action != "call"
+            ),
+        )
         self._content = CatContent(
             state=self._state,
             settings=self._settings,
@@ -230,7 +295,85 @@ class CatSession:
             can_start=lambda: not self._state.sleeping
             and self._games.game_id is None
             and not self._suspended,
+            place_book=self._place_read_book,
+            settle_book=self._settle_read_book,
         )
+        saved_game = self._runtime.get("game")
+        if saved_game is not None:
+            self._games.restore_checkpoint(saved_game)
+        self._playback.can_express = lambda: True
+        content = self._content
+        self._portrait_items.awareness.readable = lambda book: (
+            content.horoscope.availability(book) in ("ready", "resume", "replay")
+        )
+        self._portrait_items.interaction.can_read = lambda book, _personal: (
+            not self._state.sleeping
+            and self._games.game_id is None
+            and content.horoscope.availability(book) in ("ready", "resume", "replay")
+        )
+        self._portrait_items.interaction.read_book = content.book.start
+        self._portrait_items.interaction.cancel_reading = content.book.stop
+        self._portrait_items.interaction.book_put_down = self._put_down_read_book
+
+    def _put_down_read_book(self, instance_id: str) -> None:
+        assert self._content is not None
+        self._settle_read_book(instance_id)
+        self._content.horoscope.put_down(instance_id)
+
+    def _book_floor_point(self, instance_id: str | None = None) -> PortraitPoint:
+        geometry = self._spatial.geometry
+        obstacles = tuple(
+            box for box in self._spatial.obstacles() if box.id != instance_id
+        )
+        room = self._world.snapshot().room
+        assert room is not None
+        item = self._world.get(instance_id) if instance_id else None
+        candidates = []
+        if item is not None and item.position is not None:
+            candidates.append(
+                PortraitPoint(item.position.x, room.depth_for(item.instance_id))
+            )
+        candidates.extend(
+            support.point
+            for support in geometry.supports
+            if support.point.elevation == 0
+        )
+        candidates.extend(
+            PortraitPoint(x, depth)
+            for depth in range(30, 125, 10)
+            for x in range(20, 165, 10)
+        )
+        target = next(
+            (
+                point
+                for point in candidates
+                if floor_point_clear(geometry, point, obstacles)
+            ),
+            None,
+        )
+        if target is None:
+            raise ValueError("Im Raum ist keine freie Ablage für das Buch.")
+        return target
+
+    def _place_read_book(self) -> WorldObjectSnapshot:
+        point = self._book_floor_point()
+        return self._portrait_items.place("horoscope_book", point.x, point.depth)
+
+    def _settle_read_book(self, instance_id: str) -> None:
+        item = self._world.get(instance_id)
+        if item.state not in (ObjectState.RESTING, ObjectState.PET_HELD):
+            return
+        point = self._book_floor_point(instance_id)
+        room = self._world.snapshot().room
+        assert room is not None
+        if item.state == ObjectState.PET_HELD:
+            self._portrait_items.put_down(
+                instance_id, item.revision, point.x, point.depth
+            )
+        elif item.position is not None and (
+            item.position.x != point.x or room.depth_for(instance_id) != point.depth
+        ):
+            self._portrait_items.move(instance_id, item.revision, point.x, point.depth)
 
     @classmethod
     def open(
@@ -259,6 +402,11 @@ class CatSession:
 
     def _require_ready(self) -> None:
         self._require_owner()
+        if self._operation_uncertain:
+            raise UncertainOperationError(
+                "Bitte den gespeicherten Stand neu laden; "
+                "diese Aktion ist nicht sicher abgeschlossen."
+            )
         if self._closed:
             raise RuntimeError("Cat session is closed")
         if self._save_pending:
@@ -286,6 +434,671 @@ class CatSession:
             self._revision.value,
             self._save_pending,
         )
+
+    def _runtime_checkpoint(self) -> dict[str, Any]:
+        if self._operation is not None:
+            result = self._operation.get("result")
+            if self._pending_outcome is not None:
+                outcome = self._pending_outcome
+                result = {
+                    "care": json_value(outcome.result),
+                    "text": outcome.reaction.text
+                    if outcome.reaction
+                    else format_care_response(outcome.result),
+                }
+            self._operation["result"] = result
+            self._operation["revision"] = self._revision.value + 1
+        return {
+            "version": 1,
+            "spatial": self._spatial.export(),
+            "game": self._games.export_checkpoint(),
+            "journal": self._journal,
+            "last_result": json_value(self._last_result),
+            "items": self._portrait_items.export(),
+        }
+
+    def begin_operation(
+        self, key: str, digest: str, name: str, *, retained: bool = True
+    ) -> dict[str, Any] | None:
+        self._require_owner()
+        if self._operation_uncertain:
+            raise UncertainOperationError("Bitte den gespeicherten Stand neu laden.")
+        if self._save_pending:
+            raise PendingSaveError("Retry the retained write before another operation")
+        self._operation_before = self._mutation_fingerprint()
+        self._operation_result_before = json.dumps(
+            json_value(self._last_result), sort_keys=True
+        )
+        for record in self._journal:
+            if record["key"] == key:
+                if record["hash"] != digest:
+                    raise ValueError(
+                        "Aktionskennung wurde mit anderen Daten wiederverwendet."
+                    )
+                return dict(record)
+        if self._save_pending:
+            raise PendingSaveError("Retry the retained write before another operation")
+        self._operation = {
+            "key": key,
+            "retained": retained,
+            "hash": digest,
+            "name": name,
+            "phase": "pending",
+            "result": None,
+            "revision": self._revision.value,
+        }
+        self._executing_operation = True
+        self._operation_dirty = False
+        if retained:
+            self._journal.append(self._operation)
+            self._journal = self._journal[-256:]
+        return None
+
+    def finish_operation(self, result: Any) -> Any:
+        if self._operation is None:
+            return self._browser_result(result)
+        self._executing_operation = False
+        selected_result = self._browser_result(result)
+        if (
+            selected_result is None
+            and json.dumps(json_value(self._last_result), sort_keys=True)
+            != self._operation_result_before
+        ):
+            selected_result = self._last_result
+        if isinstance(selected_result, dict):
+            selected_result = {
+                **selected_result,
+                "event_id": selected_result.get("event_id") or uuid4().hex,
+            }
+        if selected_result is not None:
+            self._last_result = selected_result
+        self._operation.update(phase="complete", result=selected_result)
+        self._commit()
+        self._operation = None
+        self._operation_dirty = False
+        return selected_result
+
+    @staticmethod
+    def _browser_result(result: Any) -> Any:
+        if isinstance(result, CareReply):
+            return {
+                "kind": "care",
+                "care": json_value(result.result),
+                "text": result.text,
+                "dialogue_receipt": result.dialogue_receipt,
+                "dialogue": json_value(result.dialogue),
+            }
+        return json_value(result)
+
+    def abandon_operation(self) -> None:
+        if (
+            self._operation is not None
+            and not self._save_pending
+            and not self._operation_uncertain
+        ):
+            self._journal = [row for row in self._journal if row is not self._operation]
+            self._operation = None
+            self._executing_operation = False
+            self._operation_dirty = False
+
+    def operation_record(self, key: str) -> dict[str, Any] | None:
+        return next((dict(row) for row in self._journal if row["key"] == key), None)
+
+    def _mutation_fingerprint(self) -> str:
+        """Compare owning checkpoints, never infer rollback from exception class."""
+        values = {
+            "pet": json_value(self._state.capture_checkpoint()),
+            "world": json_value(self._world.snapshot()),
+            "settings": self.settings_snapshot(),
+            "stations": json_value(self._stations.snapshot()),
+            "spatial": self._spatial.export(),
+            "items": self._portrait_items.export(),
+            "game": self._games.export_checkpoint(),
+            "adaptive": json_value(self._adaptive.memory),
+            "social": json_value(self._content.social.history)
+            if self._content
+            else None,
+            "horoscope": encode_horoscope(self._content.horoscope.history)
+            if self._content
+            else None,
+        }
+        return hashlib.sha256(
+            json.dumps(values, sort_keys=True, allow_nan=False).encode()
+        ).hexdigest()
+
+    def fail_operation(self) -> str:
+        """Reject only proven unchanged execution; unexpected changes stay blocked."""
+        if self._operation_uncertain:
+            return "uncertain"
+        if self._operation is None:
+            return "rejected"
+        if (
+            not self._operation_dirty
+            and self._mutation_fingerprint() == self._operation_before
+        ):
+            self.abandon_operation()
+            return "rejected"
+        self._executing_operation = False
+        self._operation_uncertain = True
+        return "uncertain"
+
+    def retry_operation(self) -> Any:
+        """Write the captured complete result once; never rerun its command."""
+        if self._operation_uncertain:
+            raise UncertainOperationError("Bitte den gespeicherten Stand neu laden.")
+        operation = self._operation
+        reply = self.retry_save()
+        if operation is not None:
+            result = operation.get("result")
+            self._operation = None
+            self._operation_dirty = False
+            return result
+        return json_value(reply) if reply is not None else self._last_result
+
+    def execute_browser(self, name: str, args: dict[str, Any]) -> Any:
+        """Finite command application; neither names nor payloads evaluate code."""
+        result: Any
+        if name == "snapshot":
+            return None
+        if name == "forecast":
+            self._forecast_rows = json_value(
+                self.forecast(hours=int(args.get("hours", 24)))
+            )
+            return self._forecast_rows
+        if name == "care":
+            action = str(args["action"])
+            if action == "sleep" and self._state.sleeping:
+                return self.perform_care("sleep")
+            if action in ("feed", "sleep", "groom"):
+                station = {
+                    "feed": "food_bowl",
+                    "sleep": "rest_bed",
+                    "groom": "care_contact",
+                }[action]
+                return self.station_start({**args, "station_id": station})
+            if action in ("drink", "water"):
+                return self.station_start({
+                    **args,
+                    "action": "drink",
+                    "station_id": "water_bowl",
+                })
+            if action == "pet" and self._spatial.elevation:
+                return self.station_start({**args, "station_id": "care_contact"})
+            return self.perform_care(action, food_id=args.get("food_id"))
+        if name == "station_start":
+            return self.station_start(args)
+        if name == "station_cancel":
+            self._require_ready()
+            station_episode = self._spatial.episode
+            if station_episode is None or station_episode.id != args["episode_id"]:
+                raise ValueError("Diese Aktion gehört zu einem älteren Ablauf.")
+            self._spatial.cancel()
+            self._commit()
+            return True
+        if name == "play_start":
+            self._require_ready()
+            station = str(args.get("station_id", "play_mouse"))
+            if self._state.sleeping or self._games.game_id is not None:
+                raise ValueError("Spielen ist gerade nicht möglich.")
+            if station not in ("mouse", "play_mouse", "toy", "play_tree", "tree"):
+                raise ValueError("An diesem Platz ist kein physisches Spiel verfügbar.")
+            stocks = self._stations.snapshot()
+            if (
+                stocks.play is not None
+                or self._state.lived_seconds < stocks.play_available_at
+                or self._state.energy < 20
+            ):
+                raise ValueError("Pochi braucht erst eine kleine Spielpause.")
+            activity = (
+                "mouse_play"
+                if station in ("mouse", "play_mouse", "toy")
+                else "scratch_post"
+            )
+            result = self._spatial.start(
+                station,
+                "physical_play",
+                {
+                    "joint": True,
+                    "activity": activity,
+                },
+            )
+            self._commit()
+            return result
+        if name == "play_unit_complete":
+            self._require_ready()
+            result = self._spatial.complete_play_unit(args["episode_id"], args["unit"])
+            self._commit()
+            return result
+        if name == "bowl_stock":
+            self._require_ready()
+            result = self._stations.stock_food(
+                str(args["food_id"]), int(args.get("count", 1))
+            )
+            self._commit()
+            return result
+        if name == "bowl_water":
+            self._require_ready()
+            result = self._stations.refill_water()
+            self._commit()
+            return result
+        if name == "absence_ack":
+            self._require_ready()
+            self._stations.clear_summary()
+            self._commit()
+            return True
+        if name == "room_variant":
+            self._require_ready()
+            self._spatial.change_variant(str(args["variant"]))
+            self._commit()
+            return True
+        if name == "call":
+            self._require_ready()
+            if self._state.sleeping or self._games.game_id is not None:
+                raise ValueError("Die Katze kann gerade nicht herkommen.")
+            result = self._spatial.call(float(args["x"]), float(args["depth"]))
+            self._commit()
+            return result
+        if name in (
+            "place",
+            "move",
+            "offer",
+            "object_drag_start",
+            "object_drag_move",
+            "object_drag_drop",
+            "object_drag_cancel",
+            "item_inspected",
+            "object_feedback_ack",
+            "item_consume",
+            "item_put_down",
+        ):
+            self._require_ready()
+            items = self._portrait_items
+            instance = str(args.get("instance_id", ""))
+            revision = int(args.get("revision", 0))
+            x, depth = float(args.get("x", 84)), float(args.get("depth", 50))
+            gesture = str(args.get("gesture_id", args.get("drag_id", "")))
+            if name == "place":
+                result = items.place(str(args["definition_id"]), x, depth)
+            elif name == "move":
+                result = items.move(instance, revision, x, depth)
+            elif name == "offer":
+                if not instance:
+                    placed = items.place(str(args["definition_id"]), x, depth)
+                    instance, revision = placed.instance_id, placed.revision
+                result = items.offer(instance, revision)
+            elif name == "object_drag_start":
+                result = items.drag_start(instance, revision, gesture, x, depth)
+            elif name == "object_drag_move":
+                result = items.drag_move(gesture, x, depth)
+            elif name == "object_drag_drop":
+                result = items.drag_drop(
+                    gesture, x, depth, offer=bool(args.get("offer", False))
+                )
+            elif name == "object_drag_cancel":
+                items.drag_cancel(gesture)
+                result = None
+            elif name == "item_inspected":
+                result = items.complete_inspection(str(args["inspection_id"]))
+            elif name == "object_feedback_ack":
+                result = items.acknowledge_feedback(str(args["feedback_id"]))
+            elif name == "item_consume":
+                self.consume_item(instance, interaction_id=str(args["interaction_id"]))
+                return self._last_result
+            else:
+                items.put_down(instance, revision, x, depth)
+                result = None
+            self._commit()
+            return result
+        if name == "game_open":
+            if self._state.sleeping:
+                raise ValueError("Bitte die Katze zuerst aufwecken.")
+            if self._spatial.episode is not None:
+                raise ValueError("Bitte den aktuellen Ablauf zuerst beenden.")
+            return self.open_game(str(args["game_id"]))
+        if name == "game_action":
+            episode = args.get("episode_id")
+            current = self.game_snapshot()
+            if episode is not None and (
+                current is None or current["episode_id"] != episode
+            ):
+                raise ValueError("Diese Spielaktion gehört zu einer älteren Partie.")
+            return self.game_action(str(args["action"]), args.get("value"))
+        if name == "game_close":
+            current = self.game_snapshot()
+            if current is None or args["episode_id"] != current["episode_id"]:
+                raise ValueError("Diese Spielaktion gehört zu einer älteren Partie.")
+            return self.close_game()
+        if name == "speech_ack":
+            return self.acknowledge_speech(int(args.get("text_id", args.get("id", 0))))
+        if name == "speech_next":
+            if args["after_speech_id"] != self.speech_snapshot().id:
+                raise ValueError("Dieser Text ist nicht mehr aktuell.")
+            return self.next_speech()
+        if name == "dialogue_ack":
+            return self.acknowledge_dialogue(str(args["receipt"]))
+        if name == "wish_pin":
+            return self.set_wish_pinned(int(args["instance_id"]), args["pinned"])
+        if name == "wish_dismiss":
+            return self.dismiss_wish(int(args["instance_id"]))
+        if name == "settings":
+            return self.update_settings(**args)
+        if name == "social":
+            return self.select_social(str(args["category"]))
+        if name == "horoscope":
+            return self.read_horoscope()
+        if name == "contact":
+            return self.contact()
+        if name == "tick":
+            return self.tick()
+        if name == "suspend":
+            return self.suspend()
+        if name == "resume":
+            return self.resume()
+        if name == "save":
+            return self.save()
+        if name == "close":
+            return self.close()
+        raise ValueError("Unbekannte Katzen-Aktion.")
+
+    def _autonomous_station(self) -> None:
+        if (
+            self._state.sleeping
+            or self._spatial.episode is not None
+            or self._playback.player.active
+        ):
+            return
+        if any(
+            item.state == ObjectState.PET_HELD
+            for item in self._world.snapshot().objects
+        ):
+            return
+        stocks = self._stations.snapshot()
+        if stocks.water and self._state.hydration <= 60:
+            if (
+                self._state.lived_seconds >= self._state.water_intake_available_at
+                and self._spatial.accessible("water_bowl")
+            ):
+                self._spatial.start("water_bowl", "autodrink", {})
+                return
+        if stocks.food and self._state.satiety <= 70:
+            if (
+                self._state.lived_seconds >= self._state.food_intake_available_at
+                and self._spatial.accessible("food_bowl")
+            ):
+                self._spatial.start("food_bowl", "autofeed", {})
+                return
+        activity = self._stations.autoplay_candidate()
+        if activity is not None and self._settings.auto_walk:
+            station = "play_mouse" if activity == "mouse_play" else "play_tree"
+            self._spatial.start(
+                station, "physical_play", {"joint": False, "activity": activity}
+            )
+
+    def _station_effect(self, action: str, args: dict[str, Any]) -> Any:
+        result: Any
+        if action == "cancel_play":
+            self._stations.cancel_play()
+            return None
+        if action == "physical_play":
+            stocks = self._stations.snapshot()
+            if (
+                self._state.sleeping
+                or self._state.energy < 20
+                or self._state.lived_seconds < stocks.play_available_at
+            ):
+                self._last_result = {
+                    "accepted": False,
+                    "text": "Pochi braucht erst eine kleine Spielpause.",
+                }
+                return self._last_result
+            self._spatial.facing = -1
+            self._stations.start_play(
+                args["activity"],
+                joint=bool(args["joint"]),
+                episode_id=str(args["episode_id"]),
+            )
+            self._stations.mark_play_contact(str(args["episode_id"]))
+            return True
+        if action == "play_unit":
+            result = self._stations.complete_play_unit(
+                str(args["episode_id"]),
+                int(args["unit"]),
+                visible=True,
+            )
+            self._last_result = json_value(result)
+            return result
+        if action in ("autofeed", "autodrink", "drink"):
+            result = self._stations.consume_bowl(
+                "food" if action == "autofeed" else "water",
+                personal=action == "drink",
+            )
+            self._last_result = {
+                "accepted": result is not None,
+                "care": json_value(result),
+                "text": format_care_response(result)
+                if result is not None
+                else "Im Moment ist keine Portion verfügbar "
+                "oder Pochi hat gerade keinen Bedarf.",
+            }
+            return self._last_result
+        if action == "sleep" and self._state.sleeping:
+            return {"sleeping": True}
+        reply = self.perform_care(action, food_id=args.get("food_id"))
+        self._last_result = self._browser_result(reply)
+        return reply
+
+    def station_start(self, args: dict[str, Any]) -> str:
+        self._require_ready()
+        if self._games.game_id is not None:
+            raise ValueError("Bitte zuerst das Spiel beenden.")
+        if self._state.sleeping:
+            raise ValueError("Bitte die Katze zuerst aufwecken.")
+        station = str(args.get("station_id", "floor"))
+        action = str(args.get("action", "chill"))
+        if action not in ("chill", "feed", "drink", "sleep", "groom", "pet", "talk"):
+            raise ValueError("Unbekannte Stationsaktion.")
+        expected = {
+            "feed": ("food_bowl", "food"),
+            "drink": ("water_bowl", "water"),
+            "groom": ("care_contact", "brush"),
+            "pet": ("care_contact", "brush"),
+            "talk": ("care_contact", "brush"),
+        }
+        if action in expected and station not in expected[action]:
+            raise ValueError("Diese Pflegeaktion gehört an einen anderen Platz.")
+        if (
+            action == "feed"
+            and args.get("food_id", DEFAULT_CATALOG.default_food_id)
+            not in DEFAULT_CATALOG.menu_order
+        ):
+            raise ValueError("Bitte ein vorhandenes Katzenfutter wählen.")
+        support_id = args.get("support_id") or self._spatial.station_support(station)
+        support = self._spatial.geometry.support(support_id)
+        if action in expected and support_id != self._spatial.station_support(station):
+            raise ValueError("Die Aktion benötigt den Kontaktpunkt ihrer Station.")
+        if action == "sleep" and "sleeping" not in support.poses:
+            raise ValueError("Dieser Platz trägt keine sichere Schlafhaltung.")
+        if action == "chill" and not set(support.poses) & {
+            "idle",
+            "chilling",
+            "lying",
+            "sleeping",
+        }:
+            raise ValueError("Dieser Platz ist kein sicherer Ruheplatz.")
+        result = self._spatial.start(
+            station, action, args, support=args.get("support_id")
+        )
+        self._commit()
+        return result
+
+    def public_projection(self) -> dict[str, Any]:
+        """Only detached, filtered, player-facing reads cross the worker boundary."""
+        pet = json_value(self.snapshot().pet)
+        active = {wish.instance_id: wish for wish in self._state.wishes.active}
+        for moodlet in pet["moodlets"]:
+            identity = moodlet["definition_id"]
+            moodlet["label"] = GERMAN_TEXT.format(f"moodlet.{identity}.label")
+            moodlet["description"] = GERMAN_TEXT.format(
+                f"moodlet.{identity}.description"
+            )
+        for wish in pet["wishes"]:
+            actual = active.get(wish["instance_id"])
+            wish["title"] = render_wish_text(actual, "label") if actual else "Wunsch"
+            wish["text"] = render_wish_text(actual) if actual else ""
+            wish["description"] = (
+                render_wish_text(actual, "description") if actual else ""
+            )
+            wish["text"] = wish["title"]
+            wish["restriction_text"] = {
+                "sleeping": "Die Katze schläft gerade.",
+                "unavailable": "Gerade nicht verfügbar.",
+            }.get(wish.get("restriction"), "")
+        world = self.world_snapshot()
+        objects = json_value(world.objects)
+        for item in objects:
+            if item["position"] is not None:
+                item["position"]["depth"] = (
+                    world.room.depth_for(item["instance_id"]) if world.room else 50
+                )
+        catalog = []
+        for definition in world.definitions:
+            key = definition.definition_id
+            if key not in (*DEFAULT_CATALOG.menu_order, "water", "horoscope_book"):
+                continue
+            row = json_value(definition)
+            row["display_name"] = (
+                DEFAULT_CATALOG.foods[key].display_name
+                if key in DEFAULT_CATALOG.foods
+                else "Wasser"
+                if key == "water"
+                else "Horoskopbuch"
+            )
+            catalog.append(row)
+        social_status, prepared = self.social_snapshot()
+        spatial = self._spatial.snapshot()
+        clip, frame = "sleeping" if self._state.sleeping else "idle", None
+        station = spatial["station"]
+        if spatial["moving"]:
+            clip = "jump" if self._spatial.elevation else "running"
+        elif (
+            spatial["phase"] == "active"
+            and spatial["accepted"]
+            and spatial["activity"] in ("feed", "drink", "autofeed", "autodrink")
+        ):
+            clip, frame = "happy", 5
+        elif (
+            spatial["phase"] == "active"
+            and spatial["accepted"]
+            and spatial["activity"] == "groom"
+        ):
+            clip = "chilling"
+        elif (
+            spatial["phase"] == "reaction"
+            and spatial["accepted"]
+            and spatial["activity"] == "groom"
+        ):
+            clip = "tickle"
+        elif (
+            spatial["phase"] == "active"
+            and spatial["accepted"]
+            and spatial["activity"] == "physical_play"
+        ):
+            clip = "attack"
+        elif self._spatial.support_id == "tree_play":
+            clip, frame = "attack", 0
+        elif self._spatial.support_id.startswith("tree_"):
+            support = self._spatial.geometry.support(self._spatial.support_id)
+            clip = "chilling" if "chilling" in support.poses else "dead_2"
+            if clip == "dead_2":
+                frame = 4
+        elif self._playback.animation in (
+            "tickle",
+            "happy",
+            "dance",
+            "excited",
+            "chilling",
+            "surprised",
+        ):
+            clip = self._playback.animation
+        stocks = self._stations.snapshot()
+        item_presentation = self._portrait_items.presentation()
+        feedback = item_presentation["feedback"]
+        if feedback is not None:
+            feedback["text"] = format_object_feedback(
+                feedback["event"],
+                feedback.get("identity"),
+            )
+        if (
+            not spatial["moving"]
+            and spatial["activity"] is None
+            and item_presentation["phase"] != "idle"
+        ):
+            clip = (
+                "chilling"
+                if item_presentation["phase"] in ("inspect", "recognize")
+                else "idle"
+            )
+        if (
+            not spatial["moving"]
+            and spatial["activity"] is None
+            and self._care_pose
+            and self._clock.monotonic_time() < self._care_pose[1]
+        ):
+            clip = self._care_pose[0]
+        return {
+            "revision": self._revision.value,
+            "pet": pet,
+            "room": spatial,
+            "objects": objects,
+            "catalog": catalog,
+            "speech": json_value(self.speech_snapshot()),
+            "presentation": {
+                "clip": clip,
+                "frame": frame,
+                "serial": self._spatial.generation + self._playback.action_id,
+                "timings": self._playback.action_timings,
+                "mirror": (self._spatial.facing < 0 and clip in ("running", "jump"))
+                or (
+                    clip == "attack"
+                    and (
+                        spatial["activity"] == "physical_play"
+                        or self._spatial.support_id == "tree_play"
+                    )
+                ),
+                "station_id": station,
+                "expression": json_value(self._playback.expression),
+                "physical_play": self._spatial.physical_presentation(),
+                "inspection": item_presentation["inspection"],
+                "feedback": item_presentation["feedback"],
+                "object_phase": item_presentation["phase"],
+                "object_elapsed": item_presentation["elapsed"],
+            },
+            "game": self.game_snapshot(),
+            "settings": self.settings_snapshot(),
+            "social": {"status": social_status, "prepared": json_value(prepared)},
+            "horoscope": encode_horoscope(self.horoscope_snapshot()),
+            "bowls": json_value(stocks),
+            "forecast": self._forecast_rows,
+            "durability": {
+                "phase": "uncertain"
+                if self._operation_uncertain
+                else "python_save_pending"
+                if self._save_pending
+                else "ready",
+                "error": None,
+                "pendingRequestId": None,
+            },
+            "capabilities": {
+                "games": [game.value for game in GameId],
+                "physical_play": True,
+                "water": True,
+                "stocked_bowls": True,
+            },
+            "last_result": json_value(self._last_result),
+            "absence": {"food": stocks.offline_food, "water": stocks.offline_water}
+            if stocks.offline_food or stocks.offline_water
+            else None,
+        }
 
     def perform_care(
         self,
@@ -317,7 +1130,26 @@ class CatSession:
         now = self._clock.monotonic_time()
         assert self._content is not None
         try:
-            self._playback.advance(min(max(0.0, now - self._last_tick), 1.0))
+            step = min(max(0.0, now - self._last_tick), 1.0)
+            self._games.advance(step)
+            if self._games.game_id is None:
+                self._spatial.advance(step)
+                self._portrait_items.advance(step)
+                consumed = self._portrait_items.last_consumption
+                consumed_id = self._portrait_items.consumption_id
+                if consumed is not None and consumed_id != self._item_consumption_id:
+                    self._item_consumption_id = consumed_id
+                    self._pending_outcome = consumed.care
+                    self._last_result = {
+                        "accepted": consumed.accepted,
+                        "care": json_value(consumed.care.result)
+                        if consumed.care
+                        else None,
+                        "text": format_care_response(consumed.care.result)
+                        if consumed.care
+                        else "",
+                    }
+                self._autonomous_station()
             self._content.update()
         except StorageError:
             if not self._save_pending:
@@ -376,6 +1208,9 @@ class CatSession:
         )
 
     def _write(self) -> SaveRevision:
+        if self._executing_operation:
+            self._operation_dirty = True
+            return self._revision
         social = self._content.social.history if self._content else self._social
         horoscope = (
             self._content.horoscope.history if self._content else self._horoscope
@@ -389,11 +1224,13 @@ class CatSession:
             horoscope=horoscope,
             world=self._world.snapshot(),
             object_memory=self._memory.export(now=self._clock.monotonic_time()),
+            stations=self._stations.snapshot(),
+            runtime=self._runtime_checkpoint(),
         )
 
-    def _commit(self) -> None:
+    def _commit(self) -> CareReply | None:
         self._save_pending = True
-        self.retry_save()
+        return self.retry_save()
 
     def _persist_social(self) -> StorageError | None:
         try:
@@ -504,7 +1341,17 @@ class CatSession:
             raise ValueError("Consumption requires a bounded interaction identity")
         outcome = self._items.consume(instance_id, interaction_id)
         self._pending_outcome = outcome.care
-        self._commit()
+        reply = self._commit()
+        self._last_result = {
+            "accepted": outcome.accepted,
+            "care": json_value(outcome.care.result) if outcome.care else None,
+            "text": reply.text
+            if reply
+            else format_care_response(outcome.care.result)
+            if outcome.care
+            else "",
+            "dialogue_receipt": reply.dialogue_receipt if reply else None,
+        }
         return outcome.accepted
 
     def put_down_item(
@@ -653,11 +1500,16 @@ class CatSession:
         self._require_ready()
         self.tick()
         self._cancel_conversation()
-        self._games.close()
+        self._stations.cancel_play()
+        self._spatial.cancel()
+        self._portrait_items.suspend()
         for item in self._world.snapshot().objects:
             if item.state == ObjectState.PET_HELD:
                 self._items.put_down(item.instance_id, 0, item.revision)
-        self._playback.suspend()
+        if self._games.game_id is None:
+            self._playback.suspend()
+        else:
+            self._playback.silence()
         self._suspended = True
         self._commit()
 
@@ -699,12 +1551,16 @@ class CatSession:
         intent: CatIntent | None = None
         if self._state.sleeping:
             intent = CatIntent.SLEEP
-        elif result.affection_accepted:
+        elif result.affection_accepted or result.effect == CareEffect.GROOMED:
             intent = CatIntent.PETTING
         elif result.effect in (CareEffect.SLEEP_ENDED, CareEffect.CONVERSATION):
             intent = CatIntent.IDLE
         completion = reaction.completed_social if reaction is not None else None
         receipt = completion.sequence_id if completion is not None else None
+        if intent is not None:
+            pose = self._profile.animations.resolve(intent)
+            if pose is not None:
+                self._care_pose = pose.id, self._clock.monotonic_time() + 1.5
         if reaction is not None:
             self._playback.speak(reaction)
         self._dialogue_receipts.clear()

@@ -73,11 +73,13 @@ PERIODS = frozenset({
 })
 
 
-def render_wish_text(wish: ActiveWish) -> str:
+def render_wish_text(
+    wish: ActiveWish, field: Literal["label", "description", "utterance"] = "utterance"
+) -> str:
     """Use the same existing authored wish utterance for both speech contexts."""
     definition = WISH_CATALOG.definitions[wish.definition_id]
     key = wish_text_key(
-        wish.definition_id, wish.goal_snapshot, "utterance", target_id=wish.target_id
+        wish.definition_id, wish.goal_snapshot, field, target_id=wish.target_id
     )
     values: dict[str, str] = {}
     fields = TEXT_FIELDS[key]

@@ -14,6 +14,7 @@ from ..pet.mind.object_memory import ObjectMemory
 from ..pet.mind.object_perception import ConsumableKind, ObjectObservation
 from ..pet.state import PetState
 from ..world.contracts import ObjectInteraction, ObjectState
+from ..world.room import RoomPoint
 from ..world.state import WorldState
 
 
@@ -143,19 +144,30 @@ class CatItems:
             memory_id=record,
         )
 
-    def put_down(self, instance_id: str, x: float, revision: int) -> None:
-        item = self._world.put_down(
-            instance_id,
-            x,
-            expected_revision=revision,
-        )
-        record = self._records.pop(instance_id, None)
-        if record is not None and item.position is not None:
-            self._memory.note_placement(
-                record,
-                x=item.position.x,
-                height=0,
-                now=self._inputs().monotonic_time,
-                deferred=False,
-            )
-        self.consumption.finish_handover(self._world, instance_id)
+    def put_down(
+        self, instance_id: str, x: float, revision: int, *,
+        depth: float | None = None, memory_id: str | None = None,
+    ) -> None:
+        physical, cognitive, pet = (self._world.snapshot(), self._memory.snapshot(),
+                                     self._state.capture_checkpoint())
+        records = dict(self._records)
+        try:
+            item = self._world.put_down(instance_id, x, expected_revision=revision)
+            if depth is not None:
+                item = self._world.move_in_room(instance_id, RoomPoint(x, depth), 0,
+                                                 expected_revision=item.revision)
+            record = self._records.pop(instance_id, None) or memory_id
+            if record is not None and item.position is not None:
+                self._memory.note_placement(
+                    record, x=item.position.x, height=0,
+                    now=self._inputs().monotonic_time, deferred=False,
+                )
+                if depth is not None:
+                    self._memory.observe_depth(record, depth)
+            self.consumption.finish_handover(self._world, instance_id)
+        except Exception:
+            self._world.restore_snapshot(physical)
+            self._memory.restore_snapshot(cognitive)
+            self._state.restore_checkpoint(pet)
+            self._records = records
+            raise

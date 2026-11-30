@@ -200,12 +200,15 @@ class HygieneSessionTests(unittest.TestCase):
             rng=random.Random(7),
         )
 
-    def test_grooming_is_durable_and_has_no_invented_animation(self) -> None:
+    def test_grooming_is_durable_and_uses_the_existing_tickle_reaction(self) -> None:
         session = self.open_session()
         reply = session.perform_care("groom")
         self.assertEqual(reply.result.effect, CareEffect.GROOMED)
         self.assertEqual(reply.snapshot.pet.hygiene, 100)
-        self.assertIsNone(reply.animation)
+        self.assertIsNotNone(reply.animation)
+        assert reply.animation is not None
+        self.assertEqual(reply.animation.id, "tickle")
+        self.assertEqual(reply.animation.source, "Cats/Sprites/Tickle.png")
         self.assertTrue(reply.text)
         reopened = self.open_session()
         self.assertEqual(reopened.snapshot().pet.hygiene, 100)
