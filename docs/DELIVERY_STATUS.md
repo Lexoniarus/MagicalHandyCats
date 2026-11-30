@@ -7,19 +7,19 @@ published build.
 
 ## Current candidate identity
 
-- Source: `5d30868dbc5e93ad3b6de6d2f51ff625a1b5097d`.
-- [Complete package and publication evidence](https://github.com/Lexoniarus/MagicalHandyCats/releases/tag/cat-test-5d30868dbc5e).
-- Archive: `mhc-test-5d30868dbc5e.zip`.
-- SHA-256: `0159648ccc9286f5de8db7e73a2d8f92890af9d61ef533ca5fe2a26d72d719f7`.
-- Package ID: `c4ea295c4fb9f44075d5d00228ccea3aa904f24ef96bb6449bc636f6f97b881f`.
+- Source: `364a794c179a921abee635dd046490a05134c365`.
+- [Complete package and publication evidence](https://github.com/Lexoniarus/MagicalHandyCats/releases/tag/cat-test-364a794c179a).
+- Archive: `mhc-test-364a794c179a.zip`.
+- SHA-256: `fec2f942c18d8549d63a1a894e02d843fa49b9de89ecd6411bb01c611998dea8`.
+- Package ID: `3f7217e43188a72388741153119f41f58747624062898e542c7e859717f31c87`.
 - Branch: `feature/cat-portrait-pwa`; [PR #5](https://github.com/Lexoniarus/MagicalHandyCats/pull/5).
 - Earlier contact increment: `2641506` and `646e948`; plans: `108f482`.
 - Update increment: saved startup/shutdown `9901482`, coordinated updates
   `8007bcc`, version/recovery UI `6eed58c`, real upgrade tests `1e905bd`,
   explicit safe-entry package admission `b7c7000`, startup fixture ordering
-  regression `5d30868`.
+  regression `5d30868`, native renderer-worker preservation `364a794`.
 - Local checks: 804 Python tests, Ruff, strict Mypy (303 sources), Pyright, TypeScript,
-  83 Node tests and the complete 241-file production package passed.
+  84 Node tests and the complete 241-file production package passed.
 - Browser roster: 46 discovered cases across Chromium phone and WebKit iPad.
   Discovery is not an execution result.
 
@@ -39,6 +39,10 @@ The first update candidate `b7c7000` was not deployed: its new Blob Worker test
 wrapper lost the initialize event during module import. The failed push run is
 linked in that archived release. The corrected fixture buffers actual messages,
 has a delayed-import regression and requires a fresh full push run.
+The second candidate `5d30868` was also not deployed: instrumenting Pixi's
+classic worker with a module bootstrap caused a concrete SyntaxError. The current
+fixture wraps only the named Cat Python module worker; a constructor regression
+proves native URL/options and absence of hooks for classic/unrelated workers.
 
 ## Publication gap found before this candidate
 
