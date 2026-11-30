@@ -1,4 +1,5 @@
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
+import { updateWorkerBootstrap } from "./update-worker-fixture";
 
 type Identity = { sourceCommit: string; packageId: string };
 type Fixtures = Record<"A" | "B" | "legacy", Identity>;
@@ -11,110 +12,113 @@ async function instrumentation(
   context: BrowserContext,
   holdInitialize = false,
 ): Promise<void> {
-  await context.addInitScript((hold) => {
-    const state = window as typeof window & {
-      updateFixtureFault: string;
-      updateFixtureRelease: (() => void)[];
-      updateFixtureWorkers: Worker[];
-      updateFixtureHoldInitialize: boolean;
-      updateFixtureInitializeRelease: (() => void)[];
-    };
-    state.updateFixtureFault = "none";
-    state.updateFixtureRelease = [];
-    state.updateFixtureWorkers = [];
-    state.updateFixtureHoldInitialize = hold;
-    state.updateFixtureInitializeRelease = [];
-    navigator.serviceWorker.addEventListener("message", (event) => {
-      const data = event.data;
-      if (!data?.type?.startsWith("mhc-update-")) return;
-      console.debug("update-fixture-event", data.type, data.token ?? "");
-      const port = event.ports[0];
-      if (data.type === "mhc-update-probe" && port) {
-        if (state.updateFixtureFault === "lost-probe") {
-          event.stopImmediatePropagation();
-        } else if (state.updateFixtureFault === "stale-probe") {
-          event.stopImmediatePropagation();
-          port.postMessage({
-            ok: true,
-            protocol: "mhc-update/v1",
-            token: "stale-operation-token",
-            targetPackageId: data.targetPackageId,
-          });
-        }
-      }
-      if (
-        data.type === "mhc-update-prepare" &&
-        port &&
-        state.updateFixtureFault === "hold-prepare"
-      ) {
-        const send = port.postMessage.bind(port);
-        port.postMessage = (reply: unknown) => {
-          state.updateFixtureRelease.push(() => send(reply));
-        };
-      }
-    });
-    const NativeWorker = window.Worker;
-    window.Worker = class extends NativeWorker {
-      private initializeId: string | null = null;
-
-      constructor(url: string | URL, options?: WorkerOptions) {
-        const original = new URL(url, location.href).href;
-        const source = `
-          let failUpdateFlush = false;
-          const originalPut = IDBObjectStore.prototype.put;
-          IDBObjectStore.prototype.put = function(...args) {
-            if (failUpdateFlush) throw new DOMException('CI injected IDB flush failure', 'QuotaExceededError');
-            return originalPut.apply(this, args);
-          };
-          addEventListener('message', event => {
-            if (event.data?.type !== 'ci-update-flush-fault') return;
+  await context.addInitScript(
+    (options) => {
+      const bootstrap = options.bootstrap;
+      const state = window as typeof window & {
+        updateFixtureFault: string;
+        updateFixtureRelease: (() => void)[];
+        updateFixtureWorkers: Worker[];
+        updateFixtureHoldInitialize: boolean;
+        updateFixtureInitializeRelease: (() => void)[];
+        updateFixtureWorkerControllers: string[];
+      };
+      state.updateFixtureFault = "none";
+      state.updateFixtureRelease = [];
+      state.updateFixtureWorkers = [];
+      state.updateFixtureHoldInitialize = options.hold;
+      state.updateFixtureInitializeRelease = [];
+      state.updateFixtureWorkerControllers = [];
+      navigator.serviceWorker.addEventListener("message", (event) => {
+        const data = event.data;
+        if (!data?.type?.startsWith("mhc-update-")) return;
+        console.debug("update-fixture-event", data.type, data.token ?? "");
+        const port = event.ports[0];
+        if (data.type === "mhc-update-probe" && port) {
+          if (state.updateFixtureFault === "lost-probe") {
             event.stopImmediatePropagation();
-            failUpdateFlush = event.data.fail;
-          });
-          await import(${JSON.stringify(original)});
-        `;
-        super(
-          URL.createObjectURL(new Blob([source], { type: "text/javascript" })),
-          options,
-        );
-        this.addEventListener("message", (event: MessageEvent) => {
-          const reply = event.data;
-          if (
-            state.updateFixtureHoldInitialize &&
-            reply?.protocol === "cat-room/v1" &&
-            reply.requestId === this.initializeId &&
-            reply.ok &&
-            reply.saved &&
-            reply.snapshot?.durability.phase === "ready"
-          ) {
-            // Hold the real post-flush reply; no snapshot or endpoint is fabricated.
+          } else if (state.updateFixtureFault === "stale-probe") {
             event.stopImmediatePropagation();
-            state.updateFixtureInitializeRelease.push(() => {
-              this.dispatchEvent(new MessageEvent("message", { data: reply }));
+            port.postMessage({
+              ok: true,
+              protocol: "mhc-update/v1",
+              token: "stale-operation-token",
+              targetPackageId: data.targetPackageId,
             });
           }
-        });
-        state.updateFixtureWorkers.push(this);
-      }
-
-      override postMessage(
-        message: unknown,
-        transferOrOptions: Transferable[] | StructuredSerializeOptions = [],
-      ): void {
+        }
         if (
-          message &&
-          typeof message === "object" &&
-          "name" in message &&
-          message.name === "initialize" &&
-          "requestId" in message
-        )
-          this.initializeId = String(message.requestId);
-        if (Array.isArray(transferOrOptions))
-          super.postMessage(message, transferOrOptions);
-        else super.postMessage(message, transferOrOptions);
-      }
-    };
-  }, holdInitialize);
+          data.type === "mhc-update-prepare" &&
+          port &&
+          state.updateFixtureFault === "hold-prepare"
+        ) {
+          const send = port.postMessage.bind(port);
+          port.postMessage = (reply: unknown) => {
+            state.updateFixtureRelease.push(() => send(reply));
+          };
+        }
+      });
+      const NativeWorker = window.Worker;
+      window.Worker = class extends NativeWorker {
+        private initializeId: string | null = null;
+
+        constructor(url: string | URL, options?: WorkerOptions) {
+          const original = new URL(url, location.href).href;
+          const controller =
+            navigator.serviceWorker.controller?.scriptURL ?? "";
+          const source = bootstrap.replace(
+            "__FIXTURE_WORKER_URL__",
+            JSON.stringify(original),
+          );
+          super(
+            URL.createObjectURL(
+              new Blob([source], { type: "text/javascript" }),
+            ),
+            options,
+          );
+          this.addEventListener("message", (event: MessageEvent) => {
+            const reply = event.data;
+            if (
+              state.updateFixtureHoldInitialize &&
+              reply?.protocol === "cat-room/v1" &&
+              reply.requestId === this.initializeId &&
+              reply.ok &&
+              reply.saved &&
+              reply.snapshot?.durability.phase === "ready"
+            ) {
+              // Hold the real post-flush reply; no snapshot or endpoint is fabricated.
+              event.stopImmediatePropagation();
+              state.updateFixtureInitializeRelease.push(() => {
+                this.dispatchEvent(
+                  new MessageEvent("message", { data: reply }),
+                );
+              });
+            }
+          });
+          state.updateFixtureWorkers.push(this);
+          state.updateFixtureWorkerControllers.push(controller);
+        }
+
+        override postMessage(
+          message: unknown,
+          transferOrOptions: Transferable[] | StructuredSerializeOptions = [],
+        ): void {
+          if (
+            message &&
+            typeof message === "object" &&
+            "name" in message &&
+            message.name === "initialize" &&
+            "requestId" in message
+          )
+            this.initializeId = String(message.requestId);
+          if (Array.isArray(transferOrOptions))
+            super.postMessage(message, transferOrOptions);
+          else super.postMessage(message, transferOrOptions);
+        }
+      };
+    },
+    { hold: holdInitialize, bootstrap: updateWorkerBootstrap },
+  );
 }
 
 async function configure(
@@ -261,6 +265,13 @@ test("one startup status owns the screen until the real initialized save reply a
       ),
     )
     .toBe(1);
+  expect(
+    await page.evaluate(
+      () =>
+        (window as unknown as { updateFixtureWorkerControllers: string[] })
+          .updateFixtureWorkerControllers,
+    ),
+  ).toEqual([`${page.url()}sw.js`]);
   await expect(page.locator(".boot-progress")).toHaveCount(1);
   await expect(page.locator(".boot-progress")).toHaveAttribute(
     "role",

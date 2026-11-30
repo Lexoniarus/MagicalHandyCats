@@ -2,7 +2,7 @@ import {defineConfig, devices} from '@playwright/test';
 export default defineConfig({
   testDir: './browser-tests', timeout: 120000, expect: {timeout: 60000},
   workers: 2, retries: 1,
-  maxFailures: 1,
+  maxFailures: 3,
   reporter: [['list'], ['html', {open: 'never'}]],
   use: {baseURL: 'http://127.0.0.1:4173/MagicalHandyCats/',
     trace: 'retain-on-failure', screenshot: 'only-on-failure'},
