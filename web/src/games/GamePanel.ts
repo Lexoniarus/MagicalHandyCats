@@ -12,6 +12,7 @@ import {
   COLOR_LABELS,
   GAME_LABELS,
   gameActionsDisabled,
+  gameViewSignature,
   numeric,
   pageItems,
   record,
@@ -34,7 +35,7 @@ export class GamePanel {
   private sleeping = false;
   private sleepPause = element("div", "game-pause");
   private readonly draft = new GameDraft();
-  private listen = button("ZuhÃ¶ren", () => {
+  private listen = button("Zuhören", () => {
     this.comment.focus({ preventScroll: true });
   });
   private speech: Data = {};
@@ -71,7 +72,7 @@ export class GamePanel {
     this.comment.setAttribute("aria-label", "Pochi erzählt");
     this.sleepPause.hidden = true;
     this.sleepPause.append(
-      paragraph("Pochi schlÃ¤ft. Die Partie pausiert."),
+      paragraph("Pochi schläft. Die Partie pausiert."),
       button("Pochi aufwecken", () => {
         void this.command("game_wake", { episode_id: this.data.episode_id });
       }),
@@ -248,7 +249,7 @@ export class GamePanel {
     const id = wording(next.id);
     this.draft.enter(id, wording(next.episode_id));
     this.id = id;
-    const signature = JSON.stringify([next, sleeping, readiness]);
+    const signature = gameViewSignature(next, sleeping, readiness);
     if (signature === this.signature && !this.element.hidden) return;
     this.data = next;
     this.signature = signature;
@@ -291,7 +292,7 @@ export class GamePanel {
     this.element.dataset.game = this.id;
     const score = record(this.data.score);
     this.score.textContent = Object.keys(score).length
-      ? `Du ${numeric(score.wins)} Â· Katze ${numeric(score.losses)} Â· Unentschieden ${numeric(score.draws)}`
+      ? `Du ${numeric(score.wins)} · Katze ${numeric(score.losses)} · Unentschieden ${numeric(score.draws)}`
       : "";
     this.content.replaceChildren();
     if (this.data.care_pause) {
@@ -320,7 +321,7 @@ export class GamePanel {
       return;
     }
     if (this.data.preparing) {
-      this.status.textContent = "Die Katze macht sich bereit â€¦";
+      this.status.textContent = "Die Katze macht sich bereit …";
       this.content.append(paragraph("Gleich geht es los."));
       return;
     }
@@ -344,7 +345,7 @@ export class GamePanel {
         this.rockPaperScissors();
         break;
       default:
-        this.status.textContent = "Dieses Spiel ist gerade nicht verfÃ¼gbar.";
+        this.status.textContent = "Dieses Spiel ist gerade nicht verfügbar.";
     }
     if (focused)
       [...this.content.querySelectorAll<HTMLElement>("[data-focus]")]
@@ -358,7 +359,7 @@ export class GamePanel {
     this.draft.pages.set(key, page);
     const row = element("nav", "pager");
     row.setAttribute("aria-label", "Seiten");
-    const prev = button("ZurÃ¼ck", () => {
+    const prev = button("Zurück", () => {
       this.draft.pages.set(key, page - 1);
       this.render();
     });
@@ -374,7 +375,7 @@ export class GamePanel {
   }
 
   private nextRound(visible: boolean): void {
-    if (visible) this.content.append(this.control("NÃ¤chste Runde", "next"));
+    if (visible) this.content.append(this.control("Nächste Runde", "next"));
   }
 
   private ticTacToe(): void {
@@ -390,7 +391,7 @@ export class GamePanel {
           : "Unentschieden."
       : board.turn === "X" && !this.data.busy
         ? "Du bist am Zug."
-        : "Die Katze ist am Zug â€¦";
+        : "Die Katze ist am Zug …";
     const grid = element("div", "ttt-board");
     grid.style.backgroundImage = `url("${this.assets.url(this.assets.gameKey(this.id, "board"))}")`;
     grid.setAttribute("role", "group");
@@ -429,8 +430,8 @@ export class GamePanel {
           ? "Die Katze gewinnt!"
           : "Das Brett ist voll: unentschieden."
       : this.data.busy || board.turn !== 1
-        ? "Die Katze ist am Zug â€¦"
-        : "WÃ¤hle eine der sieben Spalten.";
+        ? "Die Katze ist am Zug …"
+        : "Wähle eine der sieben Spalten.";
     const columns = element("div", "c4-columns");
     for (let column = 0; column < 7; column++) {
       const input = this.control(String(column + 1), "choose", column);
@@ -527,7 +528,7 @@ export class GamePanel {
           : "Unentschieden."
       : allowed
         ? "Noch eine Karte oder halten?"
-        : "Die Karten werden gegeben â€¦";
+        : "Die Karten werden gegeben …";
     if (this.shortView) {
       const switcher = element("div", "action-row");
       for (const [key, label] of [
@@ -560,7 +561,7 @@ export class GamePanel {
         element(
           "h3",
           "",
-          `${label}${typeof total === "number" ? ` Â· ${total} Punkte` : ""}`,
+          `${label}${typeof total === "number" ? ` · ${total} Punkte` : ""}`,
         ),
       );
       const row = element("div", "bj-cards");
@@ -603,7 +604,7 @@ export class GamePanel {
         ? "Code geknackt!"
         : "Diesmal gewinnt die Katze."
       : this.data.busy
-        ? "Die Katze prÃ¼ft â€¦"
+        ? "Die Katze prüft …"
         : `Versuch ${guesses.length + 1} von 10`;
     const secret = element("div", "mm-secret");
     secret.append(element("span", "", "Katzen-Code:"));
@@ -665,9 +666,7 @@ export class GamePanel {
         );
         palette.append(node);
       }
-      const submit = this.control("PrÃ¼fen", "submit", [
-        ...this.draft.selected,
-      ]);
+      const submit = this.control("Prüfen", "submit", [...this.draft.selected]);
       submit.disabled ||=
         !editable || this.draft.selected.some((value) => value === null);
       const clear = button("Position leeren", () => {
@@ -726,7 +725,7 @@ export class GamePanel {
           ),
         );
       result.append(
-        element("small", "", `${exact} exakt Â· ${misplaced} versetzt`),
+        element("small", "", `${exact} exakt · ${misplaced} versetzt`),
       );
       row.append(result);
       history.append(row);
@@ -737,7 +736,7 @@ export class GamePanel {
     if (this.shortView && !view.result && guesses.length)
       this.content.append(
         button(
-          historyOnly ? "ZurÃ¼ck zur Eingabe" : "Bisherige Versuche",
+          historyOnly ? "Zurück zur Eingabe" : "Bisherige Versuche",
           () => {
             this.draft.pages.set("history-view", historyOnly ? 0 : 1);
             this.render();
@@ -748,7 +747,7 @@ export class GamePanel {
   }
 
   private quiz(): void {
-    this.score.textContent = `Frage ${numeric(this.data.index) + 1} von 10 Â· ${numeric(this.data.score)} richtig`;
+    this.score.textContent = `Frage ${numeric(this.data.index) + 1} von 10 · ${numeric(this.data.score)} richtig`;
     const questions = textPages(wording(this.data.question), 90);
     const qPage = Math.min(
       questions.length - 1,
@@ -815,7 +814,7 @@ export class GamePanel {
         this.control(this.data.finished ? "Neue Fragerunde" : "Weiter", "next"),
       );
     this.status.textContent = this.data.busy
-      ? "Die Katze Ã¼berlegt â€¦"
+      ? "Die Katze überlegt …"
       : this.data.revealed
         ? this.data.correct === this.data.selected
           ? "Richtig!"
@@ -830,8 +829,8 @@ export class GamePanel {
       scissors: "Schere",
     };
     this.status.textContent = this.data.busy
-      ? "Schere â€¦ Stein â€¦ Papier â€¦"
-      : "WÃ¤hle deine Tatze.";
+      ? "Schere … Stein … Papier …"
+      : "Wähle deine Tatze.";
     const opponent = element("div", "rps-opponent");
     const cat =
       typeof this.data.companion === "string"

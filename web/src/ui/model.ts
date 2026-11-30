@@ -376,6 +376,26 @@ export function gameActionsDisabled(
   return sleeping || Boolean(game.busy || game.preparing);
 }
 
+/** Paused controls only change when visible admission or game state changes. */
+export function gameViewSignature(
+  value: unknown,
+  sleeping: boolean,
+  admission: unknown,
+): string {
+  const readiness = record(admission);
+  return JSON.stringify([
+    value,
+    sleeping,
+    {
+      ready: readiness.ready,
+      reasons: values(readiness.reasons).map((value) => {
+        const reason = record(value);
+        return { need: reason.need, text: reason.text };
+      }),
+    },
+  ]);
+}
+
 /** A cold restored result stays readable without becoming a new toast. */
 export class ResultNotices {
   private initialized = false;

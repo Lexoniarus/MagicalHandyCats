@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import * as model from "../src/ui/model.ts";
 import { VisibleReceipts } from "../src/ui/VisibleReceipts.ts";
 import { GameDraft } from "../src/games/GameDraft.ts";
@@ -202,10 +203,15 @@ test("physical play requires the actual Attack pose and matching engaged unit", 
 
 test("physical play visibility follows the owner-projected unit limit", () => {
   const view = {
-    room: {activity: "physical_play", moving: false, episode_id: "play1"},
-    presentation: {physical_play: {
-      id: "play1:3", episode_id: "play1", unit: 3, maximum_units: 3,
-    }},
+    room: { activity: "physical_play", moving: false, episode_id: "play1" },
+    presentation: {
+      physical_play: {
+        id: "play1:3",
+        episode_id: "play1",
+        unit: 3,
+        maximum_units: 3,
+      },
+    },
   };
   assert.equal(model.physicalPlayIsShown(view, "attack"), true);
   view.presentation.physical_play.maximum_units = 2;
@@ -261,10 +267,16 @@ test("book identity and blocked-route copy never use food or machine labels", ()
 });
 
 test("food refill requests the projected capacity and a full bowl is unavailable", () => {
-  assert.equal(model.foodRefillCapacity({capacity: 6, food: ["a", "b"]}), 6);
-  assert.equal(model.foodRefillCapacity({capacity: 3, food: ["a", "b", "c"]}), 0);
-  assert.equal(model.foodRefillCapacity({capacity: 3, food: ["a", "b", "c", "d"]}), 0);
-  assert.equal(model.foodRefillCapacity({food: []}), 4);
+  assert.equal(model.foodRefillCapacity({ capacity: 6, food: ["a", "b"] }), 6);
+  assert.equal(
+    model.foodRefillCapacity({ capacity: 3, food: ["a", "b", "c"] }),
+    0,
+  );
+  assert.equal(
+    model.foodRefillCapacity({ capacity: 3, food: ["a", "b", "c", "d"] }),
+    0,
+  );
+  assert.equal(model.foodRefillCapacity({ food: [] }), 4);
 });
 
 test("sleeping pauses all game inputs without discarding the same episode draft", () => {
@@ -301,4 +313,58 @@ test("uncertain operations offer durable reload rather than mutation retry", () 
   assert.equal(model.durabilityRecovery("browser_flush_pending"), "retry");
   assert.equal(model.durabilityRecovery("loading"), null);
   assert.equal(model.durabilityRecovery("ready"), null);
+});
+
+test("paused game controls survive ordinary need decay but refresh at admission boundaries", () => {
+  const game = {
+    id: "mastermind",
+    episode_id: "original",
+    care_pause: true,
+    busy: false,
+  };
+  const reason = {
+    need: "hygiene",
+    value: 50,
+    release_at: 70,
+    text: "Pochi möchte zuerst gepflegt werden.",
+  };
+  const before = { ready: false, reasons: [reason] };
+  const decayed = { ready: false, reasons: [{ ...reason, value: 49.9997 }] };
+  const signature = model.gameViewSignature(game, false, before);
+  assert.equal(model.gameViewSignature(game, false, decayed), signature);
+  assert.notEqual(
+    model.gameViewSignature(game, false, { ready: true, reasons: [] }),
+    signature,
+  );
+  assert.notEqual(
+    model.gameViewSignature(game, false, {
+      ready: false,
+      reasons: [
+        {
+          ...reason,
+          need: "energy",
+          text: "Pochi braucht zuerst ein Nickerchen.",
+        },
+      ],
+    }),
+    signature,
+  );
+  assert.notEqual(
+    model.gameViewSignature({ ...game, care_pause: false }, false, before),
+    signature,
+  );
+  assert.notEqual(model.gameViewSignature(game, true, before), signature);
+});
+
+test("German game controls retain UTF-8 player-facing labels without mojibake", () => {
+  const source = readFileSync(
+    new URL("../src/games/GamePanel.ts", import.meta.url),
+    "utf8",
+  );
+  for (const label of ["Prüfen", "Zurück", "Zuhören", "Nächste Runde"])
+    assert.ok(
+      source.includes(`"${label}"`),
+      `Missing intact German control: ${label}`,
+    );
+  assert.doesNotMatch(source, /[ÃÂ�]|â€/u);
 });
