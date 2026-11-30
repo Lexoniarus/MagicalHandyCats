@@ -26,6 +26,11 @@ class BrowserSocialWorker:
         self._results: deque[SocialFetchResult] = deque()
         self._tasks: set[asyncio.Future[None]] = set()
         self._closed = False
+        self._waiting: list[
+            tuple[
+                SocialCategory, object, SocialProvider | None, SocialFetchRequest | None
+            ]
+        ] = []
 
     def start(
         self,
@@ -37,9 +42,19 @@ class BrowserSocialWorker:
     ) -> None:
         if self._closed:
             return
-        task = asyncio.ensure_future(self._fetch(category, token, provider, request))
-        self._tasks.add(task)
-        task.add_done_callback(self._tasks.discard)
+        self._waiting.append((category, token, provider, request))
+
+    def release(self) -> None:
+        """The browser flush barrier releases already persisted reservations."""
+        if self._closed:
+            return
+        waiting, self._waiting = self._waiting, []
+        for category, token, provider, request in waiting:
+            task = asyncio.ensure_future(
+                self._fetch(category, token, provider, request)
+            )
+            self._tasks.add(task)
+            task.add_done_callback(self._tasks.discard)
 
     async def _fetch(
         self,
@@ -145,6 +160,7 @@ class BrowserSocialWorker:
 
     def close(self) -> None:
         self._closed = True
+        self._waiting.clear()
         for task in self._tasks:
             task.cancel()
         self._results.clear()
