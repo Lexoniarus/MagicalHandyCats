@@ -97,3 +97,10 @@ npm test
 Playwright runs in CI with actual packaged Pyodide, SQLite, Pixi and selected
 runtime assets. Its screenshots are retained as `cat-browser-evidence` artifacts.
 Passing a geometry or pure presentation test does not establish visual acceptance.
+
+The behavior increment adds coupled care/speech, cat-nap, private game-pause,
+phase-driven jump and legacy-position recovery regressions. CI creates synthetic
+care/refusal saves outside the published site and seeds fresh browser contexts
+through IDBFS before loading the actual package. This tests the normal production
+worker without adding debug commands. Captures include flight/landing phase
+samples, actor-anchored feedback and visible care before resuming a parked game.

@@ -1,11 +1,12 @@
 # MagicalHandyCats project plan
 
-As of November 29, 2026, the user has authorized core transfer, derivation and
-refactoring. The headless backend composition is implemented; its scope and
-verification are recorded in [CORE_TRANSFER.md](CORE_TRANSFER.md). The visible
-frontend and detailed cat interaction design remain future work.
-Product decisions below are established; delivery phases describe the overall
-product sequence.
+As of November 30, 2026, the portrait PWA and its independent backend are
+implemented. The current behavior increment adds explicit jumps, continuous
+care arbitration, cat naps, resumable game-care pauses and native CatUI controls.
+[CAT_BEHAVIOR.md](CAT_BEHAVIOR.md) defines those contracts;
+[PWA_DELIVERY.md](PWA_DELIVERY.md) defines distribution and device acceptance.
+The transfer history remains recorded in [CORE_TRANSFER.md](CORE_TRANSFER.md).
+The phases below retain the original product roadmap and established decisions.
 
 ## Current backend increment
 

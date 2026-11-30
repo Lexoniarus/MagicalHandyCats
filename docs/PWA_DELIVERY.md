@@ -18,6 +18,8 @@ There is no camera panning, zoom or follow. Both tree variants expose their safe
 supports without progression gates. Occupied furniture changes wait for descent.
 All 19 animation dispositions and selected native assets are documented in
 [RUNTIME_ASSETS.md](RUNTIME_ASSETS.md). No new assets are generated.
+The continuous behavior, cat naps, game-care pauses and explicit jump phases
+are specified in [CAT_BEHAVIOR.md](CAT_BEHAVIOR.md).
 
 ## Device-test tuning
 
@@ -94,8 +96,9 @@ On an actual iPad and smartphone:
    Play with the mouse and tree, including interruptions by a menu or app switch.
 4. Open all six games. Make progress, switch apps or close Safari, then reopen.
    Check full Mastermind history, concealed cards and one-time settlement.
-   With an enabled night routine, verify a sleeping cat pauses the restored game
-   and can be woken inside it without discarding the game.
+   Verify care refusal and a saved care pause, then resume the same game after
+   supplying the missing care. With cat naps enabled, check safe bed entry,
+   fatigue, waking protection and restoration without a fixed night schedule.
 5. Drag an item, cancel touch, offer it and inspect the response. Try keyboard
    focus, wishes, grooming, horoscope, consent/settings and a second browser tab.
 6. Reopen in airplane mode. Close all clients before accepting a newer build.

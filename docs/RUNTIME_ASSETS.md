@@ -61,8 +61,11 @@ over the forearms. Accepted food/drink results and stock are owned by the backen
 
 The room uses original Catroompaid furniture. Only the accepted Mobile portrait
 background, window, clock, lamp and separate brush are exceptions. UI uses the
-six selected CatUI source pieces; frame edges/fills must be stretched separately
-from motifs and baked labels. German text stays live DOM text.
+selected CatUI ear frames, cat bars, square/paw controls, navigation, speech
+parts and the original cat PLAY button. Frame edges/fills are stretched separately
+from motifs and baked labels. German text stays live DOM text; the original PLAY
+art remains intact with a German accessible name. The fifteen original Aiko
+Kenney emotes are byte-preserved with their CC0 notice and pinned provenance.
 
 ## Portrait supports
 
