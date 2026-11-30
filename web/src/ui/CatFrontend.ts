@@ -7,7 +7,9 @@ import { button, element, paragraph } from "./dom";
 import {
   GAME_LABELS,
   durabilityRecovery,
+  foodRefillCapacity,
   itemDisplayName,
+  itemMarkerText,
   numeric,
   pageItems,
   panelViewSignature,
@@ -837,6 +839,14 @@ export class CatFrontend {
       const row = element("article", "food-choice");
       if (this.assets.has(`items.${id}`))
         row.append(this.assets.image(`items.${id}`, "", "item-thumb"));
+      const refillCount = foodRefillCapacity(view.bowls);
+      const refill = this.action(
+        "Napf auffüllen",
+        "bowl_stock",
+        { food_id: id, count: refillCount },
+        true,
+      );
+      refill.disabled = refillCount === 0;
       row.append(
         element("h3", "", FOOD_NAMES[id] ?? id),
         this.action("Direkt füttern", "station_start", {
@@ -844,12 +854,7 @@ export class CatFrontend {
           action: "feed",
           food_id: id,
         }),
-        this.action(
-          "Eine Portion auffüllen",
-          "bowl_stock",
-          { food_id: id, count: 1 },
-          true,
-        ),
+        refill,
       );
       this.body.append(row);
     }
@@ -1235,10 +1240,15 @@ export class CatFrontend {
     let started: Promise<CommandReply | undefined> | null = null;
     let moving = false;
     const definition = wording(item.definition_id);
-    const key = this.assets.has(`items.${definition}`)
-      ? `items.${definition}`
-      : "room.food";
-    const ghost = this.assets.image(key, "", "item-drag-ghost");
+    const key = `items.${definition}`;
+    const ghost = this.assets.has(key)
+      ? this.assets.image(key, "", "item-drag-ghost")
+      : element(
+          "span",
+          "item-drag-ghost item-drag-marker",
+          itemMarkerText(definition),
+        );
+    ghost.setAttribute("aria-hidden", "true");
     const pointArgs = (): Data | null => {
       const view = this.snapshot;
       if (

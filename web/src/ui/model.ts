@@ -310,13 +310,18 @@ export function physicalPlayIsShown(
   const view = record(value);
   const room = record(view.room);
   const cue = record(record(view.presentation).physical_play);
+  const unit = numeric(cue.unit);
+  const maximum = numeric(cue.maximum_units, 2);
   return (
     renderedClip === "attack" &&
     room.activity === "physical_play" &&
     room.moving === false &&
     Boolean(wording(cue.id)) &&
     cue.episode_id === room.episode_id &&
-    [1, 2].includes(numeric(cue.unit))
+    Number.isInteger(unit) &&
+    Number.isInteger(maximum) &&
+    unit >= 1 &&
+    unit <= maximum
   );
 }
 
@@ -343,6 +348,17 @@ export function itemDisplayName(
     water: "Wasser",
   };
   return names[wording(definition)] ?? fallback;
+}
+
+export function itemMarkerText(definition: unknown): string {
+  return definition === "horoscope_book" ? "Buch" : itemDisplayName(definition);
+}
+
+/** Request a fill up to the owner-projected limit; Python caps actual additions. */
+export function foodRefillCapacity(value: unknown): number {
+  const bowls = record(value);
+  const capacity = Math.max(1, Math.floor(numeric(bowls.capacity, 4)));
+  return values(bowls.food).length >= capacity ? 0 : capacity;
 }
 
 export function roomActivityLabel(value: unknown): string {

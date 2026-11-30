@@ -421,6 +421,21 @@ small {
   pointer-events: none;
   image-rendering: pixelated;
 }
+.item-drag-marker {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  min-height: 44px;
+  height: auto;
+  padding: 5px;
+  border: 2px solid #b99573;
+  background: var(--cream) var(--cat-pill, none) center / 100% 100% no-repeat;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
 .boot-message,
 .boot-error {
   max-width: 400px;

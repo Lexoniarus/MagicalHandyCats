@@ -200,6 +200,20 @@ test("physical play requires the actual Attack pose and matching engaged unit", 
   assert.equal(model.physicalPlayIsShown(view, "attack"), false);
 });
 
+test("physical play visibility follows the owner-projected unit limit", () => {
+  const view = {
+    room: {activity: "physical_play", moving: false, episode_id: "play1"},
+    presentation: {physical_play: {
+      id: "play1:3", episode_id: "play1", unit: 3, maximum_units: 3,
+    }},
+  };
+  assert.equal(model.physicalPlayIsShown(view, "attack"), true);
+  view.presentation.physical_play.maximum_units = 2;
+  assert.equal(model.physicalPlayIsShown(view, "attack"), false);
+  view.presentation.physical_play.unit = 1.5;
+  assert.equal(model.physicalPlayIsShown(view, "attack"), false);
+});
+
 test("each physical play unit needs five continuous visible seconds plus owner time", () => {
   const receipts = new VisibleReceipts();
   assert.equal(receipts.sample("play1:1", true, 5000, 9000, 1000), false);
@@ -232,6 +246,9 @@ test("a refused or moving grooming episode never paints a brush", () => {
 
 test("book identity and blocked-route copy never use food or machine labels", () => {
   assert.equal(model.itemDisplayName("horoscope_book"), "Horoskopbuch");
+  assert.equal(model.itemMarkerText("horoscope_book"), "Buch");
+  assert.equal(model.itemMarkerText("water"), "Wasser");
+  assert.equal(model.itemMarkerText("unknown"), "Gegenstand");
   assert.equal(model.itemDisplayName("unknown"), "Gegenstand");
   const blocked = model.roomActivityLabel({
     phase: "blocked",
@@ -241,6 +258,13 @@ test("book identity and blocked-route copy never use food or machine labels", ()
   assert.match(blocked, /Weg.*blockiert/);
   assert.doesNotMatch(blocked, /route_blocked|beschäftigt/);
   assert.equal(model.roomActivityLabel({ moving: true }), "Unterwegs …");
+});
+
+test("food refill requests the projected capacity and a full bowl is unavailable", () => {
+  assert.equal(model.foodRefillCapacity({capacity: 6, food: ["a", "b"]}), 6);
+  assert.equal(model.foodRefillCapacity({capacity: 3, food: ["a", "b", "c"]}), 0);
+  assert.equal(model.foodRefillCapacity({capacity: 3, food: ["a", "b", "c", "d"]}), 0);
+  assert.equal(model.foodRefillCapacity({food: []}), 4);
 });
 
 test("sleeping pauses all game inputs without discarding the same episode draft", () => {
