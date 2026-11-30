@@ -1000,7 +1000,11 @@ export class CatFrontend {
       for (const reason of values(readiness.reasons))
         needs.append(paragraph(wording(record(reason).text)));
       needs.append(this.menu("Pochi versorgen", "care"));
-      this.body.append(needs);
+      this.body.append(
+        needs,
+        paragraph(GAME_LABELS[this.chosenGame] ?? "Spielen", "selected-game"),
+        this.gameStartButton(),
+      );
       return;
     }
     const grid = element("div", "game-menu");
@@ -1016,17 +1020,20 @@ export class CatFrontend {
       select.setAttribute("aria-pressed", String(this.chosenGame === id));
       grid.append(select);
     }
+    this.body.append(
+      grid,
+      paragraph(GAME_LABELS[this.chosenGame] ?? "Spielen", "selected-game"),
+      this.gameStartButton(),
+    );
+  }
+
+  private gameStartButton(): HTMLButtonElement {
     const play = button(
       "",
       () => {
         void this.command("game_open", { game_id: this.chosenGame }).then(
           (reply) => {
-            if (
-              reply &&
-              reply.result &&
-              record(reply.result).accepted !== false
-            )
-              this.close();
+            if (reply) this.close();
           },
         );
       },
@@ -1034,11 +1041,7 @@ export class CatFrontend {
     );
     play.setAttribute("aria-label", "Spielen starten");
     play.append(this.assets.image("ui.cat_play", "", "cat-play-art"));
-    this.body.append(
-      grid,
-      paragraph(GAME_LABELS[this.chosenGame] ?? "Spielen", "selected-game"),
-      play,
-    );
+    return play;
   }
 
   private carePanel(): void {
