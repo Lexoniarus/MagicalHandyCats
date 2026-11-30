@@ -1,6 +1,85 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { updateWorkerBootstrap } from "../browser-tests/update-worker-fixture.ts";
+import {
+  installUpdateFixture,
+  updateWorkerBootstrap,
+} from "../browser-tests/update-worker-fixture.ts";
+
+test("classic Pixi and unrelated module workers preserve their native URL/options without instrumentation", () => {
+  const descriptors = Object.fromEntries(
+    ["window", "navigator", "location"].map((name) => [
+      name,
+      Object.getOwnPropertyDescriptor(globalThis, name),
+    ]),
+  );
+  class NativeWorker extends EventTarget {
+    constructor(url, options) {
+      super();
+      this.url = url;
+      this.options = options;
+      this.listeners = [];
+    }
+    addEventListener(type, listener, options) {
+      this.listeners.push(type);
+      super.addEventListener(type, listener, options);
+    }
+    postMessage(data, options) {
+      this.message = { data, options };
+    }
+  }
+  const view = { Worker: NativeWorker };
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: view,
+  });
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    value: {
+      serviceWorker: {
+        addEventListener() {},
+        controller: { scriptURL: "http://127.0.0.1:4173/app/sw.js" },
+      },
+    },
+  });
+  Object.defineProperty(globalThis, "location", {
+    configurable: true,
+    value: { href: "http://127.0.0.1:4173/app/" },
+  });
+  try {
+    installUpdateFixture({ hold: true, bootstrap: updateWorkerBootstrap });
+    for (const options of [
+      undefined,
+      { type: "classic", name: "MagicalHandyCats" },
+      { type: "module", name: "renderer" },
+    ]) {
+      const url = new URL(
+        "blob:http://127.0.0.1:4173/original-renderer-worker",
+      );
+      const worker = new view.Worker(url, options);
+      assert.strictEqual(worker.url, url);
+      assert.strictEqual(worker.options, options);
+      assert.deepEqual(worker.listeners, []);
+      const request = { type: "image-bitmap-check" };
+      const transfer = [];
+      worker.postMessage(request, transfer);
+      assert.strictEqual(worker.message.data, request);
+      assert.strictEqual(worker.message.options, transfer);
+    }
+    assert.deepEqual(view.updateFixtureWorkers, []);
+    const options = { type: "module", name: "MagicalHandyCats" };
+    const python = new view.Worker("python.worker.js", options);
+    assert.equal(String(python.url).startsWith("blob:"), true);
+    assert.strictEqual(python.options, options);
+    assert.deepEqual(python.listeners, ["message"]);
+    assert.deepEqual(view.updateFixtureWorkers, [python]);
+    URL.revokeObjectURL(python.url);
+  } finally {
+    for (const [name, descriptor] of Object.entries(descriptors)) {
+      if (descriptor) Object.defineProperty(globalThis, name, descriptor);
+      else delete globalThis[name];
+    }
+  }
+});
 
 test("the CI wrapper preserves initialize and transfer ports arriving during module import", async () => {
   const worker = new EventTarget();
