@@ -47,6 +47,9 @@ _FIELDS: dict[str, tuple[set[str], set[str]]] = {
     "game_action": ({"episode_id", "action"}, {"value"}),
     "game_close": ({"episode_id"}, set()),
     "game_wake": ({"episode_id"}, set()),
+    "game_resume": (set(), set()),
+    "frontend_activity": ({"kind"}, set()),
+    "room_recover": (set(), set()),
     "speech_ack": (set(), {"id", "text_id"}),
     "speech_next": ({"after_speech_id"}, set()),
     "dialogue_ack": ({"receipt"}, set()),
@@ -113,6 +116,10 @@ def validate_arguments(name: str, args: dict[str, Any]) -> None:
             raise ValueError(f"Der Napf fasst {capacity} Portionen.")
     if name == "forecast" and not 1 <= args.get("hours", 24) <= 48:
         raise ValueError("Der Ausblick umfasst eine bis 48 Stunden.")
+    if name == "frontend_activity" and args["kind"] not in (
+        "input", "presentation_pause", "presentation_resume",
+    ):
+        raise ValueError("Unbekannte Eingabe- oder Präsentationsmeldung.")
     if name.startswith("object_drag_") and not bool(
         args.get("gesture_id") or args.get("drag_id")
     ):

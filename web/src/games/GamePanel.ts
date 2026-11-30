@@ -1,4 +1,9 @@
 import { GameDraft } from "./GameDraft";
+import {
+  SpeechEvidence,
+  SpeechPagesEvidence,
+  speechEmote,
+} from "../ui/SpeechPresentation";
 import { AssetCatalog } from "../room/AssetCatalog";
 import { button, element, paragraph, type Command } from "../ui/dom";
 import {
@@ -29,19 +34,27 @@ export class GamePanel {
   private sleeping = false;
   private sleepPause = element("div", "game-pause");
   private readonly draft = new GameDraft();
-  private listen = button("Zuhören", () => {
-    this.reading = !this.reading;
-    this.render();
+  private listen = button("ZuhÃ¶ren", () => {
+    this.comment.focus({ preventScroll: true });
   });
   private speech: Data = {};
-  private reading = false;
-  private readingPage = 0;
   private shortView = false;
   private resizeObserver: ResizeObserver;
+  private careActive = false;
+  private readiness: Data = {};
+  private comment = element("div", "game-comment");
+  private expression: string | null = null;
+  private speechEvidence = new SpeechEvidence();
+  private pageEvidence = new SpeechPagesEvidence();
+  private commentPage = 0;
+  private commentPages: string[] = [];
+  private expressionId?: number;
+  private frame = 0;
 
   constructor(
     private assets: AssetCatalog,
     private command: Command,
+    private onCare: () => void,
   ) {
     this.element.hidden = true;
     this.element.setAttribute("role", "dialog");
@@ -54,9 +67,11 @@ export class GamePanel {
     this.listen.hidden = true;
     header.append(this.title, this.listen, close);
     this.status.setAttribute("aria-live", "polite");
+    this.comment.tabIndex = -1;
+    this.comment.setAttribute("aria-label", "Pochi erzählt");
     this.sleepPause.hidden = true;
     this.sleepPause.append(
-      paragraph("Pochi schläft. Die Partie pausiert."),
+      paragraph("Pochi schlÃ¤ft. Die Partie pausiert."),
       button("Pochi aufwecken", () => {
         void this.command("game_wake", { episode_id: this.data.episode_id });
       }),
@@ -66,6 +81,7 @@ export class GamePanel {
       this.sleepPause,
       this.score,
       this.status,
+      this.comment,
       this.content,
     );
     this.resizeObserver = new ResizeObserver(() => {
@@ -76,39 +92,163 @@ export class GamePanel {
       }
     });
     this.resizeObserver.observe(this.element);
+    this.frame = requestAnimationFrame(this.paintSpeech);
   }
 
   destroy(): void {
     this.resizeObserver.disconnect();
+    cancelAnimationFrame(this.frame);
   }
 
-  updateSpeech(value: unknown): void {
+  returnFromCare(): void {
+    if (!this.careActive) return;
+    this.careActive = false;
+    this.element.hidden = !this.id;
+    if (this.id) this.render();
+  }
+
+  get caring(): boolean {
+    return this.careActive;
+  }
+
+  private renderComment(): void {
+    this.comment.replaceChildren();
+    const emote = this.assets.emote(
+      speechEmote(this.speech.emote, this.expression),
+    );
+    if (emote) this.comment.append(emote);
+    const text = wording(this.speech.text);
+    this.commentPages = text.length <= 125 ? [text] : textPages(text, 125);
+    this.commentPage = Math.min(this.commentPage, this.commentPages.length - 1);
+    if (text)
+      this.comment.append(paragraph(this.commentPages[this.commentPage] ?? ""));
+    if (this.speech.accent)
+      this.comment.append(
+        element("span", "speech-accent", wording(this.speech.accent)),
+      );
+    if (this.commentPage < this.commentPages.length - 1) {
+      const next = button(
+        "Weiterlesen",
+        () => {
+          this.commentPage++;
+          this.renderComment();
+        },
+        "cat-button nav-next",
+      );
+      next.dataset.pageNext = "true";
+      next.disabled = !this.pageEvidence.has(
+        numeric(this.speech.id),
+        this.commentPage,
+      );
+      this.comment.append(next);
+    } else if (this.speech.story) {
+      const next = button(
+        "Weiter",
+        () => {
+          void this.command("speech_next", {
+            after_speech_id: this.speech.id,
+          });
+        },
+        "cat-button nav-next",
+      );
+      next.dataset.storyNext = "true";
+      next.disabled = !this.speechEvidence.has(numeric(this.speech.id));
+      this.comment.append(next);
+    }
+    this.comment.hidden = !this.comment.childElementCount;
+  }
+
+  private paintSpeech = (): void => {
+    const rect = this.comment.getBoundingClientRect();
+    const panel = this.element.getBoundingClientRect();
+    const text = this.comment.querySelector("p");
+    const shown =
+      !document.hidden &&
+      !this.element.hidden &&
+      !this.comment.hidden &&
+      Boolean(this.speech.text) &&
+      rect.height > 0 &&
+      rect.top >= panel.top &&
+      rect.bottom <= panel.bottom &&
+      rect.top >= 0 &&
+      rect.bottom <= window.innerHeight &&
+      Boolean(
+        text &&
+        text.scrollHeight <= text.clientHeight &&
+        text.scrollWidth <= text.clientWidth,
+      );
+    const id = numeric(this.speech.id, -1);
+    const complete = this.pageEvidence.sample(
+      id,
+      this.commentPage,
+      this.commentPages.length,
+      shown,
+      performance.now(),
+    );
+    const pageNext =
+      this.comment.querySelector<HTMLButtonElement>("[data-page-next]");
+    if (pageNext)
+      pageNext.disabled = !this.pageEvidence.has(id, this.commentPage);
+    if (this.speechEvidence.sample(id, shown && complete, performance.now())) {
+      void this.command("speech_ack", { id })
+        .then((reply) => {
+          this.speechEvidence.complete(id, Boolean(reply));
+          const next =
+            this.comment.querySelector<HTMLButtonElement>("[data-story-next]");
+          if (reply && id === this.speech.id && next) next.disabled = false;
+        })
+        .catch(() => this.speechEvidence.complete(id, false));
+    }
+    this.frame = requestAnimationFrame(this.paintSpeech);
+  };
+
+  updateSpeech(
+    value: unknown,
+    expression: string | null = null,
+    expressionId?: number,
+  ): void {
     const next = record(value);
     const changed =
-      next.id !== this.speech.id || next.text !== this.speech.text;
-    if (next.id !== this.speech.id) this.readingPage = 0;
+      next.id !== this.speech.id ||
+      next.text !== this.speech.text ||
+      next.emote !== this.speech.emote ||
+      expression !== this.expression ||
+      expressionId !== this.expressionId ||
+      next.accent !== this.speech.accent;
+    if (next.id !== this.speech.id) {
+      this.commentPage = 0;
+    }
     this.speech = next;
-    this.listen.hidden = this.sleeping || !next.active || !next.text;
-    if (changed && this.reading && !this.element.hidden) this.render();
+    this.expression = expression;
+    this.expressionId = expressionId;
+    this.listen.hidden = this.sleeping || !next.text;
+    if (changed) this.renderComment();
   }
 
-  update(value: unknown, sleeping = false): void {
+  update(value: unknown, sleeping = false, readiness?: unknown): void {
+    this.readiness = record(readiness);
     this.sleeping = sleeping;
     this.sleepPause.hidden = !sleeping;
     this.element.dataset.sleeping = String(sleeping);
-    this.listen.hidden = sleeping || !this.speech.active || !this.speech.text;
+    this.listen.hidden = sleeping || !this.speech.text;
     if (!value) {
       this.element.hidden = true;
       this.signature = "";
       this.draft.close();
-      this.reading = false;
+      this.careActive = false;
+      this.id = "";
       return;
     }
     const next = record(value);
+    if (!next.care_pause) this.careActive = false;
+    if (this.careActive) {
+      this.element.hidden = true;
+      return;
+    }
     const id = wording(next.id);
-    if (this.draft.enter(id, wording(next.episode_id))) this.reading = false;
+    this.draft.enter(id, wording(next.episode_id));
     this.id = id;
-    const signature = JSON.stringify([next, sleeping]);
+    const signature = JSON.stringify([next, sleeping, readiness]);
     if (signature === this.signature && !this.element.hidden) return;
     this.data = next;
     this.signature = signature;
@@ -122,7 +262,7 @@ export class GamePanel {
   }
 
   private action(action: string, value?: unknown): void {
-    if (this.sleeping) return;
+    if (this.sleeping || this.data.care_pause) return;
     const args: Data = { action };
     if (this.data.episode_id !== undefined)
       args.episode_id = this.data.episode_id;
@@ -151,50 +291,36 @@ export class GamePanel {
     this.element.dataset.game = this.id;
     const score = record(this.data.score);
     this.score.textContent = Object.keys(score).length
-      ? `Du ${numeric(score.wins)} · Katze ${numeric(score.losses)} · Unentschieden ${numeric(score.draws)}`
+      ? `Du ${numeric(score.wins)} Â· Katze ${numeric(score.losses)} Â· Unentschieden ${numeric(score.draws)}`
       : "";
     this.content.replaceChildren();
-    if (this.reading) {
-      const pages = textPages(wording(this.speech.text), 320);
-      this.readingPage = Math.min(this.readingPage, pages.length - 1);
-      this.status.textContent = "Pochi erzählt";
-      this.content.append(
-        paragraph(pages[this.readingPage] ?? "", "spoken-text"),
+    if (this.data.care_pause) {
+      this.status.textContent = "Die Partie wartet auf Pochi.";
+      const pause = element("div", "game-care-pause");
+      pause.append(
+        paragraph(
+          "Deine Partie bleibt gespeichert. Versorge Pochi und setzt danach hier fort.",
+        ),
       );
-      if (this.readingPage > 0)
-        this.content.append(
-          button("Vorherige Seite", () => {
-            this.readingPage--;
-            this.render();
-          }),
-        );
-      if (this.readingPage < pages.length - 1)
-        this.content.append(
-          button("Weiterlesen", () => {
-            this.readingPage++;
-            this.render();
-          }),
-        );
-      else {
-        const acknowledge = button("Gelesen", () => {
-          void this.command("speech_ack", { id: this.speech.id }).then(() => {
-            this.reading = false;
-            this.render();
-          });
-        });
-        acknowledge.disabled = this.sleeping;
-        this.content.append(acknowledge);
-      }
-      this.content.append(
-        button("Zurück zum Spiel", () => {
-          this.reading = false;
-          this.render();
+      for (const reason of values(this.readiness.reasons))
+        pause.append(paragraph(wording(record(reason).text)));
+      pause.append(
+        button("Pochi versorgen", () => {
+          this.careActive = true;
+          this.element.hidden = true;
+          this.onCare();
         }),
       );
+      const resume = button("Partie fortsetzen", () => {
+        void this.command("game_resume", {});
+      });
+      resume.disabled = this.sleeping || this.readiness.ready === false;
+      pause.append(resume);
+      this.content.append(pause);
       return;
     }
     if (this.data.preparing) {
-      this.status.textContent = "Die Katze macht sich bereit …";
+      this.status.textContent = "Die Katze macht sich bereit â€¦";
       this.content.append(paragraph("Gleich geht es los."));
       return;
     }
@@ -218,7 +344,7 @@ export class GamePanel {
         this.rockPaperScissors();
         break;
       default:
-        this.status.textContent = "Dieses Spiel ist gerade nicht verfügbar.";
+        this.status.textContent = "Dieses Spiel ist gerade nicht verfÃ¼gbar.";
     }
     if (focused)
       [...this.content.querySelectorAll<HTMLElement>("[data-focus]")]
@@ -232,7 +358,7 @@ export class GamePanel {
     this.draft.pages.set(key, page);
     const row = element("nav", "pager");
     row.setAttribute("aria-label", "Seiten");
-    const prev = button("Zurück", () => {
+    const prev = button("ZurÃ¼ck", () => {
       this.draft.pages.set(key, page - 1);
       this.render();
     });
@@ -248,7 +374,7 @@ export class GamePanel {
   }
 
   private nextRound(visible: boolean): void {
-    if (visible) this.content.append(this.control("Nächste Runde", "next"));
+    if (visible) this.content.append(this.control("NÃ¤chste Runde", "next"));
   }
 
   private ticTacToe(): void {
@@ -264,7 +390,7 @@ export class GamePanel {
           : "Unentschieden."
       : board.turn === "X" && !this.data.busy
         ? "Du bist am Zug."
-        : "Die Katze ist am Zug …";
+        : "Die Katze ist am Zug â€¦";
     const grid = element("div", "ttt-board");
     grid.style.backgroundImage = `url("${this.assets.url(this.assets.gameKey(this.id, "board"))}")`;
     grid.setAttribute("role", "group");
@@ -303,8 +429,8 @@ export class GamePanel {
           ? "Die Katze gewinnt!"
           : "Das Brett ist voll: unentschieden."
       : this.data.busy || board.turn !== 1
-        ? "Die Katze ist am Zug …"
-        : "Wähle eine der sieben Spalten.";
+        ? "Die Katze ist am Zug â€¦"
+        : "WÃ¤hle eine der sieben Spalten.";
     const columns = element("div", "c4-columns");
     for (let column = 0; column < 7; column++) {
       const input = this.control(String(column + 1), "choose", column);
@@ -401,7 +527,7 @@ export class GamePanel {
           : "Unentschieden."
       : allowed
         ? "Noch eine Karte oder halten?"
-        : "Die Karten werden gegeben …";
+        : "Die Karten werden gegeben â€¦";
     if (this.shortView) {
       const switcher = element("div", "action-row");
       for (const [key, label] of [
@@ -434,7 +560,7 @@ export class GamePanel {
         element(
           "h3",
           "",
-          `${label}${typeof total === "number" ? ` · ${total} Punkte` : ""}`,
+          `${label}${typeof total === "number" ? ` Â· ${total} Punkte` : ""}`,
         ),
       );
       const row = element("div", "bj-cards");
@@ -477,7 +603,7 @@ export class GamePanel {
         ? "Code geknackt!"
         : "Diesmal gewinnt die Katze."
       : this.data.busy
-        ? "Die Katze prüft …"
+        ? "Die Katze prÃ¼ft â€¦"
         : `Versuch ${guesses.length + 1} von 10`;
     const secret = element("div", "mm-secret");
     secret.append(element("span", "", "Katzen-Code:"));
@@ -539,7 +665,9 @@ export class GamePanel {
         );
         palette.append(node);
       }
-      const submit = this.control("Prüfen", "submit", [...this.draft.selected]);
+      const submit = this.control("PrÃ¼fen", "submit", [
+        ...this.draft.selected,
+      ]);
       submit.disabled ||=
         !editable || this.draft.selected.some((value) => value === null);
       const clear = button("Position leeren", () => {
@@ -598,7 +726,7 @@ export class GamePanel {
           ),
         );
       result.append(
-        element("small", "", `${exact} exakt · ${misplaced} versetzt`),
+        element("small", "", `${exact} exakt Â· ${misplaced} versetzt`),
       );
       row.append(result);
       history.append(row);
@@ -609,7 +737,7 @@ export class GamePanel {
     if (this.shortView && !view.result && guesses.length)
       this.content.append(
         button(
-          historyOnly ? "Zurück zur Eingabe" : "Bisherige Versuche",
+          historyOnly ? "ZurÃ¼ck zur Eingabe" : "Bisherige Versuche",
           () => {
             this.draft.pages.set("history-view", historyOnly ? 0 : 1);
             this.render();
@@ -620,7 +748,7 @@ export class GamePanel {
   }
 
   private quiz(): void {
-    this.score.textContent = `Frage ${numeric(this.data.index) + 1} von 10 · ${numeric(this.data.score)} richtig`;
+    this.score.textContent = `Frage ${numeric(this.data.index) + 1} von 10 Â· ${numeric(this.data.score)} richtig`;
     const questions = textPages(wording(this.data.question), 90);
     const qPage = Math.min(
       questions.length - 1,
@@ -687,7 +815,7 @@ export class GamePanel {
         this.control(this.data.finished ? "Neue Fragerunde" : "Weiter", "next"),
       );
     this.status.textContent = this.data.busy
-      ? "Die Katze überlegt …"
+      ? "Die Katze Ã¼berlegt â€¦"
       : this.data.revealed
         ? this.data.correct === this.data.selected
           ? "Richtig!"
@@ -702,8 +830,8 @@ export class GamePanel {
       scissors: "Schere",
     };
     this.status.textContent = this.data.busy
-      ? "Schere … Stein … Papier …"
-      : "Wähle deine Tatze.";
+      ? "Schere â€¦ Stein â€¦ Papier â€¦"
+      : "WÃ¤hle deine Tatze.";
     const opponent = element("div", "rps-opponent");
     const cat =
       typeof this.data.companion === "string"

@@ -23,6 +23,15 @@ import {
   type Data,
 } from "../ui/model";
 import { AssetCatalog } from "./AssetCatalog";
+import { alphaBounds, sampleMotion } from "./motion";
+
+export interface RoomBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  visible: boolean;
+}
 
 export interface RoomEvents {
   station(id: string): void;
@@ -30,6 +39,7 @@ export interface RoomEvents {
   floor(point: { x: number; depth: number }): void;
   object(item: JsonObject, event: PointerEvent): void;
   error(message: string): void;
+  bounds?(bounds: RoomBounds): void;
   visible(
     view: CatView,
     targetVisible: (id: string) => boolean,
@@ -49,6 +59,7 @@ export class PortraitRoom {
   private textures = new Map<string, Texture>();
   private pixels = new Map<string, ImageData>();
   private frames = new Map<string, Texture[]>();
+  private alpha = new Map<string, ReturnType<typeof alphaBounds>>();
   private objects = new Map<string, Sprite>();
   private heldObjects = new Set<string>();
   private staticObjects = new Map<string, Sprite>();
@@ -326,11 +337,20 @@ export class PortraitRoom {
     if (!view) return;
     const now = performance.now();
     const room = view.room;
+    const motion = view.presentation.motion;
+    const sampled = motion
+      ? sampleMotion(
+          motion,
+          view.durability.phase === "ready" && !document.hidden
+            ? now - this.received
+            : 0,
+        )
+      : null;
     const fraction =
       this.reduced.matches || !room.moving
         ? 1
         : Math.min(1, (now - this.received) / 250);
-    this.display = {
+    this.display = sampled?.point ?? {
       x: this.from.x + (room.x - this.from.x) * fraction,
       depth: this.from.depth + (room.depth - this.from.depth) * fraction,
       elevation:
@@ -368,33 +388,58 @@ export class PortraitRoom {
     while (phase < sequence.length - 1 && elapsed >= (durations[phase] ?? 180))
       elapsed -= durations[phase++] ?? 180;
     const selected =
-      room.activity === "groom" && this.clip === "chilling"
-        ? 0
-        : physicalPlay
-          ? ((this.reduced.matches
-              ? sequence[sequence.length - 1]
-              : sequence[phase]) ?? 0)
-          : (view.presentation.frame ??
-            (this.reduced.matches ? sequence[0] : sequence[phase]) ??
-            0);
+      motion?.kind === "jump" &&
+      sampled?.frame !== null &&
+      sampled?.frame !== undefined
+        ? sampled.frame
+        : room.activity === "groom" && this.clip === "chilling"
+          ? 0
+          : physicalPlay
+            ? ((this.reduced.matches
+                ? sequence[sequence.length - 1]
+                : sequence[phase]) ?? 0)
+            : (view.presentation.frame ??
+              (this.reduced.matches ? sequence[0] : sequence[phase]) ??
+              0);
     this.cat.texture =
       frames[Math.max(0, Math.min(frames.length - 1, selected))] ??
       Texture.EMPTY;
     this.app.canvas.dataset.catClip = this.clip;
     this.app.canvas.dataset.supportId = room.support_id;
     this.app.canvas.dataset.moving = String(room.moving);
+    this.app.canvas.dataset.motionId = motion?.id ?? "";
+    this.app.canvas.dataset.motionPhase = motion?.phase ?? "";
+    this.app.canvas.dataset.catFrame = String(selected);
     const baseline = numeric(clip.baselineY, 64);
     this.cat.anchor.set(0.5, baseline / 64);
-    this.cat.scale.set(view.presentation.mirror ? -0.7 : 0.7, 0.7);
+    this.cat.scale.set(
+      (motion ? motion.facing < 0 : view.presentation.mirror) ? -0.7 : 0.7,
+      0.7,
+    );
     const [x, y] = projectPoint(
       this.display.x,
       this.display.depth,
       this.display.elevation,
     );
-    this.cat.position.set(x, y);
+    this.cat.position.set(x, y + (sampled?.offsetY ?? 0));
     this.cat.zIndex = 188 + this.display.depth;
     this.bedFront.visible = false;
     this.supportFront.visible = false;
+    const maskSupport =
+      motion?.kind === "jump"
+        ? motion.phase === "flight"
+          ? ""
+          : motion.phase === "prepare"
+            ? (motion.source_support ?? "")
+            : (motion.target_support ?? "")
+        : room.support_id;
+    if (
+      motion?.kind === "jump" &&
+      [motion.source_support, motion.target_support].some((id) =>
+        id?.startsWith("tree_"),
+      )
+    )
+      this.cat.zIndex = 275.1;
     const station = view.presentation.station_id ?? room.station;
     if (
       ["food", "food_bowl", "water", "water_bowl"].includes(station ?? "") &&
@@ -409,7 +454,7 @@ export class PortraitRoom {
         this.cat.position.set(bowl.x - 0.7, bowl.y - 39.2);
         this.cat.zIndex = 315.5;
       }
-    } else if (room.support_id === "bed" && this.clip === "sleeping") {
+    } else if (maskSupport === "bed" && this.clip === "sleeping") {
       const bed = record(this.assets.manifest.care.bed);
       const origin = values(bed.origin);
       this.cat.anchor.set(0, 0);
@@ -417,19 +462,19 @@ export class PortraitRoom {
       this.cat.zIndex = 266.1;
       this.bedFront.zIndex = 266.2;
       this.bedFront.visible = true;
-    } else if (room.support_id === "bed") {
+    } else if (maskSupport === "bed") {
       this.cat.zIndex = Math.max(266.1, this.cat.zIndex);
       this.bedFront.zIndex = this.cat.zIndex + 0.1;
-      this.bedFront.visible = !room.moving;
+      this.bedFront.visible = !room.moving || motion?.phase === "landing";
     } else if (
-      room.support_id.startsWith("tree_") &&
-      room.support_id !== "tree_entry"
+      maskSupport.startsWith("tree_") &&
+      maskSupport !== "tree_entry"
     ) {
       this.cat.zIndex = 275.1;
       const variant = record(
         record(this.assets.manifest.room.variants)[this.variant],
       );
-      const mask = record(record(variant.foregrounds)[room.support_id]);
+      const mask = record(record(variant.foregrounds)[maskSupport]);
       const key = wording(mask.asset);
       if (key && this.textures.has(key)) {
         this.supportFront.texture = this.texture(key);
@@ -489,9 +534,44 @@ export class PortraitRoom {
         );
       },
     };
+    this.reportBounds(wording(clip.asset));
     if (this.enabled && !document.hidden)
       this.events.visible(view, (id) => this.objects.has(id), this.clip);
   };
+
+  private reportBounds(asset: string): void {
+    if (!this.events.bounds) return;
+    const frame = this.cat.texture.frame;
+    const key = `${asset}:${frame.x}:${frame.y}`;
+    let bounds = this.alpha.get(key);
+    if (bounds === undefined) {
+      const source = this.pixels.get(asset);
+      bounds = source ? alphaBounds(source.data, source.width, frame) : null;
+      this.alpha.set(key, bounds);
+    }
+    if (!bounds) {
+      this.events.bounds({ x: 0, y: 0, width: 0, height: 0, visible: false });
+      return;
+    }
+    const left = bounds.x - this.cat.anchor.x * 64;
+    const top = bounds.y - this.cat.anchor.y * 64;
+    const first = this.cat.toGlobal({ x: left, y: top });
+    const last = this.cat.toGlobal({
+      x: left + bounds.width,
+      y: top + bounds.height,
+    });
+    const canvas = this.app.canvas.getBoundingClientRect();
+    const host = this.host.getBoundingClientRect();
+    const scaleX = canvas.width / this.app.screen.width;
+    const scaleY = canvas.height / this.app.screen.height;
+    this.events.bounds({
+      x: canvas.left - host.left + Math.min(first.x, last.x) * scaleX,
+      y: canvas.top - host.top + Math.min(first.y, last.y) * scaleY,
+      width: Math.abs(last.x - first.x) * scaleX,
+      height: Math.abs(last.y - first.y) * scaleY,
+      visible: this.cat.visible && !document.hidden,
+    });
+  }
 
   setEnabled(enabled: boolean): void {
     this.enabled = enabled;

@@ -96,7 +96,7 @@ small {
   height: 100dvh;
   margin: auto;
   display: grid;
-  grid-template-rows: 48px 44px minmax(0, 1fr) 52px;
+  grid-template-rows: 48px 44px minmax(0, 1fr) 64px;
   gap: 4px;
   padding: max(4px, env(safe-area-inset-top))
     max(4px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom))
@@ -159,19 +159,21 @@ small {
 .cat-button:before {
   content: "";
   position: absolute;
-  inset: 50% 0 auto;
-  height: 32px;
-  transform: translateY(-50%);
+  inset: 2px 0;
   z-index: -1;
   border-style: solid;
-  border-width: 0 16px;
-  border-image: var(--cat-pill) 0 8 0 8 fill stretch;
-  background-color: #dfedf0;
+  border-width: 8px;
+  border-image: var(--cat-square) 4 fill stretch;
   image-rendering: pixelated;
 }
 .cat-button.chosen:before,
 .cat-button[aria-pressed="true"]:before {
-  border-image-source: var(--cat-pill-pink);
+  filter: brightness(1.06);
+}
+.cat-button.chosen,
+.cat-button[aria-pressed="true"] {
+  outline: 2px solid #a87858;
+  outline-offset: -3px;
 }
 .cat-button:hover:enabled {
   filter: brightness(1.025);
@@ -230,6 +232,44 @@ small {
     max(8px, env(safe-area-inset-bottom));
   border: 8px solid transparent;
   border-image: var(--cat-frame) 8 stretch;
+}
+.cat-dialog {
+  --ear-top-left: var(--cat-ear-cream-top-left);
+  --ear-top-middle: var(--cat-ear-cream-top-middle);
+  --ear-top-right: var(--cat-ear-cream-top-right);
+  --ear-left: var(--cat-ear-cream-left);
+  --ear-right: var(--cat-ear-cream-right);
+  --ear-bottom: var(--cat-ear-cream-bottom);
+  --ear-bottom-left: var(--cat-ear-cream-bottom-left);
+  --ear-bottom-middle: var(--cat-ear-cream-bottom-middle);
+  --ear-bottom-right: var(--cat-ear-cream-bottom-right);
+  --ear-fill: var(--cat-ear-cream-fill);
+  border: 0;
+  padding: max(64px, env(safe-area-inset-top)) 18px
+    max(28px, env(safe-area-inset-bottom));
+  background:
+    var(--ear-top-left) left top / 56px 70px no-repeat,
+    var(--ear-top-right) right top / 56px 70px no-repeat,
+    var(--ear-top-middle) center top / calc(100% - 112px) 70px no-repeat,
+    var(--ear-left) left 70px / 20px calc(100% - 98px) no-repeat,
+    var(--ear-right) right 70px / 20px calc(100% - 98px) no-repeat,
+    var(--ear-bottom-left) left bottom / 40px 40px no-repeat,
+    var(--ear-bottom-right) right bottom / 40px 40px no-repeat,
+    var(--ear-bottom-middle) center bottom / calc(100% - 80px) 40px no-repeat,
+    var(--ear-fill) center 70px / calc(100% - 40px) calc(100% - 98px) no-repeat;
+  image-rendering: pixelated;
+}
+.cat-dialog[data-theme="blue"] {
+  --ear-top-left: var(--cat-ear-blue-top-left);
+  --ear-top-middle: var(--cat-ear-blue-top-middle);
+  --ear-top-right: var(--cat-ear-blue-top-right);
+  --ear-left: var(--cat-ear-blue-left);
+  --ear-right: var(--cat-ear-blue-right);
+  --ear-bottom: var(--cat-ear-blue-bottom);
+  --ear-bottom-left: var(--cat-ear-blue-bottom-left);
+  --ear-bottom-middle: var(--cat-ear-blue-bottom-middle);
+  --ear-bottom-right: var(--cat-ear-blue-bottom-right);
+  --ear-fill: var(--cat-ear-blue-fill);
 }
 .panel-header {
   display: flex;
@@ -954,7 +994,7 @@ small {
   }
 }
 .main-dock .cat-button:before {
-  border-image-source: var(--cat-main-pill);
+  border-image-source: var(--cat-square);
 }
 .cat-button,
 .cat-chip,
@@ -1097,4 +1137,277 @@ small {
   .game-panel .game-score {
     display: none;
   }
+}
+
+/* CatUI pieces keep their authored caps; touch targets are independent. */
+.dock-action {
+  position: relative;
+  min-height: 62px;
+  min-width: 44px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.dock-action::before {
+  content: "";
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  top: 0;
+  left: calc(50% - 22px);
+  background: var(--cat-square) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  z-index: -1;
+}
+.dock-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  margin-bottom: 3px;
+}
+.care-menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.care-menu .cat-button {
+  min-height: 86px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.care-icon {
+  width: 40px;
+  height: 36px;
+  object-fit: contain;
+}
+.cat-button.nav-back::before,
+.cat-button.nav-next::before {
+  border-style: solid;
+  border-width: 0 20px;
+  border-image: var(--cat-arrow-next) 0 12 0 12 fill stretch;
+  background: none;
+}
+.cat-button.nav-back::before {
+  border-image-source: var(--cat-arrow-back);
+}
+.cat-button.nav-next,
+.cat-button.nav-back {
+  padding-left: 18px;
+  padding-right: 18px;
+}
+.cat-play-button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  min-height: 58px;
+  width: 163px;
+  max-width: 100%;
+  flex-shrink: 0;
+  align-self: center;
+}
+.cat-play-art {
+  display: block;
+  width: 163px;
+  height: 58px;
+  object-fit: contain;
+}
+.selected-game {
+  text-align: center;
+  font-weight: 600;
+}
+.readiness-reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pet-bubble {
+  position: absolute;
+  z-index: 65;
+  width: min(252px, calc(100% - 16px));
+  padding: 9px 10px;
+  border: 6px solid transparent;
+  border-image: var(--cat-speech-body) 4 fill stretch;
+  color: var(--ink);
+  text-align: center;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.pet-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -12px;
+  left: calc(var(--tail-x, 50%) - 7px);
+  width: 14px;
+  height: 8px;
+  background: var(--cat-speech-tail) center / 100% 100% no-repeat;
+}
+.pet-bubble[data-side="right"]::after,
+.pet-bubble[data-side="left"]::after {
+  display: block;
+  top: 12px;
+  bottom: auto;
+  left: -12px;
+  transform: rotate(90deg);
+}
+.pet-bubble[data-side="left"]::after {
+  left: auto;
+  right: -12px;
+  transform: rotate(-90deg);
+}
+.bubble-text {
+  white-space: pre-line;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.bubble-artwork {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.speech-emote {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.pet-bubble:not(.emote-only) .speech-emote {
+  width: 48px;
+  height: 48px;
+}
+.pet-bubble.emote-only {
+  width: auto;
+  border: 0;
+  padding: 0;
+}
+.pet-bubble.emote-only::after {
+  display: none;
+}
+.speech-accent {
+  font-size: 24px;
+}
+.bubble-controls {
+  pointer-events: auto;
+  margin-top: 4px;
+}
+.bubble-controls .cat-button {
+  min-width: 96px;
+}
+.room-stage[inert] > .pet-bubble {
+  display: none;
+}
+.game-care-pause {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+  width: min(100%, 360px);
+}
+.game-comment {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  flex-shrink: 0;
+  padding: 4px 8px;
+}
+.game-comment p {
+  flex: 1;
+  font-size: 12px;
+  white-space: pre-line;
+}
+.game-comment .speech-emote {
+  width: 44px;
+  height: 44px;
+}
+.need-meter {
+  position: relative;
+  height: 28px;
+  image-rendering: pixelated;
+}
+.need-meter::before {
+  content: "";
+  position: absolute;
+  inset: 4px 0 auto;
+  height: 19px;
+  border-style: solid;
+  border-width: 0 3px 0 26px;
+  border-image: var(--cat-status) 0 3 0 26 fill stretch;
+}
+.need {
+  grid-template-columns: 1fr auto;
+}
+.need > span {
+  grid-column: 1;
+  grid-row: 1;
+}
+.need > strong {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+}
+.need > .need-meter {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.need-meter meter {
+  appearance: none;
+  position: absolute;
+  left: 33px;
+  top: 10px;
+  width: calc(100% - 40px);
+  height: 7px;
+  border: 0;
+}
+.need-meter meter::-webkit-meter-bar {
+  border: 0;
+  border-radius: 0;
+  background: #ead9c6;
+}
+.need-meter meter::-webkit-meter-optimum-value,
+.need-meter meter::-webkit-meter-suboptimum-value,
+.need-meter meter::-webkit-meter-even-less-good-value {
+  background: #9db1a0;
+}
+.need-meter meter::-moz-meter-bar {
+  background: #9db1a0;
+}
+@media (max-height: 600px) {
+  .cat-dialog {
+    padding-top: 56px;
+    padding-bottom: 26px;
+  }
+  .cat-dialog .dialog-body {
+    gap: 6px;
+    padding-top: 5px;
+  }
+  .care-menu {
+    gap: 6px;
+  }
+  .care-menu .cat-button {
+    min-height: 70px;
+  }
+  .care-icon {
+    height: 28px;
+  }
+}
+
+.room-recovery {
+  pointer-events: auto;
+  padding: 8px;
+  background: #fff0d9;
+  border: 1px solid #b99573;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }

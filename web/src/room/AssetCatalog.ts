@@ -110,6 +110,42 @@ export class AssetCatalog {
       const key = find(choices);
       if (key) host.style.setProperty(variable, `url("${this.url(key)}")`);
     }
+    for (const name of [
+      "square",
+      "paw",
+      "arrow_back",
+      "arrow_next",
+      "cat_play",
+      "speech_body",
+      "speech_tail",
+      "history_frame",
+      ...["cream", "blue"].flatMap((color) =>
+        [
+          "top_left",
+          "top_middle",
+          "top_right",
+          "left",
+          "right",
+          "bottom",
+          "bottom_left",
+          "bottom_middle",
+          "bottom_right",
+          "fill",
+        ].map((part) => `ear_${color}_${part}`),
+      ),
+    ]) {
+      const key = `ui.${name}`;
+      if (this.has(key))
+        host.style.setProperty(
+          `--cat-${name.replaceAll("_", "-")}`,
+          `url("${this.url(key)}")`,
+        );
+    }
+  }
+
+  emote(name: string, className = "speech-emote"): HTMLImageElement | null {
+    const key = `emotes.${name}`;
+    return this.has(key) ? this.image(key, "Pochis Reaktion", className) : null;
   }
 
   objects(): Data[] {

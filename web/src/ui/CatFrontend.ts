@@ -24,6 +24,7 @@ import {
   type Data,
 } from "./model";
 import { VisibleReceipts } from "./VisibleReceipts";
+import { SpeechBubble } from "./SpeechBubble";
 
 const FOOD_NAMES: Record<string, string> = {
   dry_food: "Trockenfutter",
@@ -59,9 +60,10 @@ export class CatFrontend {
   private stage = element("main", "room-stage");
   private dock = element("nav", "main-dock");
   private stateLabel = element("small", "pet-state", "Wird geladen …");
-  private speech = button("", () => this.open("speech"), "speech-cue");
+  private speech: SpeechBubble;
   private activity = element("div", "activity-cue");
   private feedbackCue = element("div", "object-feedback-cue");
+  private recoveryCue = element("aside", "room-recovery");
   private durability = element(
     "aside",
     "durability",
@@ -71,7 +73,7 @@ export class CatFrontend {
   private dialog = element("section", "cat-dialog");
   private body = element("div", "dialog-body");
   private title = element("h2");
-  private back = button("Zurück", () => this.goBack());
+  private back = button("Zurück", () => this.goBack(), "cat-button nav-back");
   private scene: PortraitRoom;
   private game: GamePanel;
   private snapshot: CatView | null = null;
@@ -95,6 +97,9 @@ export class CatFrontend {
   private drag: { cancel(): void } | null = null;
   private visibleReceipts = new VisibleReceipts();
   private nativeBoundary = new AbortController();
+  private presentationModal: boolean | null = null;
+  private chosenGame = "tic_tac_toe";
+  private waitingForCareEpisode: string | null = null;
 
   constructor(
     private host: HTMLElement,
@@ -109,13 +114,18 @@ export class CatFrontend {
       button("Status", () => this.open("status"), "cat-chip status-chip"),
     );
     this.dock.setAttribute("aria-label", "Hauptaktionen");
-    for (const [label, page] of [
-      ["Pflegen", "care"],
-      ["Spielen", "play"],
-      ["Plaudern", "social"],
-      ["Mehr", "more"],
+    for (const [label, page, key] of [
+      ["Pflegen", "care", "ui.paw"],
+      ["Spielen", "play", "room.mouse"],
+      ["Plaudern", "social", "ui.speech"],
+      ["Mehr", "more", "ui.paw"],
     ]) {
-      this.dock.append(button(label ?? "", () => this.open(page ?? "more")));
+      const action = button("", () => this.open(page ?? "more"), "dock-action");
+      action.append(
+        assets.image(key ?? "ui.paw", "", "dock-icon"),
+        element("span", "", label),
+      );
+      this.dock.append(action);
     }
     this.dialog.hidden = true;
     this.dialog.setAttribute("role", "dialog");
@@ -128,23 +138,28 @@ export class CatFrontend {
       button("Schließen", () => this.close()),
     );
     this.dialog.append(dialogHeader, this.body);
-    this.speech.hidden = true;
-    this.speech.setAttribute("aria-live", "polite");
+    this.speech = new SpeechBubble(this.stage, assets, this.command);
     this.activity.hidden = true;
     this.notice.hidden = true;
     this.notice.setAttribute("role", "status");
     this.durability.setAttribute("role", "status");
     this.feedbackCue.hidden = true;
     this.feedbackCue.setAttribute("aria-live", "polite");
+    this.recoveryCue.hidden = true;
     const overlays = element("div", "room-overlays");
-    overlays.append(this.speech, this.activity, this.feedbackCue, this.notice);
+    overlays.append(
+      this.recoveryCue,
+      this.activity,
+      this.feedbackCue,
+      this.notice,
+    );
     this.stage.append(overlays);
     for (const event of ["contextmenu", "dragstart", "selectstart"]) {
       this.stage.addEventListener(event, (event) => event.preventDefault(), {
         signal: this.nativeBoundary.signal,
       });
     }
-    this.game = new GamePanel(assets, this.command);
+    this.game = new GamePanel(assets, this.command, () => this.open("care"));
     this.shell.append(
       this.header,
       this.wish,
@@ -165,6 +180,13 @@ export class CatFrontend {
       error: (message) => this.message(message),
       visible: (view, targetVisible, renderedClip) =>
         this.presentationVisible(view, targetVisible, renderedClip),
+      bounds: (bounds) => this.speech.position(bounds),
+    });
+    this.shell.addEventListener("pointerdown", this.userInput, {
+      signal: this.nativeBoundary.signal,
+    });
+    this.shell.addEventListener("keydown", this.userInput, {
+      signal: this.nativeBoundary.signal,
     });
     document.addEventListener("keydown", this.key);
     document.addEventListener("visibilitychange", this.visibility);
@@ -186,6 +208,7 @@ export class CatFrontend {
       "item_inspected",
       "object_feedback_ack",
       "play_unit_complete",
+      "frontend_activity",
     ];
     if (
       this.busy &&
@@ -202,7 +225,10 @@ export class CatFrontend {
         name,
         JSON.parse(JSON.stringify(args)) as JsonObject,
       );
-      this.lastResult = record(reply.result);
+      if (!background) this.lastResult = record(reply.result);
+      const result = record(reply.result);
+      if (result.accepted === false && wording(result.text))
+        this.message(wording(result.text));
       return reply;
     } catch (error) {
       this.message(
@@ -223,8 +249,16 @@ export class CatFrontend {
     const gameWasOpen = !this.game.element.hidden;
     this.snapshot = view;
     this.scene.update(view);
-    this.game.updateSpeech(view.speech);
-    this.game.update(view.game, view.pet.sleeping);
+    this.game.updateSpeech(
+      view.speech,
+      view.presentation.expression,
+      view.presentation.expression_id,
+    );
+    this.game.update(view.game, view.pet.sleeping, record(view).readiness);
+    if (this.waitingForCareEpisode && !view.room.episode_id && !this.panel) {
+      this.waitingForCareEpisode = null;
+      this.game.returnFromCare();
+    }
     this.stateLabel.textContent = view.pet.sleeping
       ? "Pochi schläft"
       : view.room.moving
@@ -236,9 +270,25 @@ export class CatFrontend {
       ? this.wishTitle(selected)
       : "Gerade kein neuer Wunsch";
     this.wish.disabled = !wishes.length;
-    this.speech.hidden = !view.speech.active || !view.speech.text;
-    this.speech.textContent = textPages(view.speech.text, 86)[0] ?? "";
+    this.speech.update(
+      view.speech,
+      view.presentation.expression,
+      view.presentation.expression_id,
+    );
     const feedback = record(view.presentation.feedback);
+    const migration = record(record(view.room).migration);
+    const recoveryRequired = migration.phase === "recovery_required";
+    if (recoveryRequired && this.recoveryCue.hidden) {
+      this.recoveryCue.replaceChildren(
+        paragraph(
+          "Pochis bisherige Position braucht einen sicheren Bodenplatz. Nur die Position wird angepasst; dein gesamter Fortschritt bleibt erhalten.",
+        ),
+        button("Pochi sicher auf den Boden setzen", () => {
+          void this.command("room_recover", {});
+        }),
+      );
+    }
+    this.recoveryCue.hidden = !recoveryRequired;
     this.feedbackCue.textContent = wording(feedback.text);
     this.feedbackCue.hidden = !this.feedbackCue.textContent;
     if (view.speech.id !== this.speechId) {
@@ -267,7 +317,7 @@ export class CatFrontend {
     const eventId = wording(result.event_id);
     if (this.resultNotices.shouldNotify(eventId)) {
       const text = wording(result.text) || wording(result.selected_text);
-      if (text && !view.speech.active) this.message(text);
+      if (text) this.message(text);
     }
     this.renderDurability(view);
     this.syncModal();
@@ -360,10 +410,15 @@ export class CatFrontend {
       ?.focus({ preventScroll: true });
   }
 
-  private close(): void {
+  private close(returnToGame = true): void {
     this.panel = "";
     this.history = [];
     this.dialog.hidden = true;
+    if (
+      returnToGame &&
+      !(this.waitingForCareEpisode && this.snapshot?.room.episode_id)
+    )
+      this.game.returnFromCare();
     this.syncModal();
     if (this.game.element.hidden) this.restoreFocus();
   }
@@ -391,6 +446,18 @@ export class CatFrontend {
     this.scene.setEnabled(
       !modal && this.snapshot?.durability.phase === "ready",
     );
+    this.speech.setEnabled(
+      !modal && this.snapshot?.durability.phase === "ready",
+    );
+    if (
+      modal !== this.presentationModal &&
+      this.snapshot?.durability.phase === "ready"
+    ) {
+      this.presentationModal = modal;
+      void this.command("frontend_activity", {
+        kind: modal ? "presentation_pause" : "presentation_resume",
+      });
+    }
     this.dialog.inert = !this.game.element.hidden;
     if (!this.game.element.hidden) {
       this.panel = "";
@@ -458,6 +525,10 @@ export class CatFrontend {
 
   private visibility = (): void => {
     this.visibleReceipts.reset();
+    if (!document.hidden) {
+      this.presentationModal = null;
+      this.syncModal();
+    }
   };
 
   private action(
@@ -468,27 +539,41 @@ export class CatFrontend {
   ): HTMLButtonElement {
     return button(label, () => {
       void this.command(name, args).then((reply) => {
-        if (reply && !stay) this.close();
+        if (reply && !stay && record(reply.result).accepted !== false) {
+          const episode = this.snapshot?.room.episode_id;
+          if (this.game.caring && episode) {
+            this.waitingForCareEpisode = episode;
+            this.close(false);
+          } else this.close();
+        }
       });
     });
   }
 
   private menu(label: string, panel: string): HTMLButtonElement {
-    return button(label, () => this.open(panel));
+    return button(label, () => this.open(panel), "cat-button menu-link");
   }
 
   private paginate(count: number, size: number): HTMLElement {
     const max = Math.max(0, Math.ceil(count / size) - 1);
     this.page = Math.min(this.page, max);
     const nav = element("nav", "pager");
-    const previous = button("Zurück", () => {
-      this.page--;
-      this.renderPanel();
-    });
-    const next = button("Weiter", () => {
-      this.page++;
-      this.renderPanel();
-    });
+    const previous = button(
+      "Zurück",
+      () => {
+        this.page--;
+        this.renderPanel();
+      },
+      "cat-button nav-back",
+    );
+    const next = button(
+      "Weiter",
+      () => {
+        this.page++;
+        this.renderPanel();
+      },
+      "cat-button nav-next",
+    );
     previous.disabled = this.page <= 0;
     next.disabled = this.page >= max;
     nav.hidden = count <= size;
@@ -509,6 +594,12 @@ export class CatFrontend {
         : undefined;
     this.body.replaceChildren();
     this.body.className = `dialog-body page-${this.panel}`;
+    this.dialog.dataset.page = this.panel;
+    this.dialog.dataset.theme = ["settings", "credits", "forecast"].includes(
+      this.panel,
+    )
+      ? "blue"
+      : "cream";
     this.back.hidden = !this.history.length;
     const titles: Record<string, string> = {
       status: "Wie geht es Pochi?",
@@ -546,13 +637,7 @@ export class CatFrontend {
         this.moodletsPanel(view);
         break;
       case "care":
-        this.body.append(
-          this.menu("Futter auswählen", "food"),
-          this.menu("Wasser", "water"),
-          this.menu("Bett", "bed"),
-          this.action("Streicheln", "care", { action: "pet" }),
-          this.action("Bürsten", "care", { action: "groom" }),
-        );
+        this.carePanel();
         break;
       case "cat":
         this.body.append(
@@ -642,6 +727,9 @@ export class CatFrontend {
         this.body.append(
           paragraph("Katzen und CatUI: ToffeeCraft."),
           paragraph("Spielkarten: Kenney Playing Cards (CC0)."),
+          paragraph(
+            "Reaktionsblasen: Kenney Emote Pack (CC0), unverändert aus Aiko.",
+          ),
           paragraph("Neue Minispielgrafiken: für MagicalHandyCats erstellt."),
           this.link("ToffeeCraft", "https://toffeecraft.itch.io/"),
           this.link("Kenney", "https://kenney.nl/"),
@@ -686,9 +774,11 @@ export class CatFrontend {
       meter.max = 100;
       meter.value = value;
       meter.setAttribute("aria-label", label);
+      const gauge = element("div", "need-meter");
+      gauge.append(meter);
       entry.append(
         element("span", "", label),
-        meter,
+        gauge,
         element("strong", "", `${Math.round(value)} / 100`),
       );
       grid.append(entry);
@@ -878,10 +968,19 @@ export class CatFrontend {
   }
 
   private playPanel(view: CatView): void {
-    this.body.append(
+    if (view.game) {
+      this.body.append(
+        paragraph("Deine Partie wartet weiter auf dich."),
+        button("Zur gespeicherten Partie", () => this.close()),
+      );
+      return;
+    }
+    const physical = element("div", "action-row");
+    physical.append(
       this.menu("Spielmaus", "mouse"),
       this.menu("Katzenbaum & Ebenen", "tree"),
     );
+    this.body.append(physical);
     if (view.pet.sleeping) {
       this.body.append(
         paragraph("Pochi schläft. Wecke sie zuerst bewusst auf."),
@@ -889,9 +988,75 @@ export class CatFrontend {
       );
       return;
     }
+    const readiness = record(record(view).readiness);
+    const ready = readiness.ready !== false;
+    if (!ready) {
+      const needs = element("div", "readiness-reasons");
+      needs.append(
+        paragraph(
+          "Pochi braucht erst etwas Pflege, bevor ihr ein Minispiel beginnt.",
+        ),
+      );
+      for (const reason of values(readiness.reasons))
+        needs.append(paragraph(wording(record(reason).text)));
+      needs.append(this.menu("Pochi versorgen", "care"));
+      this.body.append(needs);
+      return;
+    }
     const grid = element("div", "game-menu");
-    for (const [id, label] of Object.entries(GAME_LABELS))
-      grid.append(this.action(label, "game_open", { game_id: id }));
+    for (const [id, label] of Object.entries(GAME_LABELS)) {
+      const select = button(
+        label,
+        () => {
+          this.chosenGame = id;
+          this.renderPanel();
+        },
+        "cat-button game-select",
+      );
+      select.setAttribute("aria-pressed", String(this.chosenGame === id));
+      grid.append(select);
+    }
+    const play = button(
+      "",
+      () => {
+        void this.command("game_open", { game_id: this.chosenGame }).then(
+          (reply) => {
+            if (
+              reply &&
+              reply.result &&
+              record(reply.result).accepted !== false
+            )
+              this.close();
+          },
+        );
+      },
+      "cat-play-button",
+    );
+    play.setAttribute("aria-label", "Spielen starten");
+    play.append(this.assets.image("ui.cat_play", "", "cat-play-art"));
+    this.body.append(
+      grid,
+      paragraph(GAME_LABELS[this.chosenGame] ?? "Spielen", "selected-game"),
+      play,
+    );
+  }
+
+  private carePanel(): void {
+    const grid = element("div", "care-menu");
+    for (const [label, page, art] of [
+      ["Futter auswählen", "food", "room.food"],
+      ["Wasser", "water", "room.water"],
+      ["Bett", "bed", "room.bed"],
+    ]) {
+      const action = this.menu(label ?? "", page ?? "care");
+      action.prepend(this.assets.image(art ?? "room.food", "", "care-icon"));
+      grid.append(action);
+    }
+    const pet = this.action("Streicheln", "care", { action: "pet" });
+    pet.prepend(this.assets.image("ui.paw", "", "care-icon"));
+    const brush = this.action("Bürsten", "care", { action: "groom" });
+    brush.prepend(this.assets.image("room.brush", "", "care-icon"));
+    grid.append(pet, brush);
     this.body.append(grid);
   }
 
@@ -921,7 +1086,8 @@ export class CatFrontend {
         item.id.startsWith("tree_") &&
         !["tree_entry", "tree_step", "tree_play"].includes(item.id),
     );
-    for (const support of pageItems(supports, this.page, 3)) {
+    const visibleSupports = pageItems(supports, this.page, 3);
+    for (const support of visibleSupports) {
       const go = this.action(
         support.label || "Auf eine Ebene gehen",
         "station_start",
@@ -930,6 +1096,17 @@ export class CatFrontend {
       go.disabled = !support.available;
       this.body.append(go);
     }
+    if (
+      visibleSupports.some(
+        (support) => support.unavailable_reason === "native_jump_clearance",
+      )
+    )
+      this.body.append(
+        paragraph(
+          "Die ausgegrauten Ebenen haben zu wenig Platz für Pochis vollständige Sprungpose.",
+          "support-unavailable",
+        ),
+      );
     this.body.append(this.paginate(supports.length, 3));
     if (view.room.support_id.startsWith("tree_"))
       this.body.append(
@@ -1383,6 +1560,16 @@ export class CatFrontend {
       event.preventDefault();
       first?.focus();
     }
+  };
+
+  private userInput = (event: Event): void => {
+    if (this.snapshot?.durability.phase !== "ready") return;
+    if (
+      event instanceof KeyboardEvent &&
+      !["Enter", " ", "ArrowLeft", "ArrowRight"].includes(event.key)
+    )
+      return;
+    void this.command("frontend_activity", { kind: "input" });
   };
 
   private message(text: string): void {

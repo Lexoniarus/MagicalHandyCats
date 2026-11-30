@@ -20,6 +20,9 @@ COMMANDS = ROOM_COMMANDS | frozenset({
     "play_start",
     "play_unit_complete",
     "game_wake",
+    "game_resume",
+    "frontend_activity",
+    "room_recover",
     "room_variant",
     "item_inspected",
     "item_consume",
@@ -33,7 +36,7 @@ COMMANDS = ROOM_COMMANDS | frozenset({
     "object_feedback_ack",
 })
 READS = frozenset({"snapshot", "forecast", "reconcile"})
-STREAMS = frozenset({"tick", "object_drag_move"})
+STREAMS = frozenset({"tick", "object_drag_move", "frontend_activity"})
 
 
 class BrowserEndpoint:
