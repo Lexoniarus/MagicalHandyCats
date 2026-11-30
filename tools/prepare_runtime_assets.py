@@ -48,6 +48,7 @@ UI_PARTS = {
     "secondary_button": [0, 736, 48, 752],
     "dialog": [111, 818, 209, 879],
     "square": [0, 256, 16, 272],
+    "gear": [80, 528, 96, 544],
     "paw": [327, 153, 362, 183],
     "arrow_back": [272, 708, 320, 732],
     "arrow_next": [336, 708, 384, 732],
@@ -101,6 +102,23 @@ CLIPS = {
     "dead_2": ("Dead2", 5, 160, 58, "neutral_rest_settle"),
     "dead": ("Dead", 1, 0, 64, "excluded_no_needed_use"),
 }
+
+SPEECH_BODY_COMPOSITION: dict[str, Any] = {
+    "operation": "tile_original_strip",
+    "bodyCrop": [215, 663, 247, 679],
+    "stripCrop": [219, 678, 238, 679],
+    "destination": [4, 15, 29, 16],
+    "preserveOutsideDestination": True,
+}
+
+
+def assemble_speech_body(source: Any) -> Any:
+    """Close the source's baked tail notch using its intact original outline."""
+    body = source.crop(tuple(SPEECH_BODY_COMPOSITION["bodyCrop"]))
+    strip = source.crop(tuple(SPEECH_BODY_COMPOSITION["stripCrop"]))
+    for x in range(4, 29, strip.width):
+        body.paste(strip.crop((0, 0, min(strip.width, 29 - x), 1)), (x, 15))
+    return body
 
 
 def digest(path: Path) -> str:
@@ -176,13 +194,31 @@ class RuntimeAssetBuilder:
                 crop,
             )
         for name, crop in UI_PARTS.items():
+            selected = (
+                assemble_speech_body(images["ui"])
+                if name == "speech_body"
+                else images["ui"].crop(tuple(crop))
+            )
             self.export(
                 f"ui.{name}",
-                images["ui"].crop(tuple(crop)),
+                selected,
                 f"ui/{name}.png",
                 "ui",
                 crop,
             )
+            if name == "speech_body":
+                row = self.assets["ui.speech_body"]
+                row["sourceComposition"] = SPEECH_BODY_COMPOSITION
+                receipt = json.loads(
+                    (ROOT / "web/assets/cat-ui-composition.json").read_text(
+                        encoding="utf-8"
+                    )
+                )
+                if (
+                    row["sha256"] != receipt["sha256"]
+                    or row["sourceComposition"] != receipt["sourceComposition"]
+                ):
+                    raise ValueError("Original speech outline composition changed")
         for name, source, crop in (
             ("dry_food", "room", [528, 554, 561, 597]),
             ("wet_food", "catfood", [0, 0, 32, 32]),

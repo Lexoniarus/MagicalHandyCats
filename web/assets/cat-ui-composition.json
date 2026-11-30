@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "asset": "ui.speech_body",
+  "sha256": "2b992f475c35e50fac720dd67e85413595f2a431a31569600832b070616d37d0",
+  "sourceComposition": {
+    "operation": "tile_original_strip",
+    "bodyCrop": [
+      215,
+      663,
+      247,
+      679
+    ],
+    "stripCrop": [
+      219,
+      678,
+      238,
+      679
+    ],
+    "destination": [
+      4,
+      15,
+      29,
+      16
+    ],
+    "preserveOutsideDestination": true
+  }
+}

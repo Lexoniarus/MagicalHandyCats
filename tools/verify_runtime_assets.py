@@ -22,6 +22,9 @@ def verify(directory: Path) -> int:
     emotes = json.loads(
         (root / "web/assets/emotes/provenance.json").read_text(encoding="utf-8")
     )
+    speech_body = json.loads(
+        (root / "web/assets/cat-ui-composition.json").read_text(encoding="utf-8")
+    )
     for identity, row in manifest["assets"].items():
         relative = PurePosixPath(row["url"])
         if (
@@ -41,6 +44,11 @@ def verify(directory: Path) -> int:
             raise ValueError(f"Runtime PNG dimensions changed: {identity}")
         if hashlib.sha256(data).hexdigest() != row["sha256"]:
             raise ValueError(f"Runtime image hash changed: {identity}")
+        if identity == "ui.speech_body" and (
+            row["sha256"] != speech_body["sha256"]
+            or row.get("sourceComposition") != speech_body["sourceComposition"]
+        ):
+            raise ValueError("Speech outline differs from original pixel assembly")
         if identity.startswith(("games.", "cards.")):
             source = row.get("sourceRelativePath", "")
             expected = (

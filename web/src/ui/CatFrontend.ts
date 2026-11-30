@@ -120,7 +120,7 @@ export class CatFrontend {
       ["Pflegen", "care", "ui.paw"],
       ["Spielen", "play", "room.mouse"],
       ["Plaudern", "social", "ui.speech"],
-      ["Mehr", "more", "ui.paw"],
+      ["Mehr", "more", "ui.gear"],
     ]) {
       const action = button("", () => this.open(page ?? "more"), "dock-action");
       action.append(
@@ -330,7 +330,7 @@ export class CatFrontend {
     const eventId = wording(result.event_id);
     if (this.resultNotices.shouldNotify(eventId)) {
       const text = wording(result.text) || wording(result.selected_text);
-      if (text) this.message(text);
+      if (text && text !== view.speech.text) this.message(text);
     }
     this.renderDurability(view);
     this.syncModal();
