@@ -41,6 +41,37 @@ test('a writer keeps its browser lock while a delayed flush could still run',asy
   } finally {if(original)Object.defineProperty(globalThis,'navigator',original);else delete globalThis.navigator;}
 });
 
+test('explicit writer release waits for the browser lock callback to exit',async()=>{
+  const original=Object.getOwnPropertyDescriptor(globalThis,'navigator');
+  let occupied=false;
+  let finishRelease;
+  Object.defineProperty(globalThis,'navigator',{value:{locks:{request:async(_name,_options,callback)=>{
+    if(occupied)return callback(null);
+    occupied=true;
+    try {
+      await callback({name:'mhc:writer'});
+      await new Promise(resolve=>{finishRelease=resolve;});
+    } finally {occupied=false;}
+  }}},configurable:true});
+  try {
+    const first=new WriterLease();
+    await first.acquire();
+    let released=false;
+    const done=first.release().then(()=>{released=true;});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(first.held,false);
+    assert.equal(occupied,true);
+    assert.equal(released,false);
+    await assert.rejects(first.assertHeld(),/nicht mehr gesperrt/);
+    await assert.rejects(new WriterLease().acquire(),/anderen Fenster/);
+    finishRelease();
+    await done;
+    assert.equal(occupied,false);
+    assert.equal(released,true);
+    await first.release();
+  } finally {if(original)Object.defineProperty(globalThis,'navigator',original);else delete globalThis.navigator;}
+});
+
 const protocolSource=readFileSync(new URL('../src/platforms/browser/WorkerRequest.ts',import.meta.url),'utf8');
 const {toBackendRequest}=await import(`data:text/javascript;base64,${Buffer.from(stripTypeScriptTypes(protocolSource,{mode:'transform'})).toString('base64')}`);
 test('worker initialization strips browser-only inputs from the Python snapshot request',()=>{
