@@ -1,11 +1,36 @@
-# Current delivery status
+# Delivery provenance
 
 This record distinguishes committed source, the pinned complete game package,
-CI publication and the actual HTTPS build. Latest investigation:
-November 30, 2026, 10:09 UTC. A successful pull-request check does not run the
-push-only browser/deployment stages and must not be described as a published build.
+CI publication and the actual HTTPS build. A successful pull-request check does
+not run the push-only browser/deployment stages and must not be described as a
+published build.
 
-## Publication gap found
+## Current candidate identity
+
+- Source: `108f4829b0ccad4e3b586f45f95df7346ca3389d`.
+- [Complete package and publication evidence](https://github.com/Lexoniarus/MagicalHandyCats/releases/tag/cat-test-108f4829b0cc).
+- Archive: `mhc-test-108f4829b0cc.zip`.
+- SHA-256: `b559fadfb0efdb10c070ed3a136b7c71b0acab970d5b22d8e5b77cde9a924102`.
+- Package ID: `7d30bcb2b862a9f8590487e8ff01b8d82bc6ea9203e33bc1cd584b77c01364e2`.
+- Branch: `feature/cat-portrait-pwa`; [PR #5](https://github.com/Lexoniarus/MagicalHandyCats/pull/5).
+- Backend increment: `2641506`; direct contact and queued user actions: `646e948`;
+  animation/everyday/delivery documentation: `108f482`.
+- Local checks: 802 Python tests; Ruff, strict Mypy (301 sources), Pyright;
+  TypeScript, 47 Node tests and the complete production build passed.
+- Browser roster: 26 discovered cases across Chromium phone and WebKit iPad.
+  Discovery is not an execution result.
+
+The associated release notes hold the actual push-run result, descriptor commit,
+live metadata comparison and verification time after publication. Check that
+record rather than inferring deployment from this static candidate identity.
+On the server, `build.json` and `package-manifest.json` must identify this same
+source/package before it can be reported live. The release descriptor is kept
+in a subsequent commit because it references this already built source commit.
+
+## Publication gap found before this candidate
+
+Investigation checkpoint: November 30, 2026, 10:09 UTC. The following observations
+describe the predecessor and the reason for the recovery increment.
 
 - Verified live URL: https://lexoniarus.github.io/MagicalHandyCats/.
 - Live `build.json` source:
@@ -25,9 +50,9 @@ The failed candidate is not a cache-only explanation for missing changes: the
 server itself still supplies the older build. The PR description also contained
 an older candidate identity and needs replacement with the actual final receipt.
 
-## Recovery increment
+## Recovery increment scope
 
-Reviewed implementation is being committed in separate cohesive changes:
+Reviewed implementation is separated into cohesive changes:
 
 1. Durable need requests, idle emotes, quiet-period restoration and deliberate
    contact replacing incidental speech.
@@ -37,8 +62,9 @@ Reviewed implementation is being committed in separate cohesive changes:
 4. A clean complete source-pinned package and descriptor, followed by actual
    push browser tests, deployment and verification of live metadata.
 
-The final source/package/hash and run results will replace this recovery status
-after verification. Until then, do not claim that the recovery increment is live.
+Use the release's verified result to distinguish candidate, failed checks and
+successful publication. Do not claim this increment live while its checks or
+server identity comparison remain outstanding.
 
 ## Explicitly planned, not implemented by this increment
 
