@@ -26,6 +26,7 @@ import {
 import { VisibleReceipts } from "./VisibleReceipts";
 import { SpeechBubble } from "./SpeechBubble";
 import { InputActivity } from "./InputActivity";
+import { UpdateControls, type UpdateSource } from "./UpdateControls";
 
 const FOOD_NAMES: Record<string, string> = {
   dry_food: "Trockenfutter",
@@ -102,12 +103,17 @@ export class CatFrontend {
   private chosenGame = "tic_tac_toe";
   private waitingForCareEpisode: string | null = null;
   private inputActivity = new InputActivity();
+  private updateControls?: UpdateControls;
+  private sceneInitialized = false;
+  private destroyed = false;
 
   constructor(
     private host: HTMLElement,
     private client: CatRoomClient,
     private assets: AssetCatalog,
+    updates?: UpdateSource,
   ) {
+    if (updates) this.updateControls = new UpdateControls(updates);
     assets.configureChrome(this.shell);
     const brand = element("div", "app-brand");
     brand.append(element("strong", "", "MagicalHandyCats"), this.stateLabel);
@@ -204,6 +210,12 @@ export class CatFrontend {
       },
       { signal: this.nativeBoundary.signal },
     );
+    this.observeInput(this.shell);
+    document.addEventListener("keydown", this.key);
+    document.addEventListener("visibilitychange", this.visibility);
+  }
+
+  observeInput(surface: HTMLElement): void {
     for (const type of [
       "pointerdown",
       "pointerup",
@@ -217,16 +229,19 @@ export class CatFrontend {
       "compositionupdate",
       "compositionend",
     ])
-      this.shell.addEventListener(type, this.userInput, {
+      surface.addEventListener(type, this.userInput, {
         signal: this.nativeBoundary.signal,
         passive: true,
       });
-    document.addEventListener("keydown", this.key);
-    document.addEventListener("visibilitychange", this.visibility);
   }
 
   async initialize(): Promise<void> {
     await this.scene.initialize();
+    this.sceneInitialized = true;
+    if (this.destroyed) {
+      this.scene.destroy();
+      return;
+    }
     this.unsubscribe = this.client.subscribe((view) => this.update(view));
   }
 
@@ -625,9 +640,12 @@ export class CatFrontend {
     this.body.replaceChildren();
     this.body.className = `dialog-body page-${this.panel}`;
     this.dialog.dataset.page = this.panel;
-    this.dialog.dataset.theme = ["settings", "credits", "forecast"].includes(
-      this.panel,
-    )
+    this.dialog.dataset.theme = [
+      "settings",
+      "updates",
+      "credits",
+      "forecast",
+    ].includes(this.panel)
       ? "blue"
       : "cream";
     this.back.hidden = !this.history.length;
@@ -645,6 +663,7 @@ export class CatFrontend {
       social: "Witze und Wissen",
       more: "Mehr mit Pochi",
       settings: "Einstellungen",
+      updates: "App-Version und Updates",
       items: "Gegenstände",
       item: "Gegenstand",
       moodlets: "Was Pochi beschäftigt",
@@ -738,6 +757,9 @@ export class CatFrontend {
       }
       case "settings":
         this.settingsPanel(view);
+        break;
+      case "updates":
+        if (this.updateControls) this.body.append(this.updateControls.element);
         break;
       case "items":
         this.itemsPanel(view);
@@ -1178,6 +1200,8 @@ export class CatFrontend {
   }
 
   private settingsPanel(view: CatView): void {
+    if (this.updateControls)
+      this.body.append(this.menu("App-Version und Updates", "updates"));
     for (const [key, label] of [
       ["auto_walk", "Selbstständig herumlaufen"],
       ["auto_routine", "Eigene Routinen"],
@@ -1631,9 +1655,12 @@ export class CatFrontend {
   }
 
   destroy(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
     this.unsubscribe?.();
+    this.updateControls?.destroy();
     this.drag?.cancel();
-    this.scene.destroy();
+    if (this.sceneInitialized) this.scene.destroy();
     this.game.destroy();
     document.removeEventListener("keydown", this.key);
     this.nativeBoundary.abort();
