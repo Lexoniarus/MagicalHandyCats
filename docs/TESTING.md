@@ -1,4 +1,4 @@
-# Backend testing
+# Verification
 
 Runtime requirements pin pyjokes 0.8.3 and astronomy-engine 2.1.19 from the
 source baseline; other backend code uses the Python standard library.
@@ -41,11 +41,16 @@ Source hashes and exclusions are documented in
 [CORE_TRANSFER.md](CORE_TRANSFER.md) and UPSTREAM_PROVENANCE.json.
 
 GitHub Actions runs the same checker under Python 3.11 and 3.13.
-The workflow checks source only; it neither builds a public PWA nor deploys
-anything.
+The web job checks TypeScript and deterministic frontend/queue tests. When a
+reviewed `.cat-release.json` is present, it verifies the complete distribution,
+compiles the corresponding source and runs actual Chromium and WebKit sessions
+against an isolated CI HTTP fixture. Only the verified complete package is
+eligible for Pages deployment. No local application server is started by the
+development workflow.
 
-Actual phone, visual, animation playback and listening acceptance are still
-pending. No renderer or timed Pochi playback is present in this backend stage.
+Physical iPad/smartphone acceptance, Safari installation behavior, touch feel and
+animation contact remain distinct from emulated browser evidence. See
+[PWA_DELIVERY.md](PWA_DELIVERY.md) for the manual checklist and evidence location.
 
 ## Functional completion coverage
 
@@ -66,3 +71,29 @@ Hygiene coverage includes pure grooming decisions, refusal and repeat behavior,
 six-need time/mood/exposure, legacy JSON, real schema-seven upgrades, backup and
 rollback, malformed saved values and exactly-once save retries. See
 [HYGIENE.md](HYGIENE.md) for the behavior and compatibility contract.
+
+## Portrait and durable browser coverage
+
+Tests exercise seven-need migration, finite identified portions, common intake
+cooldowns, coarse/fine offline equivalence, obstacle-aware navigation, every
+released elevated support and its return, safe furniture changes, item custody
+and inspection. Browser endpoint tests cover station contact, pre-contact
+cancellation, exact command-result recovery and failure without repeated effects.
+Private game recovery tests cover all six owners, hidden data, partial phases,
+full history, reward budgets and malformed/incompatible checkpoints.
+
+The isolated worker-queue tests inject failed browser flushes and verify that
+later mutations and provider jobs remain blocked until retry succeeds. Frontend
+tests verify retained input drafts, hidden-information presentation, visible
+acknowledgments, localized status and stable menu nodes under live state ticks.
+
+```powershell
+cd web
+npm ci --ignore-scripts
+npm run check
+npm test
+```
+
+Playwright runs in CI with actual packaged Pyodide, SQLite, Pixi and selected
+runtime assets. Its screenshots are retained as `cat-browser-evidence` artifacts.
+Passing a geometry or pure presentation test does not establish visual acceptance.

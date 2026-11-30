@@ -11,3 +11,5 @@
 *.mp3 binary
 *.ogg binary
 *.wav binary
+# Preserve third-party notice bytes, including their source line endings.
+/licenses/npm/*.txt -text

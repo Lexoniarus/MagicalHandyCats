@@ -1,6 +1,9 @@
 # Shared Room backend parity
 
-Status: implemented and verified headlessly on November 29, 2026.
+Original backend parity checkpoint: November 29, 2026.
+The portrait PWA now extends this checkpoint with seven needs, physical room
+adapters and durable minigame recovery. See [PWA_DELIVERY.md](PWA_DELIVERY.md)
+and [BROWSER_BINDINGS.md](BROWSER_BINDINGS.md) for the current browser contract.
 Source: Shared Room PWA commit
 `172309c77f2d71f99970aade8c47f2c345a8bb1e`.
 
@@ -8,7 +11,7 @@ This stage completes the functional backend composition. Hygiene has since been
 added as a sixth need; see [HYGIENE.md](HYGIENE.md).
 The original domain/application owners perform calculations and effects. The
 new host does not recreate a smaller pet simulation. This is a Python backend,
-without a running server, browser worker, visible room or PWA package.
+independent of the browser. The current browser composes these same owners.
 
 ## Functional coverage
 
@@ -46,7 +49,7 @@ from magical_handy_cats.host.session import CatSession
 
 session = CatSession.open(Path("local-data/cat.sqlite3"))
 session.perform_care("pet")
-session.perform_care("feed", food_id="apple")
+session.perform_care("feed", food_id="dry_food")
 session.open_game("rock_paper_scissors")
 session.game_action("choose", "rock")
 # The application owning this session calls tick() from its foreground loop.
@@ -58,8 +61,8 @@ session.close()
 
 Available game IDs are `rock_paper_scissors`, `tic_tac_toe`, `blackjack`,
 `connect_four`, `mastermind` and `quiz`. Actions are validated against the active
-game. Scores and unfinished attempts are transient, as in the source. Completed
-round evidence and pet effects are durable. Quiz credits complete ten-question
+game. Scores and unfinished attempts now have private versioned recovery
+checkpoints. Completed round evidence and pet effects are durable. Quiz credits complete ten-question
 rounds through its original coordinator; closing does not award them again.
 
 Use `speech_snapshot()`, `acknowledge_speech(id)` and `next_speech()` for the
@@ -75,7 +78,7 @@ unknown or repeated receipts cannot award another completion.
 
 `settings_snapshot()` and `update_settings(...)` expose `auto_routine`,
 `auto_walk`, `spontaneous_talk`, `online_social` and `zodiac_sign`. The first three
-are backend preferences; walking still needs the future spatial adapter.
+are backend preferences; walking now uses the measured portrait spatial adapter.
 Fresh sessions keep automatic routine disabled. Enabling it selects the source
 room's fixed 23:00–08:00 profile, pending a separate cat routine design.
 
@@ -90,7 +93,7 @@ provider availability is not asserted by the tests.
 
 Call `select_social("single" | "twopart" | "fact")` after opt-in.
 `social_snapshot()` returns the original source, permalink, author and license
-metadata with the admitted item. A future frontend must present those credits.
+metadata with the admitted item. The frontend presents those credits.
 Late canceled/disabled replies cannot become a conversation. Provider-wide
 retry blocks and durable quotas survive opt-out and reopening.
 
@@ -106,7 +109,7 @@ personality/dialogue corpus has not been copied. The 200 general quiz questions
 and 96 neutral book entries are source content; quiz identities now use `mhc`.
 Further personality and dialogue editing remain product work.
 
-## Items and future presentation
+## Original semantic item boundary
 
 `place_item(...)` changes physical stock without teaching its identity to the
 cat. `offer_item(instance_id, revision=...)` transfers actual custody.
@@ -119,12 +122,12 @@ own placement. A portion cannot be consumed from the floor through this personal
 handover path, before identification, twice, or while sleeping. Known stock also
 participates in the original closed-time intake/recovery rules.
 
-The 180 by 320 logical surface is a headless storage bound, not an approved floor
+The original 180 by 320 logical surface was a headless storage bound, not a floor
 or furniture layout. Item footprints in these semantic host commands are zero;
 the future room adapter supplies real spatial/presentation geometry. The source
 perception, search, navigation, drag, withholding and interaction policies remain
-in their original core packages. Binding them to an actual cat floor, touch
-input, movement and asset milestones belongs to the deferred frontend stage.
+in their original core packages. PortraitItems now binds them to actual floor
+coordinates, touch input, movement and visible milestones.
 No old panorama, physical Aiko hand choreography, fake eating clip, card prop
 animation or guessed Pochi frame duration is shipped.
 

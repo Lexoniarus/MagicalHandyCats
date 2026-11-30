@@ -7,6 +7,7 @@ import hashlib
 import importlib
 import json
 import math
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -111,6 +112,14 @@ class RuntimeAssetBuilder:
             "sourceCrop": crop,
         }
 
+    def preserve_source_bytes(self, key: str, source: Path) -> None:
+        """Generated art and CC0 cards need no raster or metadata rewrite."""
+        row = self.assets[key]
+        shutil.copyfile(source, self.output / row["url"])
+        row["sha256"] = row["sourceSha256"] = digest(source)
+        row["sourceRelativePath"] = source.relative_to(ROOT).as_posix()
+        row["transform"] = "Verbatim selected runtime PNG bytes"
+
     def build(self) -> dict[str, Any]:
         images = {key: self.original(key, path) for key, path in SOURCES.items()}
         for name, (source, crop) in ROOM_PARTS.items():
@@ -178,11 +187,14 @@ class RuntimeAssetBuilder:
                 if digest(path) != record["sha256"]:
                     raise ValueError(f"Imported game asset hash mismatch: {path.name}")
                 self.assets[key]["anchor"] = record.get("anchor", [0, 0])
+                self.preserve_source_bytes(key, path)
         for path in sorted((ROOT / "web/assets/cards").glob("*.png")):
             if digest(path) != imported["cards"][path.name]["sha256"]:
                 raise ValueError(f"Imported card hash mismatch: {path.name}")
-            self.export(f"cards.{path.stem}", self.image.open(path).convert("RGBA"),
+            key = f"cards.{path.stem}"
+            self.export(key, self.image.open(path).convert("RGBA"),
                         f"cards/{path.name}", "kenney_cards")
+            self.preserve_source_bytes(key, path)
         geometry = json.loads((ROOT / "magical_handy_cats/data/portrait_room.json")
                               .read_text(encoding="utf-8"))
         for variant, spec in geometry["variants"].items():
@@ -230,7 +242,10 @@ class RuntimeAssetBuilder:
                              "rightPaw": [26, 60]},
                 "durationMs": 1200,
             }, "bed": {"origin": [113, 213], "frontOrigin": [97, 251.4],
-                       "scale": .7, "foreground": "room.bed-front"}},
+                       "scale": .7, "foreground": "room.bed-front"},
+                "groom": {"asset": "room.brush", "anchorNative": [5.5, 5],
+                          "rotation": 135, "catFrame": 0,
+                          "contactNative": [[39, 44], [40, 48]], "scale": .5}},
             "games": {game.name: {path.stem: f"games.{game.name}.{path.stem}"
                                   for path in sorted(game.glob("*.png"))}
                       for game in generated.iterdir() if game.is_dir()},

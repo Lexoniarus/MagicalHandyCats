@@ -1,7 +1,8 @@
 # Backend architecture and ownership
 
 MagicalHandyCats retains Aiko's object-oriented core and composes an independent
-headless cat host around it. The visible portrait frontend has not been built.
+cat host around it. A browser adapter projects that host into a portrait Pixi
+room and DOM menus; TypeScript never owns pet simulation or rewards.
 
 ## Dependency direction
 
@@ -68,7 +69,9 @@ InteractionPlayback has a separate deterministic reading/timeline clock; a long
 absence cannot fast-forward unseen presentation or replay physical actions.
 PetSessionRestorer handles closed time through the existing core progression.
 
-A successful mutation reply follows the SQLite commit. Failed persistence
+A successful browser mutation reply follows both its SQLite commit and an
+IDBFS flush. Pet changes, stock, private game checkpoints and command receipts
+are written together. Failed persistence
 retains one pending state and blocks further input. retry_save writes it without
 replaying effects. Stale writers cannot overwrite a newer revision.
 HoroscopeCoordinator retains its source atomic rollback contract for provisional
@@ -86,8 +89,9 @@ Each session has its own dialogue rotation and RNG. Dialogue meaning is separate
 from domain acceptance and from artwork.
 
 PochiCatalog describes available source strips and action coverage.
-It records 64-pixel source cells without inventing frame durations, missing
-poses or verified color-atlas crops. Feeding has no assigned animation.
+It records 64-pixel source cells. The runtime manifest supplies all 19 clip
+dispositions, provisional timings and exclusions. Food and water use the
+accepted unchanged Happy-frame silhouette with explicit bowl contact anchors.
 No image file is needed to instantiate or test the backend.
 
 The retained care formatter displays committed effects using German copy.
@@ -96,13 +100,22 @@ Full cat dialogue and behavior design remain separate product work.
 
 ## Frontend boundary
 
-A future frontend consumes snapshots and sends commands to the host.
-It must not recalculate needs, elapsed time, consumption, wishes or rewards.
-It must acknowledge dialogue only after the associated content is presented.
+BrowserEndpoint validates finite commands and returns detached public views.
+CatRoomClient serializes requests with stable installation/request identities.
+The private bounded 256-result journal reconciles lost replies; unknown results
+are never automatically replayed. DurableCommandQueue retains an applied result
+while retrying only a failed flush. Document-lifetime Web Locks prevent
+simultaneous writers. Browsers without that capability fail before opening the
+save; expiring leases cannot safely fence a suspended writer.
 
-The future room remains fully visible in portrait orientation, without camera
-panning or scrolling. Geometry, item use and timed animation events still need
-their explicitly designed adapters.
+The complete room stays visible without camera panning or scrolling. PortraitRoom
+uses the canonical 180 by 132 floor, separate elevation and projection
+`(x, 188 + depth - elevation)`. A deterministic visibility graph routes around
+inflated furniture and movable items. PortraitSession moves canonical World
+coordinates and owns station phases and reversible support transitions.
+DOM overlays paginate long content and protect the playfield. VisibleReceipts
+acknowledges only actually presented text, inspection, feedback and physical
+play milestones. These callbacks validate episode identity and backend timing.
 
 ## Interaction owners
 
@@ -118,9 +131,9 @@ ReactionPlayer owns serial speech. InteractionPlayback requires visible-text
 acknowledgment and keeps optional game commentary independent of gameplay timers.
 
 CatItems composes World custody, ObjectMemory inspection and ObjectConsumption.
-Physical placement is not subjective identification or nutrition. Inspection is
-an explicit trusted completion port for the future renderer. The existing spatial
-policies remain available for its eventual floor/input adapter.
+PortraitItems connects physical placement, drag, subjective inspection, offering,
+withholding, searching and consumption to these owners. Renderer callbacks do
+not bypass custody, revision, contact or identification checks.
 
 ## Sixth-need extension
 
@@ -128,3 +141,18 @@ Hygiene uses the same aggregate, pure care transition, chronological progression
 read snapshot and SQLite transaction as the original five needs. It participates
 in mood and bounded exposure/recovery rather than adding an independent timer or
 reward path. See [HYGIENE.md](HYGIENE.md) for tuning and migration contracts.
+
+## Cat care and recovery
+
+Hydration is the seventh high-is-good need. CatStationCoordinator owns identified
+food portions, water portions, shared direct/autonomous intake gates and bounded
+physical play. The existing chronological progression visits actual boundary
+times and consumes only reachable stocked portions while absent. It never grants
+offline play rewards or refills supplies. Migration introduces hydration and
+initial bowls once without applying historical thirst loss.
+
+Versioned private game checkpoints retain deterministic seeds, action timing,
+dialogue rotation and reward progress. Named phases rebuild timeline callbacks;
+callbacks themselves are never serialized. Public views continue to conceal
+cards, codes and answers until their actual reveal phase. Restoring or suspending
+a game cannot finish it or award another result.

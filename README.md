@@ -1,7 +1,7 @@
 # MagicalHandyCats
 
 MagicalHandyCats is a standalone cat companion project that retains the
-existing core from Aiko's Shared Room PWA and provide a new cat frontend.
+existing core from Aiko's Shared Room PWA with a dedicated cat frontend.
 The complete room stays visible in portrait orientation on a phone. The room,
 controls and menus require neither horizontal nor vertical scrolling.
 
@@ -11,10 +11,11 @@ specific behavior will be adapted to the cat and the available artwork.
 
 ## Project status
 
-As of November 29, 2026, the repository contains the derived headless backend.
-The existing care, time, relationship, wish, object and game rules are retained
-with relevant storage dependencies and regression tests. The cat host has its
-own dialogue source, save identity and Pochi capability configuration.
+The portrait PWA composes the retained Python owners through a Pyodide worker
+and a Pixi room. It includes seven needs, finite food and water stocks,
+chronological offline care, reversible climbing, visible physical play and all
+six resumable minigames. German DOM menus cover care, wishes, items, social
+content, horoscope, settings and saving.
 
 Runtime dependencies are pinned in requirements.txt; development checks use
 requirements-dev.txt. See [third-party notices](THIRD_PARTY_NOTICES.md).
@@ -23,9 +24,14 @@ See [the transfer record](docs/CORE_TRANSFER.md),
 [backend architecture](docs/ARCHITECTURE.md) and [testing](docs/TESTING.md).
 The [backend parity record](docs/BACKEND_PARITY.md) documents complete game,
 social, horoscope, care, wish and persistence flows.
-[Hygiene](docs/HYGIENE.md) is implemented as a sixth need, with grooming,
-care-quality effects and versioned save migration. The visible portrait frontend, asset-specific item/feeding interaction
-design, timed animation playback and PWA delivery remain future work. Purchased artwork is not in Git.
+[Hygiene](docs/HYGIENE.md) and hydration share the existing aggregate and
+versioned migration. Purchased source artwork remains outside Git. Complete
+game distributions incorporate only verified runtime derivatives. See
+[PWA delivery](docs/PWA_DELIVERY.md) for packaging, publication and device tests.
+
+The feature branch supplies the mobile preview through GitHub Pages after CI
+verifies the complete release. Physical iPad and smartphone acceptance is tracked
+separately from automated browser checks.
 
 ## Engineering standards and language
 

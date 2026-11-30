@@ -9,6 +9,7 @@ Run the build-time extractor with Python and `requirements-assets.txt`:
 
 ```text
 python tools/prepare_runtime_assets.py --source-root <private purchased-pack root>
+python tools/verify_runtime_assets.py
 ```
 
 The default and only accepted output is the ignored runtime staging directory.

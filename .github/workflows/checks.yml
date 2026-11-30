@@ -1,4 +1,4 @@
-name: Core checks
+name: Cat checks and mobile preview
 
 on:
   push:
@@ -24,7 +24,77 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             requirements-dev.txt
+            requirements-assets.txt
       - name: Install pinned runtime dependencies and quality tools
         run: python -m pip install -r requirements-dev.txt
       - name: Check core and headless tests
         run: python tools/check.py
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm ci --ignore-scripts
+        working-directory: web
+      - run: npm run check && npm test
+        working-directory: web
+      - name: Verify the complete reviewed distribution
+        if: hashFiles('.cat-release.json') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/prepare_pwa_deployment.py
+      - name: Compile the source with the reviewed runtime resources
+        if: hashFiles('.cat-release.json') != ''
+        run: npm run build
+        working-directory: web
+      - name: Install isolated CI browser dependencies
+        if: hashFiles('.cat-release.json') != ''
+        run: npx playwright install --with-deps chromium webkit
+        working-directory: web
+      - name: Exercise actual worker, layouts, recovery and offline startup
+        if: hashFiles('.cat-release.json') != ''
+        run: npx playwright test
+        working-directory: web
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('.cat-release.json') != ''
+        with:
+          name: cat-browser-evidence
+          path: |
+            web/playwright-report
+            web/test-results
+          retention-days: 14
+      - uses: actions/upload-pages-artifact@v3
+        if: success() && github.event_name == 'push' && hashFiles('.cat-release.json') != ''
+        with:
+          path: .test-site/MagicalHandyCats
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/cat-portrait-pwa'
+    needs: [core, web]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publication.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for a reviewed publication descriptor
+        id: release
+        shell: bash
+        run: |
+          if [ -f .cat-release.json ]; then echo 'present=true' >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/configure-pages@v5
+        if: steps.release.outputs.present == 'true'
+      - uses: actions/deploy-pages@v4
+        if: steps.release.outputs.present == 'true'
+        id: publication

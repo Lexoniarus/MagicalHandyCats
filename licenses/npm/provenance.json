@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "package": "@types/earcut",
+      "version": "3.0.0",
+      "license": "MIT",
+      "file": "types-earcut-3.0.0-LICENSE.txt",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+      "source": "web/node_modules/@types/earcut/LICENSE",
+      "upstream": {
+        "type": "git",
+        "url": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+        "directory": "types/earcut"
+      }
+    },
+    {
+      "package": "@types/emscripten",
+      "version": "1.41.6",
+      "license": "MIT",
+      "file": "types-emscripten-1.41.6-LICENSE.txt",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+      "source": "web/node_modules/@types/emscripten/LICENSE",
+      "upstream": {
+        "type": "git",
+        "url": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+        "directory": "types/emscripten"
+      }
+    },
+    {
+      "package": "@webgpu/types",
+      "version": "0.1.74",
+      "license": "BSD-3-Clause",
+      "file": "webgpu-types-0.1.74-LICENSE.txt",
+      "sha256": "ad88400fc55c2871ba2ed33930dc13001ef01907c2ddcbfa3caa8656e9142f05",
+      "source": "web/node_modules/@webgpu/types/LICENSE",
+      "upstream": {
+        "type": "git",
+        "url": "git+https://github.com/gpuweb/types.git"
+      }
+    },
+    {
+      "package": "@xmldom/xmldom",
+      "version": "0.8.15",
+      "license": "MIT",
+      "file": "xmldom-xmldom-0.8.15-LICENSE.txt",
+      "sha256": "4da724fc305d81606b245b324d4d2586916b9d248b23d82183df753ace0fdf71",
+      "source": "web/node_modules/@xmldom/xmldom/LICENSE",
+      "upstream": {
+        "type": "git",
+        "url": "git://github.com/xmldom/xmldom.git"
+      }
+    },
+    {
+      "package": "earcut",
+      "version": "3.2.4",
+      "license": "ISC",
+      "file": "earcut-3.2.4-LICENSE.txt",
+      "sha256": "0b348fff56384b43dbb37593906904e56d0f9deb51eae590d4dc6d427fbf1808",
+      "source": "web/node_modules/earcut/LICENSE",
+      "upstream": {
+        "type": "git",
+        "url": "git://github.com/mapbox/earcut.git"
+      }
+    },
+    {
+      "package": "eventemitter3",
+      "version": "5.0.4",
+      "license": "MIT",
+      "file": "eventemitter3-5.0.4-LICENSE.txt",
+      "sha256": "3aecc12b1cb28832b5f65ab64291de96568c3f236a74d646281b4491f7bcadbf",
+      "source": "web/node_modules/eventemitter3/LICENSE",
+      "upstream": {
+        "type": "git",
+        "url": "git://github.com/primus/eventemitter3.git"
+      }
+    },
+    {
+      "package": "fflate",
+      "version": "0.8.3",
+      "license": "MIT",
+      "file": "fflate-0.8.3-LICENSE.txt",
+      "sha256": "0a1df3a083d0c010560aa342e87959c8c1070e6fd54545741f083f22d0c8b551",
+      "source": "web/node_modules/fflate/LICENSE",
+      "upstream": "https://github.com/101arrowz/fflate"
+    },
+    {
+      "package": "gifuct-js",
+      "version": "2.1.2",
+      "license": "MIT",
+      "file": "gifuct-js-2.1.2-LICENSE.txt",
+      "sha256": "8633cda68d7b47e98e3e563a2833e63792edeecdb24cab02bfb15f25c1b37072",
+      "source": "web/node_modules/gifuct-js/LICENSE",
+      "upstream": {
+        "type": "git",
+        "url": "https://github.com/matt-way/gifuct-js.git"
+      }
+    },
+    {
+      "package": "ismobilejs",
+      "version": "1.1.1",
+      "license": "MIT",
+      "file": "ismobilejs-1.1.1-LICENSE.txt",
+      "sha256": "57c43c929cbc20653cb0e62620a413a8bc456888c1874ebc25d08e0122cd953e",
+      "source": "web/node_modules/ismobilejs/LICENSE",
+      "upstream": {
+        "type": "git",
+        "url": "https://github.com/kaimallea/isMobile.git"
+      }
+    },
+    {
+      "package": "js-binary-schema-parser",
+      "version": "2.0.3",
+      "license": "MIT",
+      "file": "js-binary-schema-parser-2.0.3-LICENSE.txt",
+      "sha256": "8633cda68d7b47e98e3e563a2833e63792edeecdb24cab02bfb15f25c1b37072",
+      "source": "web/node_modules/js-binary-schema-parser/LICENSE",
+      "upstream": {
+        "type": "git",
+        "url": "https://github.com/matt-way/jsBinarySchemaParser.git"
+      }
+    },
+    {
+      "package": "parse-svg-path",
+      "version": "0.2.0",
+      "license": "MIT",
+      "file": "parse-svg-path-0.2.0-LICENSE.txt",
+      "sha256": "2d5ffdfe09268750ba687a149db8392038772e7f156db3a98b615a7de0cab76e",
+      "source": "web/node_modules/parse-svg-path/LICENSE",
+      "upstream": "git://github.com/jkroso/parse-svg-path.git"
+    },
+    {
+      "package": "pixi-viewport",
+      "version": "7.0.0",
+      "license": "MIT",
+      "file": "pixi-viewport-7.0.0-LICENSE.txt",
+      "sha256": "e2eb45e3fd497987dca8342de31649467cb21b87f52391ef754f0acf262aef47",
+      "source": "web/node_modules/pixi-viewport/LICENSE",
+      "upstream": {
+        "type": "git",
+        "url": "git+https://github.com/pixijs-userland/pixi-viewport.git"
+      }
+    },
+    {
+      "package": "pixi.js",
+      "version": "8.22.0",
+      "license": "MIT",
+      "file": "pixi.js-8.22.0-LICENSE.txt",
+      "sha256": "5ce7447bc57f7349ffc48338782fbcabe613696e00712b20d66bc58e780f9473",
+      "source": "web/node_modules/pixi.js/LICENSE",
+      "upstream": {
+        "type": "git",
+        "url": "https://github.com/pixijs/pixijs.git"
+      }
+    },
+    {
+      "package": "tiny-lru",
+      "version": "11.4.7",
+      "license": "BSD-3-Clause",
+      "file": "tiny-lru-11.4.7-LICENSE.txt",
+      "sha256": "8106f20bacca3558946439afb5e4854333f0a9944eee1c60488aa7ac7fc8f52b",
+      "source": "web/node_modules/tiny-lru/LICENSE",
+      "upstream": {
+        "type": "git",
+        "url": "git://github.com/avoidwork/tiny-lru.git"
+      }
+    },
+    {
+      "package": "workbox-core",
+      "version": "7.4.1",
+      "license": "MIT",
+      "file": "workbox-core-7.4.1-LICENSE.txt",
+      "sha256": "aee9670e09b75ca8a2a1fe62d545ae38a6797970caf0335628e3a4dd15bc9b6c",
+      "source": "web/node_modules/workbox-core/LICENSE",
+      "upstream": {
+        "type": "git",
+        "url": "git+https://github.com/googlechrome/workbox.git"
+      }
+    },
+    {
+      "package": "workbox-precaching",
+      "version": "7.4.1",
+      "license": "MIT",
+      "file": "workbox-precaching-7.4.1-LICENSE.txt",
+      "sha256": "aee9670e09b75ca8a2a1fe62d545ae38a6797970caf0335628e3a4dd15bc9b6c",
+      "source": "web/node_modules/workbox-precaching/LICENSE",
+      "upstream": {
+        "type": "git",
+        "url": "git+https://github.com/googlechrome/workbox.git"
+      }
+    },
+    {
+      "package": "workbox-routing",
+      "version": "7.4.1",
+      "license": "MIT",
+      "file": "workbox-routing-7.4.1-LICENSE.txt",
+      "sha256": "aee9670e09b75ca8a2a1fe62d545ae38a6797970caf0335628e3a4dd15bc9b6c",
+      "source": "web/node_modules/workbox-routing/LICENSE",
+      "upstream": {
+        "type": "git",
+        "url": "git+https://github.com/googlechrome/workbox.git"
+      }
+    },
+    {
+      "package": "workbox-strategies",
+      "version": "7.4.1",
+      "license": "MIT",
+      "file": "workbox-strategies-7.4.1-LICENSE.txt",
+      "sha256": "aee9670e09b75ca8a2a1fe62d545ae38a6797970caf0335628e3a4dd15bc9b6c",
+      "source": "web/node_modules/workbox-strategies/LICENSE",
+      "upstream": {
+        "type": "git",
+        "url": "git+https://github.com/googlechrome/workbox.git"
+      }
+    },
+    {
+      "package": "ws",
+      "version": "8.22.1",
+      "license": "MIT",
+      "file": "ws-8.22.1-LICENSE.txt",
+      "sha256": "2b29dcfe0d6471f7e8c92c5fb38c9f93edee10330937055440192f1832b1ecef",
+      "source": "web/node_modules/ws/LICENSE",
+      "upstream": {
+        "type": "git",
+        "url": "git+https://github.com/websockets/ws.git"
+      }
+    },
+    {
+      "package": "pyodide",
+      "version": "314.0.7",
+      "license": "MPL-2.0",
+      "file": "pyodide-314.0.7.txt",
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+      "source": "https://raw.githubusercontent.com/pyodide/pyodide/314.0.7/LICENSE",
+      "upstream": "https://raw.githubusercontent.com/pyodide/pyodide/314.0.7/LICENSE"
+    },
+    {
+      "package": "@pixi/colord",
+      "version": "2.9.6",
+      "license": "MIT",
+      "file": "pixi-colord-2.9.6.txt",
+      "sha256": "7613d4594ee8b6163926af3435dae61c9e3d5a27cd137bd76a543ba40002d8fc",
+      "source": "https://raw.githubusercontent.com/pixijs/colord/v2.9.6/LICENSE.md",
+      "upstream": "https://raw.githubusercontent.com/pixijs/colord/v2.9.6/LICENSE.md"
+    },
+    {
+      "package": "cpython",
+      "version": "3.14.2",
+      "license": "PSF-2.0",
+      "file": "cpython-3.14.2.txt",
+      "sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231",
+      "source": "https://raw.githubusercontent.com/python/cpython/v3.14.2/LICENSE",
+      "upstream": "https://raw.githubusercontent.com/python/cpython/v3.14.2/LICENSE"
+    },
+    {
+      "package": "cpython-components",
+      "version": "3.14.2",
+      "license": "PSF and incorporated component terms",
+      "file": "cpython-components-3.14.2.txt",
+      "sha256": "c695d550b135e53e38807e76496d1db17d22c40e461d1f3f354c86188d3305dd",
+      "source": "https://raw.githubusercontent.com/python/cpython/v3.14.2/Doc/license.rst",
+      "upstream": "https://raw.githubusercontent.com/python/cpython/v3.14.2/Doc/license.rst"
+    },
+    {
+      "package": "emscripten",
+      "version": "5.0.3",
+      "license": "MIT OR NCSA",
+      "file": "emscripten-5.0.3.txt",
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+      "source": "https://raw.githubusercontent.com/emscripten-core/emscripten/5.0.3/LICENSE",
+      "upstream": "https://raw.githubusercontent.com/emscripten-core/emscripten/5.0.3/LICENSE"
+    },
+    {
+      "package": "emscripten-authors",
+      "version": "5.0.3",
+      "license": "Upstream author attributions",
+      "file": "emscripten-authors-5.0.3.txt",
+      "sha256": "8585fa1b981f576f52806833481323007ccac5c00f31a873215e31c0f42820f0",
+      "source": "https://raw.githubusercontent.com/emscripten-core/emscripten/5.0.3/AUTHORS",
+      "upstream": "https://raw.githubusercontent.com/emscripten-core/emscripten/5.0.3/AUTHORS"
+    },
+    {
+      "package": "musl",
+      "version": "emscripten-5.0.3",
+      "license": "MIT and incorporated component terms",
+      "file": "musl-emscripten-5.0.3.txt",
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+      "source": "https://raw.githubusercontent.com/emscripten-core/emscripten/5.0.3/system/lib/libc/musl/COPYRIGHT",
+      "upstream": "https://raw.githubusercontent.com/emscripten-core/emscripten/5.0.3/system/lib/libc/musl/COPYRIGHT"
+    }
+  ],
+  "scope": "Unmodified actual installed production dependency notices; missing npm sidecars recovered from exact upstream version tags. Runtime components are conservative notices, not a claim every component is linked.",
+  "runtime": {
+    "abi_version": "2026_0",
+    "arch": "wasm32",
+    "platform": "emscripten_5_0_3",
+    "python": "3.14.2"
+  }
+}
