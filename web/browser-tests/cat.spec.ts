@@ -131,6 +131,32 @@ test('installed cache reopens the actual game without network access', async ({p
   await expect(page.locator('.need')).toHaveCount(7);
 });
 
+test('physical play counts only visible units and resumes after a menu interruption', async ({page}, info) => {
+  await ready(page);
+  const status = page.getByRole('button', {name: 'Status', exact: true});
+  const close = page.getByRole('button', {name: 'Schließen', exact: true});
+  const fun = page.getByRole('meter', {name: 'Spaß', exact: true});
+  await status.click();
+  const initialFun = await fun.evaluate(node => (node as HTMLMeterElement).value);
+  await close.click();
+  await page.getByRole('button', {name: 'Spielen', exact: true}).click();
+  await page.getByRole('button', {name: 'Spielmaus', exact: true}).click();
+  await page.getByRole('button', {name: 'Mit der Maus spielen', exact: true}).click();
+  const canvas = page.locator('canvas[aria-label="Katzenzimmer"]');
+  await expect(canvas).toHaveAttribute('data-cat-clip', 'attack');
+  await page.screenshot({path: info.outputPath('physical-mouse-play.png')});
+  await status.click();
+  // Deliberately cover one complete five-second unit: hidden play earns nothing.
+  await page.waitForTimeout(5500);
+  const coveredFun = await fun.evaluate(node => (node as HTMLMeterElement).value);
+  expect(coveredFun).toBeLessThanOrEqual(initialFun);
+  await close.click();
+  await expect(page.locator('.activity-cue')).toBeHidden();
+  await status.click();
+  const completedFun = await fun.evaluate(node => (node as HTMLMeterElement).value);
+  expect(completedFun).toBeGreaterThan(initialFun);
+});
+
 test('actual food contact and both occupied tree variants render at safe supports', async ({page}, info) => {
   await ready(page);
   const canvas = page.locator('canvas[aria-label="Katzenzimmer"]');

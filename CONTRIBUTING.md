@@ -2,8 +2,9 @@
 
 MagicalHandyCats inherits Aiko's existing core, object-oriented architecture and
 engineering standards. The cat frontend and product-specific content are adapted
-around that core. The repository currently contains the derived headless backend;
-the visible cat frontend remains future work.
+around that core. The repository contains the derived Python backend and its
+portrait Pixi/Pyodide PWA. See docs/PWA_DELIVERY.md for the complete-game
+distribution boundary and automated versus physical-device acceptance.
 
 ## Source of the standards
 
