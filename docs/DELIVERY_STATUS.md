@@ -7,18 +7,19 @@ published build.
 
 ## Current candidate identity
 
-- Source: `b7c7000e6173cfaa8f56457e0af3d02c23f9ea46`.
-- [Complete package and publication evidence](https://github.com/Lexoniarus/MagicalHandyCats/releases/tag/cat-test-b7c7000e6173).
-- Archive: `mhc-test-b7c7000e6173.zip`.
-- SHA-256: `b7b79ecb47a8e4baad4d28b1baa31e78fdeb00e88ac0f666d0efde78e93b2d41`.
-- Package ID: `ef1f39e766d14a4e46a9ba1de9d611439847c433deb2204c097e82c39a209a67`.
+- Source: `5d30868dbc5e93ad3b6de6d2f51ff625a1b5097d`.
+- [Complete package and publication evidence](https://github.com/Lexoniarus/MagicalHandyCats/releases/tag/cat-test-5d30868dbc5e).
+- Archive: `mhc-test-5d30868dbc5e.zip`.
+- SHA-256: `0159648ccc9286f5de8db7e73a2d8f92890af9d61ef533ca5fe2a26d72d719f7`.
+- Package ID: `c4ea295c4fb9f44075d5d00228ccea3aa904f24ef96bb6449bc636f6f97b881f`.
 - Branch: `feature/cat-portrait-pwa`; [PR #5](https://github.com/Lexoniarus/MagicalHandyCats/pull/5).
 - Earlier contact increment: `2641506` and `646e948`; plans: `108f482`.
 - Update increment: saved startup/shutdown `9901482`, coordinated updates
   `8007bcc`, version/recovery UI `6eed58c`, real upgrade tests `1e905bd`,
-  explicit safe-entry package admission `b7c7000`.
+  explicit safe-entry package admission `b7c7000`, startup fixture ordering
+  regression `5d30868`.
 - Local checks: 804 Python tests, Ruff, strict Mypy (303 sources), Pyright, TypeScript,
-  82 Node tests and the complete 241-file production package passed.
+  83 Node tests and the complete 241-file production package passed.
 - Browser roster: 46 discovered cases across Chromium phone and WebKit iPad.
   Discovery is not an execution result.
 
@@ -33,6 +34,11 @@ See [PWA_UPDATES.md](PWA_UPDATES.md) for the one-time automatic legacy upgrade,
 later manual checks, all-window durable restart, and startup-readiness recovery.
 The previous contact build `108f482` is the immutable legacy migration fixture;
 the actual Poco hanging-start cause remains unconfirmed by physical testing.
+
+The first update candidate `b7c7000` was not deployed: its new Blob Worker test
+wrapper lost the initialize event during module import. The failed push run is
+linked in that archived release. The corrected fixture buffers actual messages,
+has a delayed-import regression and requires a fresh full push run.
 
 ## Publication gap found before this candidate
 
