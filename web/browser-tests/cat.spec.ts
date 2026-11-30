@@ -61,7 +61,9 @@ test("care refusal explains the real need without opening a game", async ({
 }, info) => {
   await seededSave(page, "refusal");
   await page.getByRole("button", { name: "Spielen", exact: true }).click();
-  await page.getByRole("button", { name: "Spielen starten", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Spielen starten", exact: true })
+    .click();
   await expect(page.locator(".game-panel")).toBeHidden();
   await expect(page.locator(".bubble-text")).toContainText(/gepflegt/);
   await expect(page.locator(".speech-bubble")).toBeVisible();
@@ -121,6 +123,19 @@ test("real worker loads seven needs and every phone/tablet room stays contained"
     await page.getByRole("button", { name: "Status", exact: true }).click();
     await expect(page.getByText("Wasser", { exact: true })).toBeVisible();
     await expect(page.locator(".need")).toHaveCount(7);
+    await page.screenshot({
+      path: info.outputPath(`status-${width}x${height}.png`),
+    });
+    const meterBounds = await page
+      .locator(".need meter")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getBoundingClientRect().bottom),
+      );
+    const panelBottom = await page
+      .locator(".cat-dialog")
+      .evaluate((node) => node.getBoundingClientRect().bottom);
+    for (const bottom of meterBounds)
+      expect(bottom).toBeLessThanOrEqual(panelBottom);
     await page.getByRole("button", { name: "Schließen", exact: true }).click();
     const overflow = await page.evaluate(() => ({
       x: document.documentElement.scrollWidth - innerWidth,
@@ -161,6 +176,140 @@ test("a second tab cannot own the save and keyboard focus remains in menus", asy
   await other.close();
   await page.getByRole("button", { name: "Status", exact: true }).click();
   await expect(page.locator(".need")).toHaveCount(7);
+});
+
+test("native CatUI menus retain their controls and distinct panel frames", async ({
+  page,
+}, info) => {
+  await ready(page);
+  await page.getByRole("button", { name: "Pflegen", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Bürsten", exact: true }),
+  ).toBeVisible();
+  await page.screenshot({ path: info.outputPath("catui-care-menu.png") });
+  await page.getByRole("button", { name: "Schließen", exact: true }).click();
+  await page.getByRole("button", { name: "Spielen", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Spielen starten", exact: true }),
+  ).toBeVisible();
+  await page.screenshot({ path: info.outputPath("catui-play-menu.png") });
+  await page.getByRole("button", { name: "Schließen", exact: true }).click();
+  await page.getByRole("button", { name: "Mehr", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Einstellungen", exact: true })
+    .click();
+  await expect(page.locator(".cat-dialog")).toHaveAttribute(
+    "data-theme",
+    "blue",
+  );
+  await page.screenshot({ path: info.outputPath("catui-settings-menu.png") });
+});
+
+test("actual food contact and both occupied tree variants render at safe supports", async ({
+  page,
+}, info) => {
+  await ready(page);
+  const canvas = page.locator('canvas[aria-label="Katzenzimmer"]');
+  await page.getByRole("button", { name: "Pflegen", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Futter auswählen", exact: true })
+    .click();
+  const wet = page.locator(".food-choice").filter({ hasText: "Nassfutter" });
+  await wet
+    .getByRole("button", { name: "Direkt füttern", exact: true })
+    .click();
+  await expect(canvas).toHaveAttribute("data-cat-clip", "happy");
+  await expect(canvas).toHaveAttribute("data-moving", "false");
+  const floorTop = await canvas.evaluate((node) => {
+    const bounds = node.getBoundingClientRect();
+    const scale = Math.min(bounds.width / 180, bounds.height / 320);
+    return bounds.y + (bounds.height - 320 * scale) / 2 + 188 * scale;
+  });
+  const overlayBottoms = await page
+    .locator(".room-overlays > *:not(.pet-bubble)")
+    .evaluateAll((nodes) =>
+      nodes
+        .map((node) => node.getBoundingClientRect())
+        .filter((bounds) => bounds.height > 0)
+        .map((bounds) => bounds.bottom),
+    );
+  for (const bottom of overlayBottoms)
+    expect(bottom).toBeLessThanOrEqual(floorTop);
+  await page.screenshot({ path: info.outputPath("food-paw-rim-contact.png") });
+
+  async function treeMenu() {
+    await page.getByRole("button", { name: "Spielen", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Katzenbaum & Ebenen", exact: true })
+      .click();
+  }
+  async function topSupport() {
+    let top = page.getByRole("button", {
+      name: "Oberer Chillplatz",
+      exact: true,
+    });
+    if (!(await top.count())) {
+      await page.getByRole("button", { name: "Weiter", exact: true }).click();
+      top = page.getByRole("button", {
+        name: "Oberer Chillplatz",
+        exact: true,
+      });
+    }
+    await page.evaluate(() => {
+      const state = window as unknown as {
+        motionEvidence: string[];
+        captureMotion: boolean;
+      };
+      state.motionEvidence = [];
+      state.captureMotion = true;
+      const observe = () => {
+        const canvas = document.querySelector<HTMLCanvasElement>(
+          'canvas[aria-label="Katzenzimmer"]',
+        );
+        const sample = `${canvas?.dataset.motionPhase}:${canvas?.dataset.catFrame}`;
+        if (state.motionEvidence.at(-1) !== sample)
+          state.motionEvidence.push(sample);
+        if (state.captureMotion) requestAnimationFrame(observe);
+      };
+      requestAnimationFrame(observe);
+    });
+    await top.click();
+    await expect(canvas).toHaveAttribute("data-motion-phase", "flight");
+    await expect(canvas).toHaveAttribute("data-cat-clip", "jump");
+    await page.screenshot({
+      path: info.outputPath(`tree-flight-${Date.now()}.png`),
+    });
+    await expect(canvas).toHaveAttribute("data-support-id", "tree_top");
+    await expect(canvas).toHaveAttribute("data-moving", "false");
+    await expect(canvas).toHaveAttribute("data-cat-clip", "chilling");
+    const samples = await page.evaluate(() => {
+      const state = window as unknown as {
+        motionEvidence: string[];
+        captureMotion: boolean;
+      };
+      state.captureMotion = false;
+      return state.motionEvidence;
+    });
+    expect(samples.some((sample) => sample.startsWith("flight:"))).toBe(true);
+    expect(samples.some((sample) => sample.startsWith("landing:"))).toBe(true);
+    await info.attach(`jump-phases-${Date.now()}`, {
+      body: JSON.stringify(samples),
+      contentType: "application/json",
+    });
+  }
+  // Wait for the accepted feeding reaction, then use the actual navigation owner.
+  await expect(canvas).not.toHaveAttribute("data-cat-clip", "happy");
+  await expect(page.locator(".activity-cue")).toBeHidden();
+  await treeMenu();
+  await topSupport();
+  await page.screenshot({ path: info.outputPath("perch-top-contact.png") });
+  await treeMenu();
+  await page.getByRole("button", { name: "Treppenbaum", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Treppenbaum", exact: true }),
+  ).toHaveClass(/chosen/);
+  await topSupport();
+  await page.screenshot({ path: info.outputPath("stairs-top-contact.png") });
 });
 
 test("Mastermind retains every submitted attempt after a cold reload", async ({
@@ -331,111 +480,4 @@ test("covering physical play cancels unconfirmed units and releases room care", 
   await close.click();
   await page.getByRole("button", { name: "Pflegen", exact: true }).click();
   await expect(page.locator(".cat-dialog")).toBeVisible();
-});
-
-test("actual food contact and both occupied tree variants render at safe supports", async ({
-  page,
-}, info) => {
-  await ready(page);
-  const canvas = page.locator('canvas[aria-label="Katzenzimmer"]');
-  await page.getByRole("button", { name: "Pflegen", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Futter auswählen", exact: true })
-    .click();
-  const wet = page.locator(".food-choice").filter({ hasText: "Nassfutter" });
-  await wet
-    .getByRole("button", { name: "Direkt füttern", exact: true })
-    .click();
-  await expect(canvas).toHaveAttribute("data-cat-clip", "happy");
-  await expect(canvas).toHaveAttribute("data-moving", "false");
-  const floorTop = await canvas.evaluate((node) => {
-    const bounds = node.getBoundingClientRect();
-    const scale = Math.min(bounds.width / 180, bounds.height / 320);
-    return bounds.y + (bounds.height - 320 * scale) / 2 + 188 * scale;
-  });
-  const overlayBottoms = await page
-    .locator(".room-overlays > *:not(.pet-bubble)")
-    .evaluateAll((nodes) =>
-      nodes
-        .map((node) => node.getBoundingClientRect())
-        .filter((bounds) => bounds.height > 0)
-        .map((bounds) => bounds.bottom),
-    );
-  for (const bottom of overlayBottoms)
-    expect(bottom).toBeLessThanOrEqual(floorTop);
-  await page.screenshot({ path: info.outputPath("food-paw-rim-contact.png") });
-
-  async function treeMenu() {
-    await page.getByRole("button", { name: "Spielen", exact: true }).click();
-    await page
-      .getByRole("button", { name: "Katzenbaum & Ebenen", exact: true })
-      .click();
-  }
-  async function topSupport() {
-    let top = page.getByRole("button", {
-      name: "Oberer Chillplatz",
-      exact: true,
-    });
-    if (!(await top.count())) {
-      await page.getByRole("button", { name: "Weiter", exact: true }).click();
-      top = page.getByRole("button", {
-        name: "Oberer Chillplatz",
-        exact: true,
-      });
-    }
-    await page.evaluate(() => {
-      const state = window as unknown as {
-        motionEvidence: string[];
-        captureMotion: boolean;
-      };
-      state.motionEvidence = [];
-      state.captureMotion = true;
-      const observe = () => {
-        const canvas = document.querySelector<HTMLCanvasElement>(
-          'canvas[aria-label="Katzenzimmer"]',
-        );
-        const sample = `${canvas?.dataset.motionPhase}:${canvas?.dataset.catFrame}`;
-        if (state.motionEvidence.at(-1) !== sample)
-          state.motionEvidence.push(sample);
-        if (state.captureMotion) requestAnimationFrame(observe);
-      };
-      requestAnimationFrame(observe);
-    });
-    await top.click();
-    await expect(canvas).toHaveAttribute("data-motion-phase", "flight");
-    await expect(canvas).toHaveAttribute("data-cat-clip", "jump");
-    await page.screenshot({
-      path: info.outputPath(`tree-flight-${Date.now()}.png`),
-    });
-    await expect(canvas).toHaveAttribute("data-support-id", "tree_top");
-    await expect(canvas).toHaveAttribute("data-moving", "false");
-    await expect(canvas).toHaveAttribute("data-cat-clip", "chilling");
-    const samples = await page.evaluate(() => {
-      const state = window as unknown as {
-        motionEvidence: string[];
-        captureMotion: boolean;
-      };
-      state.captureMotion = false;
-      return state.motionEvidence;
-    });
-    expect(samples.some((sample) => sample.startsWith("flight:"))).toBe(true);
-    expect(samples.some((sample) => sample.startsWith("landing:"))).toBe(true);
-    await info.attach(`jump-phases-${Date.now()}`, {
-      body: JSON.stringify(samples),
-      contentType: "application/json",
-    });
-  }
-  // Wait for the accepted feeding reaction, then use the actual navigation owner.
-  await expect(canvas).not.toHaveAttribute("data-cat-clip", "happy");
-  await expect(page.locator(".activity-cue")).toBeHidden();
-  await treeMenu();
-  await topSupport();
-  await page.screenshot({ path: info.outputPath("perch-top-contact.png") });
-  await treeMenu();
-  await page.getByRole("button", { name: "Treppenbaum", exact: true }).click();
-  await expect(
-    page.getByRole("button", { name: "Treppenbaum", exact: true }),
-  ).toHaveClass(/chosen/);
-  await topSupport();
-  await page.screenshot({ path: info.outputPath("stairs-top-contact.png") });
 });
