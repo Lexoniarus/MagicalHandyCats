@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "sourceCommit": "172309c77f2d71f99970aade8c47f2c345a8bb1e",
+  "sourceRepository": "https://github.com/Lexoniarus/aiko-desktop-pet",
+  "license": "CC0-1.0",
+  "transform": "Verbatim pinned Aiko PNG bytes",
+  "assets": {
+    "alert": {
+      "sourcePath": "aiko_pet/assets/emotes/emote_alert.png",
+      "path": "web/assets/emotes/emote_alert.png",
+      "sha256": "d39297011776d8a113750912936c7e541223dc316230a81bdb9cf4ea0ef2fbfa"
+    },
+    "anger": {
+      "sourcePath": "aiko_pet/assets/emotes/emote_anger.png",
+      "path": "web/assets/emotes/emote_anger.png",
+      "sha256": "05f53f394139c80b7010aea4946ccbb6db2ed4233e832b0001f71181e39b4386"
+    },
+    "cloud": {
+      "sourcePath": "aiko_pet/assets/emotes/emote_cloud.png",
+      "path": "web/assets/emotes/emote_cloud.png",
+      "sha256": "481b4652c6945994ed7356f8a247ccd8ef02ced7cf8bd75f09e66a6667db40a8"
+    },
+    "drops": {
+      "sourcePath": "aiko_pet/assets/emotes/emote_drops.png",
+      "path": "web/assets/emotes/emote_drops.png",
+      "sha256": "383de4d62c38b53d56aa2f2f8c2125bc089cedf764fb99c1a8071bd6b7e2ba4d"
+    },
+    "exclamation": {
+      "sourcePath": "aiko_pet/assets/emotes/emote_exclamation.png",
+      "path": "web/assets/emotes/emote_exclamation.png",
+      "sha256": "5111d386466a77bc39ee02c5e1ece2d19109f9635462117dd189b5337a98e26b"
+    },
+    "faceHappy": {
+      "sourcePath": "aiko_pet/assets/emotes/emote_faceHappy.png",
+      "path": "web/assets/emotes/emote_faceHappy.png",
+      "sha256": "af9a4fb3e32417aac48438fee36fb4912a70c11367af7aef2ea0feb802f5a434"
+    },
+    "faceSad": {
+      "sourcePath": "aiko_pet/assets/emotes/emote_faceSad.png",
+      "path": "web/assets/emotes/emote_faceSad.png",
+      "sha256": "308d5c9a51955ccbc09e10684d0a2d624bd7d5767b09b4a4a6cbdc9b874f3765"
+    },
+    "heart": {
+      "sourcePath": "aiko_pet/assets/emotes/emote_heart.png",
+      "path": "web/assets/emotes/emote_heart.png",
+      "sha256": "fa100fa21f82b995872d85b14d6ff691c856c967e09c425a4de6a5b44af0165b"
+    },
+    "idea": {
+      "sourcePath": "aiko_pet/assets/emotes/emote_idea.png",
+      "path": "web/assets/emotes/emote_idea.png",
+      "sha256": "020a6d24302ce01cb82fd51a5a709b2e14c4bc178980ca30a6974b668ccb3504"
+    },
+    "laugh": {
+      "sourcePath": "aiko_pet/assets/emotes/emote_laugh.png",
+      "path": "web/assets/emotes/emote_laugh.png",
+      "sha256": "b6ed1ec5368e3b1d5739956405692b37aabf66c107ab7c498b87799c665d29cd"
+    },
+    "music": {
+      "sourcePath": "aiko_pet/assets/emotes/emote_music.png",
+      "path": "web/assets/emotes/emote_music.png",
+      "sha256": "6861608c3d3118e84e833f4e5a92385cce0f4d7676a2d5d5cdb5cb4b9d3ad51d"
+    },
+    "question": {
+      "sourcePath": "aiko_pet/assets/emotes/emote_question.png",
+      "path": "web/assets/emotes/emote_question.png",
+      "sha256": "7097f3f54d02d3914705bb3e9e1dea65bf185f29ad70d6fd2b7031bcef02938d"
+    },
+    "sleeps": {
+      "sourcePath": "aiko_pet/assets/emotes/emote_sleeps.png",
+      "path": "web/assets/emotes/emote_sleeps.png",
+      "sha256": "f7f5912b548975b19baac21ac31243fac21512b035de6ac3098de27a7055c7c8"
+    },
+    "star": {
+      "sourcePath": "aiko_pet/assets/emotes/emote_star.png",
+      "path": "web/assets/emotes/emote_star.png",
+      "sha256": "af4cefd3ffa0803d12e71887d25eb19965ce0913e87aefd31c79800475e859b6"
+    },
+    "swirl": {
+      "sourcePath": "aiko_pet/assets/emotes/emote_swirl.png",
+      "path": "web/assets/emotes/emote_swirl.png",
+      "sha256": "93c50df281d31e5fe521fedb01983d25ba73a0584f10aa9907c9d351d9e3ba75"
+    }
+  }
+}

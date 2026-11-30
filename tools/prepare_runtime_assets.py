@@ -41,10 +41,43 @@ ROOM_PARTS = {
     "brush": ("brush", [2, 0, 13, 32]),
 }
 UI_PARTS = {
-    "status": [230, 198, 296, 217], "wish": [310, 230, 376, 249],
-    "button": [128, 800, 176, 816], "active_button": [0, 800, 48, 816],
+    "status": [230, 198, 296, 217],
+    "wish": [310, 230, 376, 249],
+    "button": [128, 800, 176, 816],
+    "active_button": [0, 800, 48, 816],
     "secondary_button": [0, 736, 48, 752],
     "dialog": [111, 818, 209, 879],
+    "square": [0, 256, 16, 272],
+    "paw": [327, 153, 362, 183],
+    "arrow_back": [272, 708, 320, 732],
+    "arrow_next": [336, 708, 384, 732],
+    "cat_play": [229, 819, 392, 877],
+    "speech": [215, 663, 247, 681],
+    "speech_body": [215, 663, 247, 678],
+    "speech_tail": [238, 677, 245, 681],
+    "history_frame": [0, 818, 97, 879],
+    "ear_cream_top": [263, 454, 348, 489],
+    "ear_cream_top_left": [263, 454, 291, 489],
+    "ear_cream_top_middle": [291, 454, 320, 489],
+    "ear_cream_top_right": [320, 454, 348, 489],
+    "ear_cream_left": [263, 489, 273, 549],
+    "ear_cream_right": [338, 489, 348, 549],
+    "ear_cream_bottom": [263, 549, 348, 569],
+    "ear_cream_bottom_left": [263, 549, 283, 569],
+    "ear_cream_bottom_middle": [283, 549, 328, 569],
+    "ear_cream_bottom_right": [328, 549, 348, 569],
+    "ear_cream_fill": [274, 480, 338, 488],
+    "ear_blue_top": [358, 581, 443, 616],
+    "ear_blue_top_left": [358, 581, 386, 616],
+    "ear_blue_top_middle": [386, 581, 415, 616],
+    "ear_blue_top_right": [415, 581, 443, 616],
+    "ear_blue_left": [358, 616, 368, 676],
+    "ear_blue_right": [433, 616, 443, 676],
+    "ear_blue_bottom": [358, 676, 443, 696],
+    "ear_blue_bottom_left": [358, 676, 378, 696],
+    "ear_blue_bottom_middle": [378, 676, 423, 696],
+    "ear_blue_bottom_right": [423, 676, 443, 696],
+    "ear_blue_fill": [369, 607, 433, 615],
 }
 # Names, authored frame counts, provisional milliseconds, baseline, disposition.
 CLIPS = {
@@ -86,29 +119,41 @@ class RuntimeAssetBuilder:
 
     def original(self, identity: str, relative: str) -> Any:
         path = self.source / relative
-        pins = json.loads((ROOT / "web/assets/paid-source-hashes.json")
-                          .read_text(encoding="utf-8"))
+        pins = json.loads(
+            (ROOT / "web/assets/paid-source-hashes.json").read_text(encoding="utf-8")
+        )
         if digest(path) != pins[relative]:
             raise ValueError(f"Private source hash mismatch: {relative}")
         self.sources[identity] = {
-            "relativeSource": relative, "sha256": digest(path),
+            "relativeSource": relative,
+            "sha256": digest(path),
             "license": "LicenseRef-ToffeeCraft-Paid",
-            "terms": PAID_TERMS["ui" if identity == "ui" else (
-                "pochi" if relative.startswith("RetroCatsPaid/") else "mobile"
-            )],
+            "terms": PAID_TERMS[
+                "ui"
+                if identity == "ui"
+                else ("pochi" if relative.startswith("RetroCatsPaid/") else "mobile")
+            ],
         }
         return self.image.open(path).convert("RGBA")
 
     def export(
-        self, key: str, image: Any, url: str, source: str,
+        self,
+        key: str,
+        image: Any,
+        url: str,
+        source: str,
         crop: list[int] | None = None,
     ) -> None:
         path = self.output / url
         path.parent.mkdir(parents=True, exist_ok=True)
         image.save(path)
         self.assets[key] = {
-            "url": url, "width": image.width, "height": image.height,
-            "anchor": [0, 0], "sha256": digest(path), "sourceId": source,
+            "url": url,
+            "width": image.width,
+            "height": image.height,
+            "anchor": [0, 0],
+            "sha256": digest(path),
+            "sourceId": source,
             "sourceCrop": crop,
         }
 
@@ -123,28 +168,45 @@ class RuntimeAssetBuilder:
     def build(self) -> dict[str, Any]:
         images = {key: self.original(key, path) for key, path in SOURCES.items()}
         for name, (source, crop) in ROOM_PARTS.items():
-            self.export(f"room.{name}", images[source].crop(tuple(crop)),
-                        f"room/{name}.png", source, crop)
+            self.export(
+                f"room.{name}",
+                images[source].crop(tuple(crop)),
+                f"room/{name}.png",
+                source,
+                crop,
+            )
         for name, crop in UI_PARTS.items():
-            self.export(f"ui.{name}", images["ui"].crop(tuple(crop)),
-                        f"ui/{name}.png", "ui", crop)
+            self.export(
+                f"ui.{name}",
+                images["ui"].crop(tuple(crop)),
+                f"ui/{name}.png",
+                "ui",
+                crop,
+            )
         for name, source, crop in (
             ("dry_food", "room", [528, 554, 561, 597]),
             ("wet_food", "catfood", [0, 0, 32, 32]),
             ("cat_treat", "fish", [0, 0, 16, 16]),
         ):
-            self.export(f"items.{name}", images[source].crop(tuple(crop)),
-                        f"items/{name}.png", source, crop)
+            self.export(
+                f"items.{name}",
+                images[source].crop(tuple(crop)),
+                f"items/{name}.png",
+                source,
+                crop,
+            )
         # Preserve the approved wall/baseboard; extend only the original floor.
         background = self.image.new("RGBA", (180, 320))
         background.alpha_composite(images["background"].crop((0, 0, 180, 175)))
         background.alpha_composite(
-            images["background"].crop((0, 233, 180, 320)), (0, 175),
+            images["background"].crop((0, 233, 180, 320)),
+            (0, 175),
         )
         for y in range(262, 320, 51):
             height = min(51, 320 - y)
             background.alpha_composite(
-                images["background"].crop((0, 269, 180, 269 + height)), (0, y),
+                images["background"].crop((0, 269, 180, 269 + height)),
+                (0, y),
             )
         self.export("room.background", background, "room/background.png", "background")
         clips: dict[str, Any] = {}
@@ -156,26 +218,37 @@ class RuntimeAssetBuilder:
             admitted = not disposition.startswith("excluded") and key != "crying"
             exported_count = 5 if key == "attack" else count
             if admitted:
-                self.export(f"pochi.{key}", strip.crop((0, 0, exported_count * 64, 64)),
-                            f"pochi/{key}.png", f"pochi.{key}")
+                self.export(
+                    f"pochi.{key}",
+                    strip.crop((0, 0, exported_count * 64, 64)),
+                    f"pochi/{key}.png",
+                    f"pochi.{key}",
+                )
                 self.assets[f"pochi.{key}"]["anchor"] = [32, baseline]
             clips[key] = {
                 "asset": f"pochi.{key}" if admitted else None,
-                "sourceFrames": count, "disposition": disposition,
+                "sourceFrames": count,
+                "disposition": disposition,
                 "frames": [[i * 64, 0, 64, 64] for i in range(exported_count)]
-                if admitted else [],
+                if admitted
+                else [],
                 "sequence": list(range(exported_count)) if admitted else [],
-                "durationMs": timing, "timingStatus": "provisional",
+                "durationMs": timing,
+                "timingStatus": "provisional",
                 "loop": key in ("idle", "running", "sleeping", "chilling"),
                 "maxCycles": 2 if key in ("dance", "excited", "tickle") else 1,
-                "baselineY": baseline, "pivot": [32, baseline],
-                "facing": "right" if key in ("running", "jump", "attack", "dead_2")
+                "baselineY": baseline,
+                "pivot": [32, baseline],
+                "facing": "right"
+                if key in ("running", "jump", "attack", "dead_2")
                 else "front_three_quarter",
-                "mirrorSockets": True, "preserveSourceBob": True,
+                "mirrorSockets": True,
+                "preserveSourceBob": True,
             }
         generated = ROOT / "web/assets/generated"
-        imported = json.loads((ROOT / "web/assets/provenance.json")
-                              .read_text(encoding="utf-8"))
+        imported = json.loads(
+            (ROOT / "web/assets/provenance.json").read_text(encoding="utf-8")
+        )
         for game in sorted(generated.iterdir()):
             if not game.is_dir():
                 continue
@@ -192,11 +265,35 @@ class RuntimeAssetBuilder:
             if digest(path) != imported["cards"][path.name]["sha256"]:
                 raise ValueError(f"Imported card hash mismatch: {path.name}")
             key = f"cards.{path.stem}"
-            self.export(key, self.image.open(path).convert("RGBA"),
-                        f"cards/{path.name}", "kenney_cards")
+            self.export(
+                key,
+                self.image.open(path).convert("RGBA"),
+                f"cards/{path.name}",
+                "kenney_cards",
+            )
             self.preserve_source_bytes(key, path)
-        geometry = json.loads((ROOT / "magical_handy_cats/data/portrait_room.json")
-                              .read_text(encoding="utf-8"))
+        emote_receipt = json.loads(
+            (ROOT / "web/assets/emotes/provenance.json").read_text(encoding="utf-8")
+        )
+        for name, record in emote_receipt["assets"].items():
+            path = ROOT / record["path"]
+            if digest(path) != record["sha256"]:
+                raise ValueError(f"Pinned Aiko emote bytes changed: {name}")
+            key = f"emotes.{name}"
+            self.export(
+                key,
+                self.image.open(path).convert("RGBA"),
+                f"emotes/{path.name}",
+                "kenney_emotes",
+            )
+            self.preserve_source_bytes(key, path)
+            self.assets[key]["license"] = "CC0-1.0"
+            self.assets[key]["sourceCommit"] = emote_receipt["sourceCommit"]
+        geometry = json.loads(
+            (ROOT / "magical_handy_cats/data/portrait_room.json").read_text(
+                encoding="utf-8"
+            )
+        )
         for variant, spec in geometry["variants"].items():
             tree = images["room"].crop(tuple(spec["sourceCrop"]))
             foregrounds: dict[str, Any] = {}
@@ -208,62 +305,110 @@ class RuntimeAssetBuilder:
                 # and material below it; the post above stays behind the cat.
                 mask = self.image.new("RGBA", tree.size)
                 first_row = math.ceil(row)
-                mask.alpha_composite(tree.crop((0, first_row, tree.width, tree.height)),
-                                     (0, first_row))
+                mask.alpha_composite(
+                    tree.crop((0, first_row, tree.width, tree.height)), (0, first_row)
+                )
                 key = f"room.{variant}-{support['id']}-front"
-                self.export(key, mask, f"room/{variant}-{support['id']}-front.png",
-                            "room", spec["sourceCrop"])
+                self.export(
+                    key,
+                    mask,
+                    f"room/{variant}-{support['id']}-front.png",
+                    "room",
+                    spec["sourceCrop"],
+                )
                 self.assets[key]["alphaMask"] = {"rows": [first_row, tree.height]}
                 foregrounds[support["id"]] = {
-                    "asset": key, "origin": spec["origin"], "scale": spec["scale"],
+                    "asset": key,
+                    "origin": spec["origin"],
+                    "scale": spec["scale"],
                 }
             spec["foregrounds"] = foregrounds
         objects = [
-            ("lamp", [76.5, 8], .75, 0), ("window", [60, 73], .9, 1),
-            ("clock", [35, 62], .9, 1), ("plant", [156, 166], .4, 209),
-            ("bed", [97, 208], .7, 266), ("food", [65, 288], .7, 314),
-            ("water", [100, 288], .7, 314), ("mouse", [13, 300], .4, 315),
+            ("lamp", [76.5, 8], 0.75, 0),
+            ("window", [60, 73], 0.9, 1),
+            ("clock", [35, 62], 0.9, 1),
+            ("plant", [156, 166], 0.4, 209),
+            ("bed", [97, 208], 0.7, 266),
+            ("food", [65, 288], 0.7, 314),
+            ("water", [100, 288], 0.7, 314),
+            ("mouse", [13, 300], 0.4, 315),
         ]
         return {
-            "version": 1, "scene": {"width": 180, "height": 320, "floorTop": 188},
-            "assets": self.assets, "clips": clips,
+            "version": 1,
+            "scene": {"width": 180, "height": 320, "floorTop": 188},
+            "assets": self.assets,
+            "clips": clips,
             "room": {
                 "background": "room.background",
-                "objects": [{"id": n, "asset": f"room.{n}", "origin": p,
-                             "scale": s, "depth": d} for n, p, s, d in objects],
-                "variants": {key: {"asset": f"room.{key}", **value}
-                             for key, value in geometry["variants"].items()},
+                "objects": [
+                    {"id": n, "asset": f"room.{n}", "origin": p, "scale": s, "depth": d}
+                    for n, p, s, d in objects
+                ],
+                "variants": {
+                    key: {"asset": f"room.{key}", **value}
+                    for key, value in geometry["variants"].items()
+                },
                 "geometry": geometry,
             },
-            "care": {"bowl": {
-                "frame": 5, "clip": "happy", "catOriginRelativeNative": [-1, -56],
-                "scale": .7, "layerOrder": ["bowl", "cat"],
-                "contacts": {"mouth": [22, 54], "leftPaw": [11, 59],
-                             "rightPaw": [26, 60]},
-                "durationMs": 1200,
-            }, "bed": {"origin": [113, 213], "frontOrigin": [97, 251.4],
-                       "scale": .7, "foreground": "room.bed-front"},
-                "groom": {"asset": "room.brush", "anchorNative": [5.5, 5],
-                          "rotation": 135, "catFrame": 0,
-                          "contactNative": [[39, 44], [40, 48]], "scale": .5}},
-            "games": {game.name: {path.stem: f"games.{game.name}.{path.stem}"
-                                  for path in sorted(game.glob("*.png"))}
-                      for game in generated.iterdir() if game.is_dir()},
-            "items": {key: f"items.{key}"
-                      for key in ("dry_food", "wet_food", "cat_treat")},
-            "provenance": {"sources": self.sources, "termsReviewed": "2026-11-30",
-                           "distribution": "Only as part of the complete game"},
-            "constraints": ["Mastermind feedback needs cream backing and text counts",
-                            "No per-frame care, consumption or rewards",
-                            "No runtime claim from static source validation"],
+            "care": {
+                "bowl": {
+                    "frame": 5,
+                    "clip": "happy",
+                    "catOriginRelativeNative": [-1, -56],
+                    "scale": 0.7,
+                    "layerOrder": ["bowl", "cat"],
+                    "contacts": {
+                        "mouth": [22, 54],
+                        "leftPaw": [11, 59],
+                        "rightPaw": [26, 60],
+                    },
+                    "durationMs": 1200,
+                },
+                "bed": {
+                    "origin": [113, 213],
+                    "frontOrigin": [97, 251.4],
+                    "scale": 0.7,
+                    "foreground": "room.bed-front",
+                },
+                "groom": {
+                    "asset": "room.brush",
+                    "anchorNative": [5.5, 5],
+                    "rotation": 135,
+                    "catFrame": 0,
+                    "contactNative": [[39, 44], [40, 48]],
+                    "scale": 0.5,
+                },
+            },
+            "games": {
+                game.name: {
+                    path.stem: f"games.{game.name}.{path.stem}"
+                    for path in sorted(game.glob("*.png"))
+                }
+                for game in generated.iterdir()
+                if game.is_dir()
+            },
+            "items": {
+                key: f"items.{key}" for key in ("dry_food", "wet_food", "cat_treat")
+            },
+            "provenance": {
+                "sources": self.sources,
+                "termsReviewed": "2026-11-30",
+                "distribution": "Only as part of the complete game",
+            },
+            "constraints": [
+                "Mastermind feedback needs cream backing and text counts",
+                "No per-frame care, consumption or rewards",
+                "No runtime claim from static source validation",
+            ],
         }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-root", type=Path, required=True)
-    parser.add_argument("--output", type=Path,
-                        default=ROOT / "web/public/runtime-assets")
+    parser.add_argument(
+        "--output", type=Path, default=ROOT / "web/public/runtime-assets"
+    )
     args = parser.parse_args()
     output = args.output.resolve()
     allowed = ROOT.resolve() / "web/public/runtime-assets"
@@ -279,7 +424,8 @@ def main() -> int:
     builder = RuntimeAssetBuilder(args.source_root.resolve(), output)
     manifest = builder.build()
     (output / "manifest.json").write_text(
-        json.dumps(manifest, indent=2) + "\n", encoding="utf-8",
+        json.dumps(manifest, indent=2) + "\n",
+        encoding="utf-8",
     )
     print(f"Prepared {len(builder.assets)} selected runtime images in ignored staging")
     return 0
