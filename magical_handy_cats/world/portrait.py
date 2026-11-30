@@ -61,6 +61,8 @@ class PortraitSupport:
     poses: tuple[str, ...]
     approach: PortraitPoint
     occlusion: str = "depth"
+    admitted: bool = True
+    unavailable_reason: str | None = None
 
     def fits(self, pose: str) -> bool:
         return pose in self.poses
@@ -80,6 +82,7 @@ class PortraitRoom:
     supports: tuple[PortraitSupport, ...]
     obstacles: tuple[PortraitObstacle, ...]
     edges: tuple[tuple[str, str], ...]
+    legacy_edges: tuple[tuple[str, str], ...] = ()
     width: float = 180.0
     depth: float = 132.0
     floor_top: float = 188.0
@@ -99,12 +102,15 @@ class PortraitRoom:
             row["halfWidth"], row["halfDepth"], row["clearance"],
             tuple(row["poses"]), PortraitPoint(*row["approach"]),
             row.get("occlusion", "depth"),
+            row.get("admitted", True), row.get("unavailableReason"),
         ) for row in rows)
         obstacles = tuple(PortraitObstacle(row[0], *row[1:]) for row in (
             data["obstacles"] + selected["obstacles"]
         ))
         edges = tuple((row[0], row[1]) for row in selected["edges"])
-        room = cls(variant, supports, obstacles, edges)
+        legacy_edges = tuple((row[0], row[1])
+                             for row in selected.get("legacyEdges", []))
+        room = cls(variant, supports, obstacles, edges, legacy_edges)
         if len({s.id for s in supports}) != len(supports):
             raise ValueError("Duplicate portrait support")
         for first, second in edges:

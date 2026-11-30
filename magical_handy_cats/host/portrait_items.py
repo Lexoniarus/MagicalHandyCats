@@ -187,6 +187,21 @@ class PortraitItems:
         if not floor_point_clear(self.spatial.geometry, PortraitPoint(x, depth),
                                  dynamic):
             raise ValueError("Dort ist keine freie Stellfläche.")
+        # Existing layouts remain untouched. Only a newly proposed placement
+        # must avoid the real cat footprint and its committed floor landing.
+        for point in self.spatial.reserved_floor_points():
+            if (abs(point.x - x) <= self.spatial.geometry.cat_radius + 3
+                    and abs(point.depth - depth)
+                    <= self.spatial.geometry.cat_depth_radius + 2):
+                raise ValueError("Diesen Platz braucht die Katze gerade zum Landen.")
+
+    def can_place(self, x: float, depth: float, *, exclude: str | None = None) -> bool:
+        """Query the same admission rule used by all actual placement commits."""
+        try:
+            self._validate_place(x, depth, exclude=exclude)
+        except ValueError:
+            return False
+        return True
 
     def _depth(self, instance: str, depth: float) -> None:
         room = self.world.snapshot().room

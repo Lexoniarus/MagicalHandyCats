@@ -133,7 +133,8 @@ def _support_path(room: PortraitRoom, first: str, last: str) -> list[str] | None
             return path
         for a, b in room.edges:
             neighbor = b if a == path[-1] else a if b == path[-1] else None
-            if neighbor is not None and neighbor not in visited:
+            if (neighbor is not None and neighbor not in visited
+                    and room.support(neighbor).admitted):
                 visited.add(neighbor)
                 queue.append([*path, neighbor])
     return None
@@ -144,12 +145,21 @@ def navigate_portrait(
     dynamic: tuple[PortraitObstacle, ...],
 ) -> PortraitRoute | None:
     target = room.support(destination)
+    if not target.admitted:
+        return None
+    if start == target.point:
+        return PortraitRoute((start,), destination)
     points = [start]
     floor_start = start
     if start.elevation > 0:
         current = next((s for s in room.supports if s.point == start), None)
         if current is None:
             return None  # Midair positions are not valid route origins.
+        if target.point.elevation > 0:
+            direct = _support_path(room, current.id, target.id)
+            if direct is not None:
+                return PortraitRoute(tuple(room.support(identity).point
+                                           for identity in direct), destination)
         descent = _support_path(room, current.id, "tree_entry")
         if descent is None:
             if current.station_id == "bed":

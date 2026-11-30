@@ -79,7 +79,8 @@
         "idle",
         "chilling",
         "dead_2",
-        "happy"
+        "happy",
+        "sleeping"
       ],
       "approach": [
         84,
@@ -328,7 +329,10 @@
             0
           ],
           "occlusion": "tree_base_front",
-          "foregroundRow": 164
+          "foregroundRow": 164,
+          "admitted": false,
+          "unavailableReason": "native_jump_clearance",
+          "requiredJumpClearance": 36.4
         },
         {
           "id": "tree_lower",
@@ -350,7 +354,10 @@
             0
           ],
           "occlusion": "tree_lower_front",
-          "foregroundRow": 116
+          "foregroundRow": 116,
+          "admitted": false,
+          "unavailableReason": "native_jump_clearance",
+          "requiredJumpClearance": 36.4
         },
         {
           "id": "tree_middle",
@@ -373,7 +380,10 @@
             0
           ],
           "occlusion": "tree_middle_front",
-          "foregroundRow": 78
+          "foregroundRow": 78,
+          "admitted": false,
+          "unavailableReason": "native_jump_clearance",
+          "requiredJumpClearance": 36.4
         },
         {
           "id": "tree_top",
@@ -401,6 +411,12 @@
         }
       ],
       "edges": [
+        [
+          "tree_entry",
+          "tree_top"
+        ]
+      ],
+      "legacyEdges": [
         [
           "tree_entry",
           "tree_base"
@@ -592,5 +608,33 @@
         ]
       ]
     }
+  },
+  "motion": {
+    "version": 1,
+    "jumpSource": "RetroCatsPaid/RetroCatsPaid/Cats/Sprites/Jump.png",
+    "sourceCell": [
+      64,
+      64
+    ],
+    "pivot": [
+      32,
+      64
+    ],
+    "scale": 0.7,
+    "preserveSourceBob": true,
+    "frameSeconds": 0.09,
+    "prepareSeconds": 0.09,
+    "flightFrames": [
+      0,
+      5
+    ],
+    "contactFrame": 6,
+    "landingFrames": [
+      6,
+      11
+    ],
+    "exteriorCorridorMargin": 20.2,
+    "clearanceOwner": "world/portrait_motion.py",
+    "proofBoundary": "Conservative measured platform volumes and original native alpha bounds; rendered transitions require separate visual acceptance."
   }
 }

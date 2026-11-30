@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from dataclasses import replace
 from typing import Any
 
@@ -11,6 +10,13 @@ from ..pet.mind.object_memory import ObjectMemory
 from ..pet.state import PetState
 from ..world.contracts import ObjectState
 from ..world.portrait import PortraitPoint, PortraitRoom
+from ..world.portrait_motion import (
+    PortraitMotion,
+    escape_point,
+    motion_is_admitted,
+    plan_legacy_hold_motion,
+    plan_motion,
+)
 from ..world.room import RoomPoint
 from ..world.state import WorldState
 from .portrait_recovery import recover_portrait_custody
@@ -23,6 +29,48 @@ class OfflinePortraitAccess:
     ) -> None:
         self.saved = saved
         self.saved_items = saved_items if saved_items is not None else {}
+
+    def _motion_prefix(self, geometry: PortraitRoom, start: PortraitPoint
+                       ) -> tuple[tuple[PortraitPoint, ...], float]:
+        """Finish committed recovery legs before considering any new station."""
+        try:
+            motion = PortraitMotion.restore(self.saved["motion"])
+        except (ValueError, KeyError, TypeError):
+            return (), 0
+        if motion.position != start or not motion_is_admitted(geometry, motion):
+            return (), 0
+        points = [start, motion.target]
+        cost = max(0.0, motion.total_duration - motion.elapsed)
+        if motion.target.elevation == 0 or any(
+            s.point == motion.target and s.admitted for s in geometry.supports
+        ):
+            return tuple(points), cost
+        remaining = tuple(PortraitPoint(**row) for row in self.saved.get("route", []))
+        if not remaining or remaining[0] != motion.target:
+            return (), 0
+        migration = self.saved.get("migration") or {}
+        if migration.get("phase") not in (
+            "legacy_settle", "legacy_escape", "legacy_departure",
+        ):
+            return (), 0
+        for target in remaining[1:]:
+            source = points[-1]
+            onward = plan_motion(geometry, source, target, "offline-recovery")
+            support = next((s for s in geometry.supports if s.point == source), None)
+            if support is not None and not support.admitted:
+                onward = plan_legacy_hold_motion(geometry, source, target,
+                                                "offline-recovery", "escape")
+            elif any(not s.admitted and source == escape_point(geometry, s.id)
+                     for s in geometry.supports):
+                onward = replace(onward, recovery_mode="departure", hold_pose="dead_2",
+                                 hold_frame=4)
+            if not motion_is_admitted(geometry, onward):
+                return (), 0
+            points.append(target)
+            cost += onward.total_duration
+            if target.elevation == 0:
+                return tuple(points), cost
+        return (), 0
 
     def prepare_loaded(self, loaded: LoadedPetData) -> LoadedPetData:
         """Cancel actual interrupted custody before elapsed stock reconciliation."""
@@ -74,6 +122,16 @@ class OfflinePortraitAccess:
         start = PortraitPoint(
             position.x, position.depth, float(self.saved.get("elevation", 0))
         )
+        motion_data = self.saved.get("motion")
+        if motion_data:
+            prefix, _cost = self._motion_prefix(geometry, start)
+            if not prefix:
+                return ()
+            onward = geometry.navigate(
+                prefix[-1], PortraitSession.station_support(station),
+                dynamic_obstacles=PortraitSession.dynamic_obstacles(world),
+            )
+            return (*prefix[:-1], *onward.points) if onward else ()
         route = geometry.navigate(
             start,
             PortraitSession.station_support(station),
@@ -101,17 +159,17 @@ class OfflinePortraitAccess:
 
     def travel(self, _state: PetState, world: WorldState | None, station: str) -> float:
         path = self._route(world, station)
-        return (
-            sum(
-                math.sqrt(
-                    (b.x - a.x) ** 2
-                    + (b.depth - a.depth) ** 2
-                    + (b.elevation - a.elevation) ** 2
-                )
-                for a, b in zip(path, path[1:])
-            )
-            / 32
-        )
+        if not path:
+            return 0
+        geometry = PortraitRoom.load(str(self.saved.get("variant", "perch")))
+        remaining = 0.0
+        motion_data = self.saved.get("motion")
+        if motion_data:
+            prefix, remaining = self._motion_prefix(geometry, path[0])
+            path = path[len(prefix) - 1:]
+        return remaining + sum(plan_motion(geometry, first, last, "offline")
+                               .total_duration
+                               for first, last in zip(path, path[1:]))
 
     def arrive(self, _state: PetState, world: WorldState | None, station: str) -> None:
         path = self._route(world, station)
@@ -129,7 +187,11 @@ class OfflinePortraitAccess:
             support_id=PortraitSession.station_support(station),
             route=[],
             episode=None,
+            motion=None,
+            motion_version=1,
         )
+        if (self.saved.get("migration") or {}).get("phase", "").startswith("legacy_"):
+            self.saved["migration"] = {"version": 1, "phase": "complete"}
 
 
 class PreparedPortraitReader:

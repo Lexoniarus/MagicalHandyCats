@@ -21,7 +21,11 @@ from magical_handy_cats.pet.mind.adaptive import AdaptiveRoutine
 from magical_handy_cats.pet.mind.object_memory import ObjectMemory
 from magical_handy_cats.pet.moodlet_types import MoodletId
 from magical_handy_cats.pet.state import PetState
-from magical_handy_cats.world.contracts import ObjectState, WorldSurface
+from magical_handy_cats.world.contracts import (
+    ObjectFootprint,
+    ObjectState,
+    WorldSurface,
+)
 from magical_handy_cats.world.portrait import PortraitPoint
 from magical_handy_cats.world.room import RoomPoint, RoomSpatialState
 from magical_handy_cats.world.state import WorldState
@@ -152,6 +156,37 @@ class PortraitItemTests(unittest.TestCase):
             self.owner.place("wet_food", 140, 95)
         self.owner.move(item.instance_id, item.revision, 141, 95)
 
+    def test_new_placement_preserves_current_contact_and_committed_landing(self):
+        before = self.world.snapshot()
+        with self.assertRaises(ValueError):
+            self.owner.place("dry_food", self.spatial.point.x,
+                             self.spatial.point.depth)
+        self.assertEqual(self.world.snapshot(), before)
+        item = self.owner.place("dry_food", 145, 100)
+        top = self.spatial.geometry.support("tree_top").point
+        self.spatial._locate(top)
+        self.spatial.support_id = "tree_top"
+        self.spatial.start("floor", "chill", {}, support="tree_entry")
+        self.spatial.advance(.3)
+        landing = self.spatial.geometry.support("tree_entry").point
+        before = self.world.snapshot()
+        with self.assertRaises(ValueError):
+            self.owner.move(item.instance_id, item.revision, landing.x, landing.depth)
+        self.assertEqual(self.world.snapshot(), before)
+        # Future walking waypoints are not broadly reserved against the user.
+        self.owner.move(item.instance_id, item.revision, 140, 100)
+
+    def test_legacy_overlapping_item_can_still_be_moved_away(self):
+        item = self.world.place_resting("dry_food", self.spatial.point.x,
+                                        ObjectFootprint(3, 3))
+        room = self.world.snapshot().room
+        assert room is not None
+        self.world.locate_in_room(replace(
+            room, object_depths=((item.instance_id, self.spatial.point.depth),),
+        ))
+        moved = self.owner.move(item.instance_id, item.revision, 145, 100)
+        self.assertEqual(moved.instance_id, item.instance_id)
+
     def test_menu_handover_uses_same_portion_and_requires_real_inspection(self) -> None:
         item = self.owner.place("dry_food", 145, 100)
         before = self.state.satiety
@@ -256,7 +291,14 @@ class PortraitItemTests(unittest.TestCase):
     def test_preoffline_recovery_avoids_obstacles_and_rolls_back_failed_commit(self):
         item = self.owner.place("dry_food", 145, 100)
         self.owner.offer(item.instance_id, item.revision)
-        self.owner.place("wet_food", 84, 50)
+        # Reconstruct a pre-existing save layout; new user placements now reserve
+        # the cat's footprint, but recovery must still handle old overlaps.
+        legacy = self.world.place_resting("wet_food", 84, ObjectFootprint(3, 3))
+        room = self.world.snapshot().room
+        assert room is not None
+        self.world.locate_in_room(replace(
+            room, object_depths=(*room.object_depths, (legacy.instance_id, 50)),
+        ))
         before = (self.world.snapshot(), self.memory.snapshot(),
                   self.state.capture_checkpoint())
         with patch.object(self.world, "locate_in_room", side_effect=OSError("failed")):

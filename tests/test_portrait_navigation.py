@@ -32,6 +32,11 @@ class PortraitNavigationTests(unittest.TestCase):
                     continue
                 with self.subTest(variant=variant, support=support.id):
                     route = room.navigate(start, support.id)
+                    if not support.admitted:
+                        self.assertIsNone(route)
+                        self.assertEqual(support.unavailable_reason,
+                                         "native_jump_clearance")
+                        continue
                     self.assertIsNotNone(route)
                     assert route is not None
                     self.assertEqual(route.points[-1], support.point)
