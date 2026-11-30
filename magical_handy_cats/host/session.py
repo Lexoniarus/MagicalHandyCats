@@ -109,7 +109,7 @@ class CatSession:
         self._operation_before = ""
         self._operation_result_before = "null"
         self._journal: list[dict[str, Any]] = self._runtime.get("journal", [])
-        self._last_result: Any = None
+        self._last_result: Any = self._restored_result(self._runtime.get("last_result"))
         self._forecast_rows: list[Any] = []
         self._care_pose: tuple[str, float] | None = None
         self._item_consumption_id: str | None = None
@@ -530,6 +530,22 @@ class CatSession:
             }
         return json_value(result)
 
+    @staticmethod
+    def _restored_result(value: Any) -> Any:
+        """Restore bounded detached feedback, never a live callback or new event."""
+        try:
+            encoded = json.dumps(json_value(value), allow_nan=False)
+            if len(encoded) > 65536:
+                return None
+            if isinstance(value, dict) and (
+                not isinstance(value.get("event_id"), str)
+                or not 1 <= len(value["event_id"]) <= 128
+            ):
+                return None
+            return json.loads(encoded)
+        except (TypeError, ValueError, OverflowError, RecursionError):
+            return None
+
     def abandon_operation(self) -> None:
         if (
             self._operation is not None
@@ -763,6 +779,8 @@ class CatSession:
             ):
                 raise ValueError("Diese Spielaktion gehört zu einer älteren Partie.")
             return self.game_action(str(args["action"]), args.get("value"))
+        if name == "game_wake":
+            return self.wake_for_game(str(args["episode_id"]))
         if name == "game_close":
             current = self.game_snapshot()
             if current is None or args["episode_id"] != current["episode_id"]:
@@ -1131,7 +1149,8 @@ class CatSession:
         assert self._content is not None
         try:
             step = min(max(0.0, now - self._last_tick), 1.0)
-            self._games.advance(step)
+            if self._games.game_id is None or not self._state.sleeping:
+                self._games.advance(step)
             if self._games.game_id is None:
                 self._spatial.advance(step)
                 self._portrait_items.advance(step)
@@ -1380,8 +1399,35 @@ class CatSession:
 
     def game_action(self, action: str, value: Any = None) -> None:
         self._require_ready()
+        if self._state.sleeping:
+            raise ValueError(
+                "Bitte Pochi zuerst aufwecken; die Partie bleibt erhalten."
+            )
         self._games.action(action, value)
         self._commit()
+
+    def wake_for_game(self, episode_id: str) -> dict[str, Any]:
+        """Wake without replacing the game-owned player, timers or episode."""
+        self._require_ready()
+        current = self.game_snapshot()
+        if current is None or current["episode_id"] != episode_id:
+            raise ValueError("Diese Aufweckaktion gehört zu einer älteren Partie.")
+        if not self._state.sleeping:
+            raise ValueError("Pochi ist bereits wach.")
+        outcome = self._router.dispatch(
+            CareCommand("sleep", wake_from_clicks=True), inputs=self._inputs()
+        )
+        # _present/speak would cancel the shared player's pending game reaction.
+        result = {
+            "kind": "care",
+            "care": json_value(outcome.result),
+            "text": format_care_response(outcome.result),
+            "dialogue_receipt": None,
+            "dialogue": [],
+        }
+        self._last_result = result
+        self._commit()
+        return result
 
     def close_game(self) -> None:
         self._require_ready()
@@ -1412,6 +1458,8 @@ class CatSession:
 
     def acknowledge_speech(self, text_id: int) -> None:
         self._require_ready()
+        if self._games.game_id is not None and self._state.sleeping:
+            raise ValueError("Bitte Pochi zuerst aufwecken.")
         if type(text_id) is not int:
             raise ValueError("Speech identity must be an integer")
         self._playback.acknowledge(text_id)
@@ -1419,6 +1467,8 @@ class CatSession:
 
     def next_speech(self) -> None:
         self._require_ready()
+        if self._games.game_id is not None and self._state.sleeping:
+            raise ValueError("Bitte Pochi zuerst aufwecken.")
         self._playback.next_text()
         self._commit()
 

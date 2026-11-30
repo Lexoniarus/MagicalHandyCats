@@ -19,6 +19,7 @@ COMMANDS = ROOM_COMMANDS | frozenset({
     "station_cancel",
     "play_start",
     "play_unit_complete",
+    "game_wake",
     "room_variant",
     "item_inspected",
     "item_consume",

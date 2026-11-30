@@ -75,6 +75,8 @@ Updates wait for existing clients to close. Saves are separate from application
 caches. No success is reported before SQLite and the browser flush complete.
 On a failure, retry repeats only the pending persistence step. Lost user results
 are reconciled using stable identities; unknown outcomes are never re-executed.
+The explicit saved-state reload adopts the durable checkpoint without replaying
+an uncertain request. The last confirmed feedback remains available after reopen.
 
 ## Device acceptance
 
@@ -92,6 +94,8 @@ On an actual iPad and smartphone:
    Play with the mouse and tree, including interruptions by a menu or app switch.
 4. Open all six games. Make progress, switch apps or close Safari, then reopen.
    Check full Mastermind history, concealed cards and one-time settlement.
+   With an enabled night routine, verify a sleeping cat pauses the restored game
+   and can be woken inside it without discarding the game.
 5. Drag an item, cancel touch, offer it and inspect the response. Try keyboard
    focus, wishes, grooming, horoscope, consent/settings and a second browser tab.
 6. Reopen in airplane mode. Close all clients before accepting a newer build.

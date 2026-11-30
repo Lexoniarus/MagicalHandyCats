@@ -36,9 +36,11 @@ Room commands. Snapshot fields are detached, filtered projections.
 Additional commands connect `station_start`, `station_cancel`, `room_variant`,
 `bowl_stock`, `bowl_water`, `play_start`, `play_unit_complete`, `item_inspected`,
 `object_feedback_ack`, `item_consume`, `item_put_down`, `dialogue_ack`,
-`absence_ack`, `save`, `retry_save`, `close` and `reconcile`.
+`absence_ack`, `game_wake`, `save`, `retry_save`, `close` and `reconcile`.
 Each completion validates its current episode, inspection, feedback, interaction
 or speech identity. Rendering a sprite alone cannot grant an effect.
+Restored games pause while the cat sleeps. The in-game wake command uses the
+canonical care owner and retains the same game checkpoint and episode.
 
 ## Retained host methods
 

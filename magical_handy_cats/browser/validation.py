@@ -44,6 +44,7 @@ _FIELDS: dict[str, tuple[set[str], set[str]]] = {
     "game_open": ({"game_id"}, set()),
     "game_action": ({"episode_id", "action"}, {"value"}),
     "game_close": ({"episode_id"}, set()),
+    "game_wake": ({"episode_id"}, set()),
     "speech_ack": (set(), {"id", "text_id"}),
     "speech_next": ({"after_speech_id"}, set()),
     "dialogue_ack": ({"receipt"}, set()),

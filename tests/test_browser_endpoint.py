@@ -7,6 +7,7 @@ import random
 import tempfile
 import unittest
 from dataclasses import replace
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -26,6 +27,99 @@ from tests.support.social import ManualSocialWorker
 
 
 class BrowserEndpointTests(unittest.TestCase):
+    def test_long_absence_game_waits_for_episode_wake_without_losing_phase(
+        self,
+    ) -> None:
+        self.clock.wall = datetime(2026, 11, 29, 14).timestamp()
+        self.session = CatSession.open(
+            self.path.with_name("night.db"),
+            clock=self.clock,
+            worker=ManualSocialWorker(),
+            rng=random.Random(19),
+        )
+        self.endpoint = BrowserEndpoint(self.session)
+        self.assertTrue(self.send("settings", {"auto_routine": True})["ok"])
+        self.assertTrue(
+            self.send("game_open", {"game_id": "rock_paper_scissors"})["ok"]
+        )
+        game = self.session.game_snapshot()
+        assert game is not None
+        episode = game["episode_id"]
+        self.assertTrue(
+            self.send(
+                "game_action",
+                {"episode_id": episode, "action": "choose", "value": "paper"},
+            )["ok"]
+        )
+        self.advance(1)
+        self.session.suspend()
+        phase = self.session.game_snapshot()
+        self.clock.advance(12 * 3600)
+        self.session = CatSession.open(
+            self.path.with_name("night.db"),
+            clock=self.clock,
+            worker=ManualSocialWorker(),
+            rng=random.Random(19),
+        )
+        self.endpoint = BrowserEndpoint(self.session)
+        self.assertTrue(self.session.snapshot().pet.sleeping)
+        self.assertEqual(self.session.game_snapshot(), phase)
+        checkpoint = self.session._games.export_checkpoint()
+        energy = self.session.snapshot().pet.energy
+        self.advance(5)
+        self.assertEqual(self.session._games.export_checkpoint(), checkpoint)
+        self.assertGreater(self.session.snapshot().pet.energy, energy)
+        self.assertFalse(
+            self.send(
+                "game_action",
+                {"episode_id": episode, "action": "choose", "value": "rock"},
+            )["ok"]
+        )
+        self.assertFalse(self.send("game_wake", {"episode_id": "stale"})["ok"])
+        self.assertTrue(self.session.snapshot().pet.sleeping)
+        wake = self.send("game_wake", {"episode_id": episode})
+        self.assertTrue(wake["ok"])
+        self.assertFalse(self.session.snapshot().pet.sleeping)
+        self.assertEqual(self.session._games.export_checkpoint(), checkpoint)
+        self.assertEqual(wake["result"]["care"]["effect"], "sleep_ended")
+        self.assertFalse(self.send("game_wake", {"episode_id": episode})["ok"])
+        self.advance(4)
+        settled = self.session.game_snapshot()
+        assert settled is not None
+        self.assertEqual(sum(settled["score"].values()), 1)
+        self.assertTrue(self.send("game_close", {"episode_id": episode})["ok"])
+        awarded = self.session.snapshot().pet.fun
+        reopened = CatSession.open(
+            self.path.with_name("night.db"),
+            clock=self.clock,
+            worker=ManualSocialWorker(),
+            rng=random.Random(19),
+        )
+        self.assertIsNone(reopened.game_snapshot())
+        self.assertEqual(reopened.snapshot().pet.fun, awarded)
+
+    def test_lost_reply_restores_feedback_identity_and_reconciles_without_replay(
+        self,
+    ) -> None:
+        identity = uuid4().hex
+        first = self.send("bowl_water", identity=identity)
+        result = first["result"]
+        self.assertIsInstance(result["event_id"], str)
+        reopened = CatSession.open(
+            self.path, clock=self.clock, worker=ManualSocialWorker()
+        )
+        self.session, self.endpoint = reopened, BrowserEndpoint(reopened)
+        self.assertEqual(reopened.public_projection()["last_result"], result)
+        before = reopened._state.capture_checkpoint()
+        revision = reopened.snapshot().revision
+        reconciled = self.send("reconcile", {"key": f"test-installation:{identity}"})
+        self.assertTrue(reconciled["ok"])
+        self.assertEqual(reconciled["result"], result)
+        self.assertEqual(reconciled["snapshot"]["last_result"], result)
+        self.assertEqual(reopened._state.capture_checkpoint(), before)
+        self.assertEqual(reopened.snapshot().revision, revision)
+        self.assertIsNone(CatSession._restored_result({"event_id": 1, "text": "bad"}))
+
     def test_book_is_room_safe_and_history_is_transportable_after_pause(self) -> None:
         self.assertTrue(self.send("settings", {"zodiac_sign": "aries"})["ok"])
         reply = self.send("horoscope")

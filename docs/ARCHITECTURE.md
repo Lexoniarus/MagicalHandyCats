@@ -156,3 +156,5 @@ dialogue rotation and reward progress. Named phases rebuild timeline callbacks;
 callbacks themselves are never serialized. Public views continue to conceal
 cards, codes and answers until their actual reveal phase. Restoring or suspending
 a game cannot finish it or award another result.
+Sleep also freezes the game clock. A narrow in-game wake command applies the
+existing waking policy without canceling the shared player or game checkpoint.
