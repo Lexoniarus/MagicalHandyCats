@@ -470,6 +470,13 @@ test("a real IDB flush failure refuses activation and retains the original write
       async () => !!(await navigator.serviceWorker.getRegistration())?.waiting,
     ),
   ).toBe(true);
+  await page.bringToFront();
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      }),
+  );
   await page.screenshot({
     path: info.outputPath("flush-failure-kept-A-writer.png"),
   });
