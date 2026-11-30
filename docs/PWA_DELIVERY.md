@@ -8,6 +8,9 @@ The exact source, package, CI and verified live identities are recorded in
 [DELIVERY_STATUS.md](DELIVERY_STATUS.md). A source push or a green pull-request
 check alone does not prove that Pages has published the candidate.
 
+[PWA_UPDATES.md](PWA_UPDATES.md) defines the connected manual update controls,
+safe multiwindow restart, automatic first migration and single startup surface.
+
 ## Runtime and ownership
 
 The pinned Aiko browser foundation is recorded in BROWSER_UPSTREAM.json. The

@@ -104,3 +104,10 @@ care/refusal saves outside the published site and seeds fresh browser contexts
 through IDBFS before loading the actual package. This tests the normal production
 worker without adding debug commands. Captures include flight/landing phase
 samples, actor-anchored feedback and visible care before resuming a parked game.
+
+Update coverage additionally stages two fully sealed versions and the immutable
+previous release through a CI-only switchable server. It tests actual multiwindow
+handoff, missing/stale/late clients, real failed IDB writes, preserved game state,
+corrupt installation, offline reopening and automatic legacy-entry migration.
+The startup cases hold a real durable initialize reply and inject worker failure
+to verify the single readiness/error surface. See [PWA_UPDATES.md](PWA_UPDATES.md).

@@ -364,6 +364,9 @@ test("Mastermind retains every submitted attempt after a cold reload", async ({
 test("six actual game owners open and RPS survives a cold page reload", async ({
   page,
 }, info) => {
+  // Six actual owners plus a cold Pyodide reload exceeded the 120 s suite
+  // default in CI (120.6 s); keep this cumulative scenario explicitly bounded.
+  test.setTimeout(180_000);
   await ready(page);
   for (const title of [
     "Tic-Tac-Toe",

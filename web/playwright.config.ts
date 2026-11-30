@@ -11,7 +11,7 @@ export default defineConfig({
     {name: 'webkit-ipad', use: {...devices['iPad (gen 7)'], browserName: 'webkit'}},
   ],
   webServer: {
-    command: 'python -m http.server 4173 --bind 127.0.0.1 --directory ../.test-site',
+    command: 'python ../tools/browser_test_server.py --directory ../.test-site',
     url: 'http://127.0.0.1:4173/MagicalHandyCats/', timeout: 30000,
     reuseExistingServer: false,
   },
