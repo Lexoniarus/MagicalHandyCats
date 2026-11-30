@@ -149,6 +149,7 @@ test('actual food contact and both occupied tree variants render at safe support
   }
   // Wait for the accepted feeding reaction, then use the actual navigation owner.
   await expect(canvas).not.toHaveAttribute('data-cat-clip', 'happy');
+  await expect(page.locator('.activity-cue')).toBeHidden();
   await treeMenu();
   await topSupport();
   await page.screenshot({path: info.outputPath('perch-top-contact.png')});
