@@ -281,13 +281,23 @@ test("sealed A stays stable until every tab prepares; B preserves the real game 
   const game = page.locator(".game-panel");
   await expect(game.locator(".ttt-cell").first()).toBeEnabled();
   await game.locator(".ttt-cell").first().click();
-  await expect(game.locator(".ttt-cell:enabled").first()).toBeVisible();
+  // A clickable old board can survive until the worker commits the move.
+  // Capture only after both real moves finish and control returns to the player.
+  await expect(game.locator(".ttt-cell").first()).toHaveAttribute(
+    "aria-label",
+    "Feld 1: X",
+  );
+  await expect(game.locator('.ttt-cell[aria-label$=": O"]')).toHaveCount(1);
+  await expect(game.locator(".game-state")).toHaveText("Du bist am Zug.");
+  await expect(game.locator(".ttt-cell:enabled")).toHaveCount(7);
   const board = await game
     .locator(".ttt-cell")
     .evaluateAll((cells) =>
       cells.map((cell) => cell.getAttribute("aria-label")),
     );
-  expect(board.some((cell) => /: [XO]$/.test(cell ?? ""))).toBe(true);
+  expect(board).toHaveLength(9);
+  expect(board.filter((cell) => /: X$/.test(cell ?? ""))).toHaveLength(1);
+  expect(board.filter((cell) => /: O$/.test(cell ?? ""))).toHaveLength(1);
   const events: string[][] = [[], []];
   page.on("console", (message) => {
     if (message.text().startsWith("update-fixture-event"))
