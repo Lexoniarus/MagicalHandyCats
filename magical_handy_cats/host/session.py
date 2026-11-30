@@ -12,6 +12,7 @@ from typing import Any
 from uuid import uuid4
 
 from ..application.active_time import ActiveSessionClock, SessionInputs
+from ..application.care_requests import choose_care_request
 from ..application.cat_behavior import CatBehavior
 from ..application.cat_stations import CatStationCoordinator
 from ..application.commands import CareCommand
@@ -48,6 +49,7 @@ from ..infrastructure.sqlite.store import SqliteStateStore
 from ..infrastructure.world_catalog import build_domain_definitions
 from ..interaction.games.session import GameSessionCoordinator
 from ..interaction.room_playback import InteractionPlayback, SpeechSnapshot
+from ..pet.animation.idle_emote import choose_idle_emote
 from ..pet.balance import BALANCE
 from ..pet.care_result import CareEffect
 from ..pet.content import GERMAN_TEXT
@@ -142,6 +144,9 @@ class CatSession:
             station_arrive=offline_access.arrive,
         ).restore()
         self._state, self._settings = restored.state, restored.settings
+        self._behavior.initialize_attention_clocks(
+            self._runtime.get("behavior", {}), self._state.lived_seconds
+        )
         self._adaptive, self._revision = restored.adaptive, restored.revision
         self._social, self._horoscope = restored.social_history, restored.horoscope
 
@@ -227,11 +232,7 @@ class CatSession:
         self._next_comment = self._last_tick + rng.uniform(60, 140)
         self._playback = InteractionPlayback(
             social_completed=self._social_completed,
-            mark_spoken=lambda: setattr(
-                self._mind,
-                "last_spoken",
-                clock.monotonic_time(),
-            ),
+            mark_spoken=self._mark_spoken,
             text_presented=lambda event: acknowledge_interaction_text(
                 self._state,
                 event,
@@ -469,6 +470,11 @@ class CatSession:
         )
 
     def _runtime_checkpoint(self) -> dict[str, Any]:
+        remaining = self._mind.care_quiet_remaining(self._clock.monotonic_time())
+        if remaining > 0:
+            self._behavior.care_quiet_until = max(
+                self._behavior.care_quiet_until, self._state.lived_seconds + remaining
+            )
         if self._operation is not None:
             result = self._operation.get("result")
             if self._pending_outcome is not None:
@@ -991,7 +997,15 @@ class CatSession:
 
         if episode is not None:
             if episode.action in ("physical_play", "chill", "call") and (
-                nap or (candidates and critical)
+                nap
+                or (
+                    critical
+                    and (
+                        candidates
+                        or episode.action == "physical_play"
+                        or self._behavior.roaming
+                    )
+                )
             ):
                 self._spatial.cancel()
             return
@@ -1042,7 +1056,7 @@ class CatSession:
 
             return
 
-        if self._games.care_pause or self._behavior.presentation_paused:
+        if self._games.care_pause or self._behavior.presentation_paused or critical:
             return
 
         activity = self._stations.autoplay_candidate(self._behavior.last_play)
@@ -1465,6 +1479,7 @@ class CatSession:
         if self._storage_error is not None:
             raise self._storage_error
         self._spontaneous(now)
+        self._idle_emote()
         self._commit()
 
     def save(self) -> None:
@@ -1583,18 +1598,46 @@ class CatSession:
         self._contact.click("left")
         self._commit()
 
+    def _mark_spoken(self) -> None:
+        self._behavior.next_spoken = self._state.lived_seconds + BALANCE.number(
+            "attention", "comment_minimum_quiet_seconds"
+        )
+
     def _spontaneous(self, now: float) -> None:
+        elapsed = self._state.lived_seconds
+        speech = self._playback.snapshot()
         if (
             not self._settings.spontaneous_talk
             or self._state.sleeping
+            or self._behavior.presentation_paused
             or self._games.game_id is not None
             or self._playback.player.active
-            or now < self._next_comment
+            or speech.text
+            or speech.emote
+            or elapsed < self._behavior.next_spoken
+            or elapsed < self._behavior.care_quiet_until
+            or self._mind.recently_cared_for(now)
         ):
+            return
+        # The retained policy ranks actual needs; it grants no care or reward.
+        request = choose_care_request(self._state)
+        if request is not None and elapsed >= self._behavior.next_care_request:
+            reaction = self._mind.select_reaction(
+                request, self._state, context_at(self._clock.wall_time()), now
+            )
+            if reaction is not None:
+                self._behavior.next_care_request = elapsed + BALANCE.number(
+                    "care_requests", "interval_seconds"
+                )
+                self._playback.speak(
+                    reaction, require_presentation=False, incidental=True
+                )
+                return
+        if now < self._next_comment:
             return
         wish = wish_to_express(
             self._state.wishes,
-            elapsed=self._state.lived_seconds,
+            elapsed=elapsed,
             sleeping=False,
             friendship_level=self._state.friendship_level,
             mood=self._state.mood,
@@ -1605,14 +1648,53 @@ class CatSession:
             self._mind.wish_reaction(wish)
             if wish
             else self._mind.select_spontaneous_reaction(
-                self._state,
-                context_at(self._clock.wall_time()),
-                now,
+                self._state, context_at(self._clock.wall_time()), now
             )
         )
-
-        self._playback.speak(reaction, require_presentation=False)
+        self._playback.speak(
+            reaction, require_presentation=False, incidental=True
+        )
         self._next_comment = now + self._mind.rng.uniform(60, 140)
+
+    def _idle_emote(self) -> None:
+        elapsed = self._state.lived_seconds
+        speech = self._playback.snapshot()
+        if (
+            elapsed < self._behavior.next_idle_emote
+            or elapsed < self._behavior.next_spoken
+            or elapsed < self._behavior.care_quiet_until
+            or self._mind.recently_cared_for(self._clock.monotonic_time())
+            or self._state.sleeping
+            or not self._spatial.idle_ready
+            or self._games.game_id is not None
+            or self._behavior.presentation_paused
+            or self._playback.player.active
+            or self._playback.animation != "idle"
+            or speech.text
+            or speech.emote
+            or self._portrait_items.interaction.active
+            or any(
+                item.state == ObjectState.PET_HELD
+                for item in self._world.snapshot().objects
+            )
+            or (
+                self._care_pose is not None
+                and self._clock.monotonic_time() < self._care_pose[1]
+            )
+        ):
+            return
+        emote = choose_idle_emote(
+            energy=self._state.energy,
+            satiety=self._state.satiety,
+            mood=self._state.mood,
+            affection=self._state.affection,
+            emotions=self._mind.emotional_state(self._state),
+        )
+        self._playback.emote(emote, 1100)
+        self._behavior.next_idle_emote = elapsed + self._mind.rng.uniform(
+            BALANCE.number("attention", "idle_repeat_minimum_seconds"),
+            BALANCE.number("attention", "idle_repeat_maximum_seconds"),
+        )
 
     def world_snapshot(self) -> WorldSnapshot:
         self._require_owner()

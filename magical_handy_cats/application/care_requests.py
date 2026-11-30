@@ -13,15 +13,18 @@ def choose_care_request(state: PetState) -> str | None:
     """Lowest need wins; tuple order provides the explicit tie-break priority."""
     if state.sleeping:
         return None
+    needs = [
+        ("care_request_water", state.hydration),
+        ("care_request_feed", state.satiety),
+        ("care_request_groom", state.hygiene),
+        ("care_request_talk", state.social),
+        ("care_request_pet", state.affection),
+        ("care_request_play", state.fun),
+    ]
+    if state.energy <= BALANCE.number("mind", "tired_energy"):
+        needs.append(("tired", state.energy))
     event, value = min(
-        (
-            ("care_request_water", state.hydration),
-            ("care_request_feed", state.satiety),
-            ("care_request_groom", state.hygiene),
-            ("care_request_talk", state.social),
-            ("care_request_pet", state.affection),
-            ("care_request_play", state.fun),
-        ),
+        needs,
         key=lambda item: item[1],
     )
     return (

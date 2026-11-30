@@ -258,6 +258,7 @@ class InteractionPlayback:
         progress: Callable[[int], bool] | None = None,
         animate: bool = True,
         require_presentation: bool = True,
+        incidental: bool = False,
     ) -> None:
         reaction = communication_reaction(reaction)
         if reaction is not None and self.animation in COMMUNICATION_ACTIONS:
@@ -269,6 +270,7 @@ class InteractionPlayback:
             subject=subject,
             on_progress=progress,
             animate=animate,
+            incidental=incidental,
         )
 
     def stop_animation(self) -> None:

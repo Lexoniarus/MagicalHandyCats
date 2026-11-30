@@ -424,6 +424,17 @@ class PetMind:
             "care_requests", "post_care_quiet_seconds"
         )
 
+    def care_quiet_remaining(self, now: float) -> float:
+        """Expose the existing accepted-care clock for durable host scheduling."""
+        if self._last_care_at < 0:
+            return 0.0
+        return max(
+            0.0,
+            self._last_care_at
+            + BALANCE.number("care_requests", "post_care_quiet_seconds")
+            - now,
+        )
+
     def select_computer_reaction(
         self,
         event: str,

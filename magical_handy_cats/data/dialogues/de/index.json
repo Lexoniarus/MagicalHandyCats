@@ -2693,6 +2693,19 @@
       "animation": "idle",
       "periods": [],
       "weekdays": []
+    },
+    {
+      "id": "cat-tired",
+      "event": "tired",
+      "beats": [
+        {
+          "kind": "text",
+          "content": "Meine Pfoten machen Pause. Zeit für ein Nickerchen."
+        }
+      ],
+      "animation": "idle",
+      "periods": [],
+      "weekdays": []
     }
   ]
 }

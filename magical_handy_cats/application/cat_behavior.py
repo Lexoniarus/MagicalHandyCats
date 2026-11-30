@@ -27,6 +27,25 @@ class CatBehavior:
     last_chill: str = ""
     presentation_paused: bool = False
     roaming: bool = False
+    next_care_request: float = 0.0
+    next_idle_emote: float = 0.0
+    care_quiet_until: float = 0.0
+    next_spoken: float = 0.0
+
+    def initialize_attention_clocks(
+        self, saved: dict[str, Any], elapsed: float,
+    ) -> None:
+        """Old checkpoints receive a local grace period after elapsed restoration."""
+        defaults = {
+            "next_care_request": elapsed,
+            "next_idle_emote": elapsed
+            + BALANCE.number("attention", "idle_initial_minimum_seconds"),
+            "care_quiet_until": 0.0,
+            "next_spoken": 0.0,
+        }
+        for name, value in defaults.items():
+            if name not in saved:
+                setattr(self, name, value)
 
     @classmethod
     def restore(cls, data: dict[str, Any], elapsed: float) -> CatBehavior:
@@ -34,6 +53,9 @@ class CatBehavior:
             return cls(
                 elapsed,
                 elapsed + BALANCE.number("cat_behavior", "roam_initial_seconds"),
+                next_care_request=elapsed,
+                next_idle_emote=elapsed
+                + BALANCE.number("attention", "idle_initial_minimum_seconds"),
             )
         if type(data.get("version")) is not int or data["version"] != 1:
             raise ValueError("Unsupported Cat behavior checkpoint")
@@ -52,6 +74,20 @@ class CatBehavior:
         blocked = data.get("blocked", [])
         if not isinstance(blocked, list) or any(v not in NEEDS for v in blocked):
             raise ValueError("Invalid Cat readiness reasons")
+        clocks = {
+            "next_care_request": data.get("next_care_request", elapsed),
+            "next_idle_emote": data.get(
+                "next_idle_emote",
+                elapsed + BALANCE.number("attention", "idle_initial_minimum_seconds"),
+            ),
+            "care_quiet_until": data.get("care_quiet_until", 0),
+            "next_spoken": data.get("next_spoken", 0),
+        }
+        if any(
+            type(value) not in (int, float) or not math.isfinite(value) or value < 0
+            for value in clocks.values()
+        ):
+            raise ValueError("Invalid Cat attention clock")
         return cls(
             float(numbers[0]),
             float(numbers[1]),
@@ -60,6 +96,7 @@ class CatBehavior:
             str(data.get("last_chill", "")),
             bool(data.get("presentation_paused", False)),
             bool(data.get("roaming", False)),
+            **{name: float(value) for name, value in clocks.items()},
         )
 
     def export(self) -> dict[str, Any]:
@@ -73,6 +110,10 @@ class CatBehavior:
             "presentation_paused": self.presentation_paused,
             "roaming": self.roaming,
             "profile": "cat-naps-v1",
+            "next_care_request": self.next_care_request,
+            "next_idle_emote": self.next_idle_emote,
+            "care_quiet_until": self.care_quiet_until,
+            "next_spoken": self.next_spoken,
         }
 
     def readiness(self, state: PetState, *, update: bool = True) -> dict[str, Any]:
