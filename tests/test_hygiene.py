@@ -251,6 +251,7 @@ class HygieneSessionTests(unittest.TestCase):
 
     def test_forecast_includes_hygiene_without_mutating_the_session(self) -> None:
         session = self.open_session()
+        session.update_settings(auto_routine=False)
         before = session.snapshot()
         messages = session.forecast(hours=24)
         self.assertIn("hygiene", {m.kind for m in messages})

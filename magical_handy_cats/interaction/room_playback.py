@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 from ..pet.animation.expression import Expression
 from ..pet.interaction_events import SocialCompletion
@@ -33,6 +34,12 @@ class InteractionPlayback:
         text_presented: Callable[[str], None] = lambda _event: None,
         wish_presented: Callable[[int], None] = lambda _wish: None,
     ) -> None:
+        self._ports: dict[str, Any] = dict(
+            social_completed=social_completed,
+            mark_spoken=mark_spoken,
+            text_presented=text_presented,
+            wish_presented=wish_presented,
+        )
         self._timers: dict[str, tuple[float, Callable[[], None]]] = {}
         self._speech_timers: dict[str, tuple[float, Callable[[], None]]] = {}
         self._sequence = 0
@@ -40,6 +47,7 @@ class InteractionPlayback:
         self._speech_now = 0.0
         self._text = self._emote = ""
         self._text_id = 0
+        self._receipt_offset = 0
         self._unshown = False
         self._require_text_ack = True
         self._pending_event: str | None = None
@@ -70,6 +78,29 @@ class InteractionPlayback:
             on_wish_text=lambda wish: setattr(self, "_pending_wish", wish),
             express=self.express,
         )
+
+    def park(self) -> dict[str, Any]:
+        """Keep game callbacks dormant while this same port presents care."""
+        saved = self.__dict__.copy()
+        InteractionPlayback.__init__(self, **self._ports)
+        self.can_express = saved["can_express"]
+        self._receipt_offset = saved["_text_id"] + saved["_receipt_offset"] + 1
+        return saved
+
+    def unpark(self, saved: dict[str, Any]) -> None:
+        """Restore callbacks with their original owner and remaining active time."""
+        self.suspend()
+        public_id = (
+            max(
+                self._text_id + self._receipt_offset,
+                saved["_text_id"] + saved["_receipt_offset"],
+            )
+            + 1
+        )
+        self.__dict__.clear()
+        self.__dict__.update(saved)
+        # Preserve timer generations; acknowledgments use a separate public epoch.
+        self._receipt_offset = public_id - self._text_id
 
     def schedule(self, milliseconds: int, callback: Callable[[], None]) -> str:
         self._sequence += 1
@@ -146,6 +177,10 @@ class InteractionPlayback:
 
         self.schedule(milliseconds, clear)
 
+    @property
+    def expression_id(self) -> int:
+        return self._expression_id
+
     def express(self, value: Expression | None) -> None:
         self._expression_id += 1
         self.expression = value if self.can_express() else None
@@ -169,7 +204,7 @@ class InteractionPlayback:
         self.schedule(650, clear)
 
     def acknowledge(self, text_id: int) -> None:
-        if text_id == self._text_id:
+        if text_id == self._text_id + self._receipt_offset:
             self._unshown = False
             if self._pending_event is not None:
                 self._text_presented(self._pending_event)
@@ -208,7 +243,7 @@ class InteractionPlayback:
         return SpeechSnapshot(
             self._text,
             self._emote,
-            self._text_id,
+            self._text_id + self._receipt_offset,
             self.player.active,
             self.player.story_active,
             self._accent,

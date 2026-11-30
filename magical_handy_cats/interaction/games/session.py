@@ -79,6 +79,22 @@ class GameSessionCoordinator:
         self._lines: list[dict[str, str]] = []
         self._replaying = False
         self._line_cursor = 0
+        self._parked: dict[str, Any] | None = None
+        self._parked_checkpoint: dict[str, Any] | None = None
+
+    @property
+    def care_pause(self) -> bool:
+        return self._parked is not None
+
+    def pause_for_care(self) -> None:
+        if self.game_id is not None and not self.care_pause:
+            self._parked_checkpoint = self.export_checkpoint()
+            self._parked = self.playback.park()
+
+    def resume_after_care(self) -> None:
+        if self._parked is not None:
+            self.playback.unpark(self._parked)
+            self._parked = self._parked_checkpoint = None
 
     def _dialogue(self, event: str) -> str:
         if self._replaying:
@@ -125,7 +141,8 @@ class GameSessionCoordinator:
         if seed is not None and (type(seed) is not int or not 0 <= seed < 2**128):
             raise ValueError("Game seed must be an unsigned 128-bit integer")
         if episode is not None and (
-            not isinstance(episode, str) or not 1 <= len(episode) <= 64
+            not isinstance(episode, str)
+            or not 1 <= len(episode) <= 64
             or not episode.isascii()
             or not all(char.isalnum() or char in "_-" for char in episode)
         ):
@@ -237,6 +254,8 @@ class GameSessionCoordinator:
         self._busy = busy
 
     def action(self, action: str, value: Any = None) -> None:
+        if self.care_pause:
+            raise ValueError("Pochi braucht zuerst Pflege; die Partie bleibt erhalten.")
         if self.sequence is None or self.game_id is None:
             raise ValueError("Kein Spiel geöffnet.")
         flow = self.sequence
@@ -279,6 +298,8 @@ class GameSessionCoordinator:
             raise ValueError("Active game time must be finite and nonnegative")
         duration = min(max(0.0, seconds), 1.0)
         self.playback.advance(duration)
+        if self.care_pause:
+            return
         if self.game_id is not None:
             self._elapsed += duration
 
@@ -289,6 +310,8 @@ class GameSessionCoordinator:
         dialogue are encoded. No executable callback, pickle or secret is sent
         in the public projection. Rebuilding suppresses all domain effects.
         """
+        if self._parked_checkpoint is not None:
+            return deepcopy(self._parked_checkpoint)
         if self.game_id is None:
             return None
         return deepcopy({
@@ -321,21 +344,27 @@ class GameSessionCoordinator:
             # A validly shaped but impossible journal must not discard an already
             # open game. Rebuild its own known-good finite journal without credit.
             if previous is not None:
-                self._reconstruct(GameCheckpoint.parse(
-                    previous, fingerprint(self._quiz_catalogue),
-                ), previous["actions"])
+                self._reconstruct(
+                    GameCheckpoint.parse(
+                        previous,
+                        fingerprint(self._quiz_catalogue),
+                    ),
+                    previous["actions"],
+                )
             else:
                 self.close()
             raise
         finally:
             self._replaying = False
 
-    def _reconstruct(self, checkpoint: GameCheckpoint,
-                     actions: list[dict[str, Any]]) -> None:
+    def _reconstruct(
+        self, checkpoint: GameCheckpoint, actions: list[dict[str, Any]]
+    ) -> None:
         self._lines = list(checkpoint.dialogue)
         self._line_cursor = 0
-        self.open(checkpoint.game.value, seed=checkpoint.seed,
-                  episode=checkpoint.episode)
+        self.open(
+            checkpoint.game.value, seed=checkpoint.seed, episode=checkpoint.episode
+        )
         for event in checkpoint.actions:
             self._advance_to(event.at)
             self.action(event.action, event.value)
@@ -356,6 +385,7 @@ class GameSessionCoordinator:
             return None
         data = deepcopy({"id": self.game_id.value, **self.visible})
         data["episode_id"] = self._episode
+        data["care_pause"] = self.care_pause
         data["props"] = self.effects.snapshot() if self.effects else {}
         flow = self.sequence
         data["busy"] = getattr(flow, "busy", self._busy)
@@ -396,6 +426,7 @@ class GameSessionCoordinator:
         return cast(dict[str, Any], json_value(data))
 
     def close(self) -> None:
+        self.resume_after_care()
         if self.sequence is None:
             return
         flow, game_id = self.sequence, self.game_id

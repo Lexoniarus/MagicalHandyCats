@@ -67,6 +67,11 @@ class CatStationCoordinator:
     def snapshot(self) -> StationSnapshot:
         return self._snapshot
 
+    def settle_for_sleep(self) -> None:
+        """Offline adapter confirms a reachable rest contact before sleep."""
+        if self._accessible("rest_bed"):
+            self._arrive("rest_bed")
+
     def restore(self, snapshot: StationSnapshot) -> None:
         self._snapshot = snapshot
 
@@ -331,7 +336,9 @@ class CatStationCoordinator:
     def cancel_play(self) -> None:
         self._snapshot = replace(self._snapshot, play=None)
 
-    def autoplay_candidate(self) -> PhysicalActivity | None:
+    def autoplay_candidate(
+        self, previous: str = "scratch_post"
+    ) -> PhysicalActivity | None:
         if (
             self.state.fun >= BALANCE.number("stations", "play_seek_fun")
             or self.state.sleeping
@@ -340,10 +347,10 @@ class CatStationCoordinator:
             or self.state.lived_seconds < self._snapshot.play_available_at
         ):
             return None
-        for activity, station in (
-            ("mouse_play", "play_mouse"),
-            ("scratch_post", "play_tree"),
-        ):
+        choices = [("mouse_play", "play_mouse"), ("scratch_post", "play_tree")]
+        if previous == "mouse_play":
+            choices.reverse()
+        for activity, station in choices:
             if self._accessible(station):
                 return cast(PhysicalActivity, activity)
         return None

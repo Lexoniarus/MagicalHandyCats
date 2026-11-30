@@ -580,5 +580,16 @@
     "play_cooldown_seconds": 60,
     "play_seek_fun": 70,
     "play_minimum_energy": 20
+  },
+  "cat_behavior": {
+    "game_satiety": 70,
+    "game_hydration": 60,
+    "game_energy": 25,
+    "game_hygiene": 70,
+    "resume_energy": 40,
+    "critical_need": 20,
+    "roam_initial_seconds": 10,
+    "roam_minimum_seconds": 25,
+    "roam_maximum_seconds": 50
   }
 }

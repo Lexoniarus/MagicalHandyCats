@@ -38,6 +38,8 @@ class SleepContext:
     active_seconds: float = 0.0
     blocked: bool = False
     observed: bool = False
+    cat_naps: bool = False
+    last_input_elapsed: float = 0.0
 
     @classmethod
     def permissions(
@@ -82,6 +84,8 @@ class SleepContext:
         )
 
     def unobserved(self) -> SleepContext:
+        if self.cat_naps:
+            return replace(self, observed=False, blocked=False)
         return SleepContext(self.start_minute, self.end_minute)
 
 
@@ -101,6 +105,13 @@ def calculate_manual_sleep_transition(
     protection = elapsed + sleep_setting("manual_protection_seconds")
     if sleeping:
         return SleepTransition(False, SleepEpisode(protect_until=protection))
+    if context.cat_naps:
+        return SleepTransition(
+            True,
+            SleepEpisode(
+                "nap", elapsed, 0, wall + sleep_setting("nap_seconds"), protection
+            ),
+        )
     inside, _, end = context.window(wall)
     kind = "main" if inside else "nap"
     wake = end if inside else wall + sleep_setting("nap_seconds")
@@ -118,6 +129,35 @@ def sleep_transition(
     automatic: bool,
 ) -> SleepTransition:
     """Evaluate manual grace, recovery, endpoints, return and ordinary sleep."""
+    if context.cat_naps:
+        if episode.care_break:
+            return SleepTransition(False, episode)
+        if sleeping:
+            wake = (
+                episode.slept_seconds + 1e-7 >= sleep_setting("nap_seconds")
+                and energy + 1e-7 >= sleep_setting("wake_energy")
+                and elapsed >= episode.protect_until
+            )
+            return (
+                SleepTransition(False, SleepEpisode())
+                if wake
+                else SleepTransition(True, replace(episode, kind="nap"))
+            )
+        due = energy <= sleep_setting("exhaustion_energy") or (
+            energy <= sleep_setting("nap_energy")
+            and elapsed - context.last_input_elapsed >= sleep_setting("quiet_seconds")
+        )
+        if (
+            automatic
+            and due
+            and not context.blocked
+            and elapsed >= episode.protect_until
+        ):
+            return SleepTransition(
+                True,
+                SleepEpisode("nap", elapsed, 0, wall + sleep_setting("nap_seconds")),
+            )
+        return SleepTransition(False, episode)
     inside, start, end = context.window(wall)
     quiet = context.idle_seconds is not None and context.idle_seconds >= sleep_setting(
         "quiet_seconds"
@@ -176,7 +216,10 @@ def sleep_transition(
 
 
 def sleep_care_complete(
-    episode: SleepEpisode, *, satiety: float, elapsed: float,
+    episode: SleepEpisode,
+    *,
+    satiety: float,
+    elapsed: float,
 ) -> bool:
     """One completion rule for reconstructed care and safe live interruption."""
     return episode.care_break and (

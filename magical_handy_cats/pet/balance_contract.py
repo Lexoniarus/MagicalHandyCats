@@ -583,3 +583,15 @@ BALANCE_FIELDS["stations"] = {
     "play_seek_fun": "integer",
     "play_minimum_energy": "integer",
 }
+
+BALANCE_FIELDS["cat_behavior"] = {
+    "game_satiety": "number",
+    "game_hydration": "number",
+    "game_energy": "number",
+    "game_hygiene": "number",
+    "resume_energy": "number",
+    "critical_need": "number",
+    "roam_initial_seconds": "number",
+    "roam_minimum_seconds": "number",
+    "roam_maximum_seconds": "number",
+}

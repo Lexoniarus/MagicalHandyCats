@@ -1194,6 +1194,16 @@ class PetState:
         """Restore owned values without replacing this live PetState identity."""
         self._values = checkpoint
 
+    def begin_cat_nap(self) -> None:
+        """Spatial owner has confirmed a safe rest contact."""
+        if not self.sleeping:
+            from .sleep import SleepEpisode, sleep_setting
+
+            self._change(sleeping=True, sleep_episode=SleepEpisode(
+                "nap", self.lived_seconds, 0,
+                self.updated_at + sleep_setting("nap_seconds"),
+            ))
+
     def prepare_item_consumption(
         self,
         item_id: str,

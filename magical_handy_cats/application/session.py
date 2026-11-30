@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Callable, Protocol
 
 from ..pet.mind.adaptive import AdaptiveRoutine
@@ -21,6 +21,7 @@ from ..pet.wishes import WishContext
 from ..world.contracts import WorldSnapshot
 from ..world.state import WorldState
 from .active_time import ActiveSessionClock, SessionInputs
+from .cat_behavior import CatBehavior
 from .cat_stations import CatStationCoordinator
 from .horoscope_models import HoroscopeHistory
 from .session_time import SessionTimeProgression
@@ -110,6 +111,7 @@ class PetSessionRestorer:
         clock: ActiveSessionClock | None = None,
         wish_context: Callable[[PetState, PetSettings], WishContext] | None = None,
         routine_factory: Callable[[AdaptiveMemory], AdaptiveRoutine] = AdaptiveRoutine,
+        behavior: CatBehavior | None = None,
         station_accessible: Callable[[PetState, WorldState | None, str], bool]
         | None = None,
         station_travel_seconds: Callable[[PetState, WorldState | None, str], float]
@@ -122,6 +124,7 @@ class PetSessionRestorer:
         self._clock = clock
         self._wish_context = wish_context
         self._routine_factory = routine_factory
+        self._behavior = behavior
         self._station_accessible = station_accessible
         self._station_travel_seconds = station_travel_seconds
         self._station_arrive = station_arrive
@@ -134,6 +137,16 @@ class PetSessionRestorer:
             self._clock.consume(wall_time=now)
         loaded = self._reader.load_session(now=now)
         adaptive = self._routine_factory(loaded.adaptive_memory)
+        if (
+            adaptive.sleep_context().cat_naps
+            and loaded.state.sleep_episode.kind == "main"
+        ):
+            loaded.state.restore_checkpoint(
+                replace(
+                    loaded.state.capture_checkpoint(),
+                    sleep_episode=replace(loaded.state.sleep_episode, kind="nap"),
+                )
+            )
         world = None
         memory = ObjectMemory(loaded.object_memory)
         if loaded.world is not None:
@@ -162,7 +175,9 @@ class PetSessionRestorer:
         if loaded.restored_from_save and math.isfinite(elapsed) and elapsed > 0:
             context = adaptive.sleep_context()
             if world is not None:
-                base = SessionTimeProgression(world, memory, stations=stations)
+                base = SessionTimeProgression(
+                    world, memory, stations=stations, behavior=self._behavior
+                )
                 progression: SessionTimeProgression | RoomTimeProgression = base
                 context_for = self._wish_context
                 if context_for is not None:
