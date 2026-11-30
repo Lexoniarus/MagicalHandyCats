@@ -38,7 +38,7 @@ export function validateManifest(input: unknown): PackageManifest {
     m.format !== 1 ||
     !(
       (m.protocol === 1 && m.saveSchema === 6) ||
-      (m.protocol === 2 && m.saveSchema === 7)
+      (m.protocol === 2 && Number.isInteger(m.saveSchema) && m.saveSchema! >= 9 && m.saveSchema! <= 20)
     ) ||
     typeof m.version !== 'string' ||
     !/^[\w.-]{1,80}$/.test(m.version) ||
@@ -48,7 +48,7 @@ export function validateManifest(input: unknown): PackageManifest {
     !m.files ||
     typeof m.files !== 'object'
   ) {
-    throw new Error('Dieses Paket passt nicht zu diesem Aiko-Starter.');
+    throw new Error('Dieses Paket passt nicht zu diesem MagicalHandyCats-Starter.');
   }
   const entries = Object.entries(m.files);
   if (!entries.length || entries.length > 12000 || !m.files[m.entry]) {
@@ -95,7 +95,7 @@ export async function importPackage(
     file.size > 300 * 1024 * 1024
   )
     throw new Error('Die ZIP-Datei hat eine ungültige Größe.');
-  return navigator.locks.request('aiko-package-install', async () => {
+  return navigator.locks.request('mhc-package-install', async () => {
     const id = crypto.randomUUID();
     const cacheName = packageCachePrefix + id;
     const cache = await caches.open(cacheName);
@@ -159,7 +159,7 @@ export async function importPackage(
               throw new Error(
                 'Die Paketversion stimmt nicht mit der Einrichtung überein.',
               );
-            report(`Installiere Aiko ${manifest.version} …`);
+            report(`Installiere MagicalHandyCats ${manifest.version} …`);
             return;
           }
           const expected = manifest?.files[entry.name];
@@ -195,7 +195,7 @@ export async function importPackage(
         const progress = Math.floor((compressed / file.size) * 100);
         if (manifest && progress !== percent) {
           percent = progress;
-          report(`Aiko wird eingerichtet: ${progress} %`);
+          report(`MagicalHandyCats wird eingerichtet: ${progress} %`);
         }
         if (failure) {
           await reader.cancel();

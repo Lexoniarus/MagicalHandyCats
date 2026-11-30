@@ -7,8 +7,8 @@ export interface InstalledPackage {
   saveSchema?: number;
 }
 
-const databaseName = 'aiko-room-packages';
-export const packageCachePrefix = 'aiko-room-package-';
+const databaseName = 'mhc-room-packages';
+export const packageCachePrefix = 'mhc-room-package-';
 
 export function packageDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -16,7 +16,7 @@ export function packageDatabase(): Promise<IDBDatabase> {
     request.onupgradeneeded = () => request.result.createObjectStore('settings');
     request.onerror = () => reject(request.error);
     request.onsuccess = () => resolve(request.result);
-    request.onblocked = () => reject(new Error('Bitte andere Aiko-Fenster schließen.'));
+    request.onblocked = () => reject(new Error('Bitte andere MagicalHandyCats-Fenster schließen.'));
   });
 }
 
@@ -96,12 +96,12 @@ export async function prunePackageCaches(): Promise<void> {
 // A second window must not change the program beneath an existing session.
 export async function activatePendingPackage(): Promise<boolean> {
   return navigator.locks.request(
-    'aiko-pet-writer',
+    'mhc:writer',
     { ifAvailable: true },
     async (writer) => {
       if (!writer) return false;
       return navigator.locks.request(
-        'aiko-package-install',
+        'mhc-package-install',
         { ifAvailable: true },
         async (installer) => {
           if (!installer) return false;
