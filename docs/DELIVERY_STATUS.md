@@ -7,17 +7,19 @@ published build.
 
 ## Current candidate identity
 
-- Source: `108f4829b0ccad4e3b586f45f95df7346ca3389d`.
-- [Complete package and publication evidence](https://github.com/Lexoniarus/MagicalHandyCats/releases/tag/cat-test-108f4829b0cc).
-- Archive: `mhc-test-108f4829b0cc.zip`.
-- SHA-256: `b559fadfb0efdb10c070ed3a136b7c71b0acab970d5b22d8e5b77cde9a924102`.
-- Package ID: `7d30bcb2b862a9f8590487e8ff01b8d82bc6ea9203e33bc1cd584b77c01364e2`.
+- Source: `b7c7000e6173cfaa8f56457e0af3d02c23f9ea46`.
+- [Complete package and publication evidence](https://github.com/Lexoniarus/MagicalHandyCats/releases/tag/cat-test-b7c7000e6173).
+- Archive: `mhc-test-b7c7000e6173.zip`.
+- SHA-256: `b7b79ecb47a8e4baad4d28b1baa31e78fdeb00e88ac0f666d0efde78e93b2d41`.
+- Package ID: `ef1f39e766d14a4e46a9ba1de9d611439847c433deb2204c097e82c39a209a67`.
 - Branch: `feature/cat-portrait-pwa`; [PR #5](https://github.com/Lexoniarus/MagicalHandyCats/pull/5).
-- Backend increment: `2641506`; direct contact and queued user actions: `646e948`;
-  animation/everyday/delivery documentation: `108f482`.
-- Local checks: 802 Python tests; Ruff, strict Mypy (301 sources), Pyright;
-  TypeScript, 47 Node tests and the complete production build passed.
-- Browser roster: 26 discovered cases across Chromium phone and WebKit iPad.
+- Earlier contact increment: `2641506` and `646e948`; plans: `108f482`.
+- Update increment: saved startup/shutdown `9901482`, coordinated updates
+  `8007bcc`, version/recovery UI `6eed58c`, real upgrade tests `1e905bd`,
+  explicit safe-entry package admission `b7c7000`.
+- Local checks: 804 Python tests, Ruff, strict Mypy (303 sources), Pyright, TypeScript,
+  82 Node tests and the complete 241-file production package passed.
+- Browser roster: 46 discovered cases across Chromium phone and WebKit iPad.
   Discovery is not an execution result.
 
 The associated release notes hold the actual push-run result, descriptor commit,
@@ -26,6 +28,11 @@ record rather than inferring deployment from this static candidate identity.
 On the server, `build.json` and `package-manifest.json` must identify this same
 source/package before it can be reported live. The release descriptor is kept
 in a subsequent commit because it references this already built source commit.
+
+See [PWA_UPDATES.md](PWA_UPDATES.md) for the one-time automatic legacy upgrade,
+later manual checks, all-window durable restart, and startup-readiness recovery.
+The previous contact build `108f482` is the immutable legacy migration fixture;
+the actual Poco hanging-start cause remains unconfirmed by physical testing.
 
 ## Publication gap found before this candidate
 

@@ -1,6 +1,6 @@
 {
-  "asset": "mhc-test-108f4829b0cc.zip",
-  "sha256": "b559fadfb0efdb10c070ed3a136b7c71b0acab970d5b22d8e5b77cde9a924102",
-  "source_commit": "108f4829b0ccad4e3b586f45f95df7346ca3389d",
-  "tag": "cat-test-108f4829b0cc"
+  "asset": "mhc-test-b7c7000e6173.zip",
+  "sha256": "b7b79ecb47a8e4baad4d28b1baa31e78fdeb00e88ac0f666d0efde78e93b2d41",
+  "source_commit": "b7c7000e6173cfaa8f56457e0af3d02c23f9ea46",
+  "tag": "cat-test-b7c7000e6173"
 }
