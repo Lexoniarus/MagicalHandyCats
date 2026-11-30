@@ -40,3 +40,13 @@ test('a writer keeps its browser lock while a delayed flush could still run',asy
     assert.equal(occupied,true);
   } finally {if(original)Object.defineProperty(globalThis,'navigator',original);else delete globalThis.navigator;}
 });
+
+const protocolSource=readFileSync(new URL('../src/platforms/browser/WorkerRequest.ts',import.meta.url),'utf8');
+const {toBackendRequest}=await import(`data:text/javascript;base64,${Buffer.from(stripTypeScriptTypes(protocolSource,{mode:'transform'})).toString('base64')}`);
+test('worker initialization strips browser-only inputs from the Python snapshot request',()=>{
+  const request={protocol:'cat-room/v1',requestId:'boot',installationId:'installation',epoch:'worker',
+    name:'initialize',args:{root:'https://example.invalid/MagicalHandyCats/'}};
+  assert.deepEqual(toBackendRequest(request),{...request,name:'snapshot',args:{}});
+  assert.equal(request.name,'initialize');
+  assert.equal(toBackendRequest({...request,name:'settings'}).args,request.args);
+});

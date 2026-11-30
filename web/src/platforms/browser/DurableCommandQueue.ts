@@ -1,9 +1,6 @@
-import type {CatView, CommandReply, JsonObject} from '../../bridge/contracts';
-
-export interface WorkerRequest {
-  protocol: string; requestId: string; installationId: string;
-  epoch: string; name: string; args: JsonObject;
-}
+import type {CatView, CommandReply} from '../../bridge/contracts';
+import type {WorkerRequest} from './WorkerRequest';
+export type {WorkerRequest} from './WorkerRequest';
 export interface QueuePorts {
   dispatch(request: WorkerRequest): Promise<CommandReply>;
   flush(): Promise<void>;

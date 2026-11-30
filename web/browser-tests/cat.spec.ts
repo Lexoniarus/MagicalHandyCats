@@ -2,7 +2,11 @@ import {test, expect, type Page} from '@playwright/test';
 
 async function ready(page: Page) {
   await page.goto('./');
-  await expect(page.locator('.pet-state')).toHaveText(/Pochi ist wach|Pochi schläft|Pochi ist unterwegs/);
+  await expect.poll(async () => {
+    const failure = page.locator('.boot-error');
+    if (await failure.count()) throw new Error(await failure.textContent() || 'Startup failed');
+    return page.locator('.pet-state').textContent().catch(() => '');
+  }).toMatch(/Pochi ist wach|Pochi schläft|Pochi ist unterwegs/);
   await expect(page.locator('canvas[aria-label="Katzenzimmer"]')).toBeVisible();
 }
 
@@ -92,6 +96,12 @@ test('six actual game owners open and RPS survives a cold page reload', async ({
     const game = page.locator('.game-panel');
     await expect(game).toBeVisible();
     await expect(game.locator('h2')).toHaveText(title);
+    await expect(game.getByText('Die Katze macht sich bereit …', {exact: true})).toBeHidden();
+    if (title === 'Tic-Tac-Toe') await expect(game.getByRole('button', {name: 'Feld 1: leer', exact: true})).toBeEnabled();
+    if (title === 'Vier gewinnt') await expect(game.getByRole('button', {name: 'Stein in Spalte 1', exact: true})).toBeEnabled();
+    if (title === 'Blackjack') await expect(game.locator('.bj-card').first()).toBeVisible();
+    if (title === 'Mastermind') await expect(game.getByRole('button', {name: 'Rot', exact: true})).toBeEnabled();
+    if (title === 'Quiz') await expect(game.locator('.quiz-answers button').first()).toBeEnabled();
     if (title === 'Schere · Stein · Papier') {
       await game.getByRole('button', {name: 'Stein', exact: true}).click();
       await expect(game.getByRole('button', {name: 'Stein', exact: true})).toBeDisabled();

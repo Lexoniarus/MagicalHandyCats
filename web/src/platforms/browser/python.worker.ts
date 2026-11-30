@@ -2,6 +2,7 @@
 import type {PyodideInterface} from 'pyodide';
 import type {CommandReply} from '../../bridge/contracts';
 import {DurableCommandQueue, type WorkerRequest} from './DurableCommandQueue';
+import {toBackendRequest} from './WorkerRequest';
 
 interface Endpoint {dispatch_json(message: string): string; after_flush(): void}
 let python: PyodideInterface;
@@ -37,8 +38,7 @@ const commands = new DurableCommandQueue({
   dispatch: async (request) => {
     if (request.name === 'initialize') await initialize(String(request.args.root));
     if (!endpoint) throw new Error('Die Katzen-Sitzung ist noch nicht bereit.');
-    return JSON.parse(endpoint.dispatch_json(JSON.stringify({...request,
-      name: request.name === 'initialize' ? 'snapshot' : request.name}))) as CommandReply;
+    return JSON.parse(endpoint.dispatch_json(JSON.stringify(toBackendRequest(request)))) as CommandReply;
   },
   flush: () => sync(false),
   releaseNetwork: () => { endpoint?.after_flush(); },
