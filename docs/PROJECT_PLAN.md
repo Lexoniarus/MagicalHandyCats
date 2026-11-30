@@ -1,11 +1,17 @@
 # MagicalHandyCats project plan
 
-As of November 30, 2026, the portrait PWA and its independent backend are
-implemented. The current behavior increment adds explicit jumps, continuous
-care arbitration, cat naps, resumable game-care pauses and native CatUI controls.
+As of November 30, 2026, the portrait PWA has an implemented backend/frontend
+baseline with continuous care arbitration, cat naps, resumable game-care pauses
+and native CatUI controls. Existing jumps need the separately planned visual
+revision; implemented source is not evidence that the same build is published.
+See [DELIVERY_STATUS.md](DELIVERY_STATUS.md) for the release and verification state.
 [CAT_BEHAVIOR.md](CAT_BEHAVIOR.md) defines those contracts;
 [PWA_DELIVERY.md](PWA_DELIVERY.md) defines distribution and device acceptance.
 The transfer history remains recorded in [CORE_TRANSFER.md](CORE_TRANSFER.md).
+The [Pochi animation revision](POCHI_ANIMATION_PLAN.md) distinguishes the current
+playback defects from proposed directed jumps and complete reaction bindings.
+The [everyday and toy plan](CAT_EVERYDAY_AND_TOY_PLAN.md) defines meaningful
+all-19-clip uses, interactive mouse pursuit, same-instance handover and return.
 The phases below retain the original product roadmap and established decisions.
 
 ## Current backend increment
@@ -20,7 +26,8 @@ exact API coverage, tests and presentation boundaries.
 Hygiene is now implemented as the sixth need, with configurable decay, a grooming
 action, mood/care-quality effects and transactional save migration. The initial
 balance and verification are recorded in [HYGIENE.md](HYGIENE.md).
-The visible portrait room, asset milestones and PWA delivery follow later.
+That sixth-need transfer milestone is historical. The portrait PWA now includes
+hydration as a seventh need; current source and publication status are separate.
 
 ## Product and core continuity
 
@@ -190,23 +197,23 @@ A displayed clip does not automatically complete a care action. Semantic events
 must match the actual action. Cat feeding requires an explicitly adapted
 interaction instead of reusing Aiko's handover pose as its meaning.
 
-Retain the existing sleep/routine machinery. Define cat-specific schedules and
-naps later; the previous room's fixed human night schedule is not a finalized
-cat behavior decision.
+The retained sleep machinery now uses the implemented cat-nap policy in
+CAT_BEHAVIOR.md, without the former fixed human night schedule. Further animation
+and everyday behavior work is recorded separately from those implemented rules.
 
 ## Open product decisions
 
 | Topic | Current status |
 |---|---|
-| Color variants | Selection and equivalent action coverage need verification |
-| Personality | Cheeky and cute; specific reactions remain to be defined |
-| Dialogue | Full rewrite; scope and expression style remain open |
+| Color variants | Brown native Pochi selected; additional colors are outside the current candidate |
+| Personality | Cheeky and cute; authored reactions exist and remain subject to product review |
+| Dialogue | Cat dialogue and actor-bound speech implemented; direct-contact refinements belong to the current increment |
 | Audio | No audio files in the supplied packs; product use remains open |
-| Care and routine | Retain the core mechanics; define cat-specific adaptations |
-| Items | Match use to the available artwork and agreed actions |
-| Games | Retain core rules; decide frontend exposure and presentation |
-| Furnishing | Initial arrangement and later customization remain open |
-| Publication | Independent app and releases; hosting and destination to be defined |
+| Care and routine | Seven needs, supplies, cat naps and care pauses implemented |
+| Items | Food, water and book connected; dynamic mouse pursuit/return is planned |
+| Games | All six views and private recovery implemented; packaged browser regressions gate publication |
+| Furnishing | Portrait layout and two tree variants selected; natural directed jumps remain a revision |
+| Publication | Independent source/package identity and GitHub Pages selected; exact deployed build recorded in DELIVERY_STATUS.md |
 
 ## Acceptance criteria
 
@@ -221,5 +228,6 @@ cat behavior decision.
 - App identity, saves and updates are independent from Aiko.
 - Automated verification and actual device acceptance are recorded separately.
 
-The asset review covers static images and file consistency. Playback acceptance
-and verification of a running cat application remain future work.
+Static source inspection, automated runtime checks and actual motion/device
+acceptance remain separate evidence. Completed baseline checks do not accept the
+newly planned all-19-clip behaviors or mouse choreography.

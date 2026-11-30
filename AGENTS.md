@@ -59,6 +59,12 @@ and docs/TESTING.md for current implementation and verification boundaries.
 - Character family: ToffeeCraft Pochi, using native 64 by 64 pixel cat frames.
   Keep the selected pink portrait room, original Catroompaid furniture,
   measured contact poses and CatUI. Do not substitute frontal furniture.
+- The current planning target uses all 19 Pochi clips meaningfully in everyday
+  and play behavior. See docs/CAT_EVERYDAY_AND_TOY_PLAN.md. The user permits
+  existing-art edits for a concrete useful purpose, including cleaning Dead1
+  for a playful flop; no AI asset generation is authorized. Do not count an
+  exported file or token pose as a finished animated behavior. Report any
+  visually unconvincing candidate explicitly rather than importing it by count.
 
 ## Source and assets
 

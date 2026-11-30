@@ -4,6 +4,9 @@ The authorized preview is a complete, independent MagicalHandyCats game. Work
 stays on `feature/cat-portrait-pwa`; a PR does not require a merge to `main`.
 The expected Pages address is
 `https://lexoniarus.github.io/MagicalHandyCats/`.
+The exact source, package, CI and verified live identities are recorded in
+[DELIVERY_STATUS.md](DELIVERY_STATUS.md). A source push or a green pull-request
+check alone does not prove that Pages has published the candidate.
 
 ## Runtime and ownership
 

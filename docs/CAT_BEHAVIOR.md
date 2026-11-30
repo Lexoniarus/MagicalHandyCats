@@ -61,6 +61,12 @@ real supplies and chronological boundaries; it grants no play reward.
 
 ## Movement and supports
 
+The November 30 source/runtime audit found unnatural corridor travel, skipped
+short playback beats and an unsuitable landing tail in this implementation.
+[POCHI_ANIMATION_PLAN.md](POCHI_ANIMATION_PLAN.md) records the reviewed source
+coverage and proposed replacement. The policy below describes the current code;
+it is not visual acceptance of those movements.
+
 The fixed floor remains 180 by 132, with projection
 `screen = (x, 188 + depth - elevation)`. Body height never becomes floor depth.
 
