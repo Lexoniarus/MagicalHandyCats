@@ -25,6 +25,7 @@ import {
 } from "./model";
 import { VisibleReceipts } from "./VisibleReceipts";
 import { SpeechBubble } from "./SpeechBubble";
+import { InputActivity } from "./InputActivity";
 
 const FOOD_NAMES: Record<string, string> = {
   dry_food: "Trockenfutter",
@@ -100,6 +101,7 @@ export class CatFrontend {
   private presentationModal: boolean | null = null;
   private chosenGame = "tic_tac_toe";
   private waitingForCareEpisode: string | null = null;
+  private inputActivity = new InputActivity();
 
   constructor(
     private host: HTMLElement,
@@ -182,12 +184,23 @@ export class CatFrontend {
         this.presentationVisible(view, targetVisible, renderedClip),
       bounds: (bounds) => this.speech.position(bounds),
     });
-    this.shell.addEventListener("pointerdown", this.userInput, {
-      signal: this.nativeBoundary.signal,
-    });
-    this.shell.addEventListener("keydown", this.userInput, {
-      signal: this.nativeBoundary.signal,
-    });
+    for (const type of [
+      "pointerdown",
+      "pointerup",
+      "pointermove",
+      "keydown",
+      "keyup",
+      "input",
+      "change",
+      "wheel",
+      "compositionstart",
+      "compositionupdate",
+      "compositionend",
+    ])
+      this.shell.addEventListener(type, this.userInput, {
+        signal: this.nativeBoundary.signal,
+        passive: true,
+      });
     document.addEventListener("keydown", this.key);
     document.addEventListener("visibilitychange", this.visibility);
   }
@@ -1568,8 +1581,15 @@ export class CatFrontend {
   private userInput = (event: Event): void => {
     if (this.snapshot?.durability.phase !== "ready") return;
     if (
-      event instanceof KeyboardEvent &&
-      !["Enter", " ", "ArrowLeft", "ArrowRight"].includes(event.key)
+      !this.inputActivity.sample(
+        {
+          type: event.type,
+          isTrusted: event.isTrusted,
+          key: event instanceof KeyboardEvent ? event.key : undefined,
+          buttons: event instanceof PointerEvent ? event.buttons : undefined,
+        },
+        performance.now(),
+      )
     )
       return;
     void this.command("frontend_activity", { kind: "input" });

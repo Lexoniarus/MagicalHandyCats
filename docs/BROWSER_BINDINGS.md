@@ -36,11 +36,24 @@ Room commands. Snapshot fields are detached, filtered projections.
 Additional commands connect `station_start`, `station_cancel`, `room_variant`,
 `bowl_stock`, `bowl_water`, `play_start`, `play_unit_complete`, `item_inspected`,
 `object_feedback_ack`, `item_consume`, `item_put_down`, `dialogue_ack`,
-`absence_ack`, `game_wake`, `save`, `retry_save`, `close` and `reconcile`.
+`absence_ack`, `game_wake`, `game_resume`, `frontend_activity`, `room_recover`,
+`save`, `retry_save`, `close` and `reconcile`.
 Each completion validates its current episode, inspection, feedback, interaction
 or speech identity. Rendering a sprite alone cannot grant an effect.
 Restored games pause while the cat sleeps. The in-game wake command uses the
 canonical care owner and retains the same game checkpoint and episode.
+
+`frontend_activity` accepts only real `input`, `presentation_pause` and
+`presentation_resume` categories. These serialized streams do not replace the
+last retained user-mutation receipt. A covered room suppresses voluntary play
+and roaming, while necessary care remains live. `game_resume` requires recovered
+readiness and preserves the paused private game. `room_recover` is available
+only for an explicitly flagged, unprovable legacy position; it relocates the
+cat to a checked floor point without resetting pet progress.
+
+The public view includes detached readiness reasons and the current versioned
+motion phase, path samples and frame range. Presentation may interpolate within
+that phase but cannot announce contact, advance a phase or grant an effect.
 
 ## Retained host methods
 
