@@ -82,7 +82,7 @@ export class CatFrontend {
   private history: string[] = [];
   private page = 0;
   private textPage = 0;
-  private busy = false;
+  private pendingActions = 0;
   private opener: HTMLElement | null = null;
   private chosenItem = "";
   private lastResult: Data = {};
@@ -122,7 +122,14 @@ export class CatFrontend {
       ["Plaudern", "social", "ui.speech"],
       ["Mehr", "more", "ui.gear"],
     ]) {
-      const action = button("", () => this.open(page ?? "more"), "dock-action");
+      const action = button(
+        "",
+        () => {
+          if (page === "social") void this.command("care", { action: "talk" });
+          else this.open(page ?? "more");
+        },
+        "dock-action",
+      );
       action.append(
         assets.image(key ?? "ui.paw", "", "dock-icon"),
         element("span", "", label),
@@ -174,7 +181,10 @@ export class CatFrontend {
     this.host.replaceChildren(this.shell);
     this.scene = new PortraitRoom(this.stage, assets, {
       station: (id) => this.open(STATIONS[id] ?? "play"),
-      cat: () => this.open("cat"),
+      cat: () => {
+        if (!this.panel && this.game.element.hidden)
+          void this.command("contact");
+      },
       floor: (point) => {
         void this.command("call", point);
       },
@@ -184,6 +194,16 @@ export class CatFrontend {
         this.presentationVisible(view, targetVisible, renderedClip),
       bounds: (bounds) => this.speech.position(bounds),
     });
+    this.stage.addEventListener(
+      "contextmenu",
+      (event) => {
+        if (this.scene.petContains(event.clientX, event.clientY)) {
+          event.preventDefault();
+          this.open("cat");
+        }
+      },
+      { signal: this.nativeBoundary.signal },
+    );
     for (const type of [
       "pointerdown",
       "pointerup",
@@ -223,14 +243,11 @@ export class CatFrontend {
       "play_unit_complete",
       "frontend_activity",
     ];
-    if (
-      this.busy &&
-      !["speech_ack", "speech_next", ...automatic].includes(name)
-    )
-      return undefined;
-    const background = automatic.includes(name);
+    // The client serializes requests. Never discard an intentional click while
+    // a visible-text receipt or another durable request is being flushed.
+    const background = automatic.includes(name) || name === "speech_ack";
     if (!background) {
-      this.busy = true;
+      this.pendingActions++;
       this.shell.dataset.busy = "true";
     }
     try {
@@ -252,8 +269,8 @@ export class CatFrontend {
       return undefined;
     } finally {
       if (!background) {
-        this.busy = false;
-        this.shell.dataset.busy = "false";
+        this.pendingActions--;
+        this.shell.dataset.busy = String(this.pendingActions > 0);
       }
     }
   };
@@ -625,7 +642,7 @@ export class CatFrontend {
       play: "Gemeinsam spielen",
       tree: "Katzenbaum",
       mouse: "Spielmaus",
-      social: "Plaudern",
+      social: "Witze und Wissen",
       more: "Mehr mit Pochi",
       settings: "Einstellungen",
       items: "Gegenstände",
@@ -701,8 +718,9 @@ export class CatFrontend {
       case "social":
         this.socialPanel(view);
         break;
-      case "more":
-        this.body.append(
+      case "more": {
+        const entries = [
+          this.menu("Witze und Wissen", "social"),
           this.menu("Gegenstände", "items"),
           this.menu("Horoskopbuch", "horoscope"),
           this.action("Ausblick laden", "forecast", { hours: 24 }, true),
@@ -711,8 +729,13 @@ export class CatFrontend {
           this.menu("Mitwirkende", "credits"),
           this.action("Jetzt speichern", "save", {}, true),
           this.menu("Letzte Rückmeldung", "result"),
+        ];
+        this.body.append(
+          ...pageItems(entries, this.page, 6),
+          this.paginate(entries.length, 6),
         );
         break;
+      }
       case "settings":
         this.settingsPanel(view);
         break;
@@ -1072,7 +1095,9 @@ export class CatFrontend {
     pet.prepend(this.assets.image("ui.paw", "", "care-icon"));
     const brush = this.action("Bürsten", "care", { action: "groom" });
     brush.prepend(this.assets.image("room.brush", "", "care-icon"));
-    grid.append(pet, brush);
+    const cat = this.menu("Bei Pochi", "cat");
+    cat.prepend(this.assets.image("ui.speech", "", "care-icon"));
+    grid.append(pet, brush, cat);
     this.body.append(grid);
   }
 

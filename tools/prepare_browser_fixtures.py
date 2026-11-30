@@ -22,22 +22,33 @@ def main() -> int:
         encoding="utf-8",
     )
     with tempfile.TemporaryDirectory() as directory:
-        for name, game in (("care-pause", "mastermind"), ("refusal", None)):
+        for name, game in (
+            ("care-pause", "mastermind"), ("refusal", None),
+            ("contact-idle", None), ("contact-incidental", None),
+        ):
             path = Path(directory) / f"{name}.sqlite3"
             session = CatSession.open(path, rng=random.Random(31))
             session.update_settings(
-                auto_walk=False, auto_routine=False, spontaneous_talk=False,
+                auto_walk=False, auto_routine=False,
+                spontaneous_talk=name == "contact-incidental",
             )
             if game is not None:
                 if not session.open_game(game):
                     raise ValueError("The isolated fixture must admit its game")
-            session._state.restore_checkpoint(replace(
-                session._state.capture_checkpoint(), hygiene=50,
-            ))
-            session.tick()
+            if name.startswith("contact-"):
+                session._state.restore_checkpoint(replace(
+                    session._state.capture_checkpoint(), satiety=90, hydration=90,
+                    energy=90, hygiene=90, fun=90, affection=90,
+                    social=30 if name == "contact-incidental" else 90,
+                ))
+            else:
+                session._state.restore_checkpoint(replace(
+                    session._state.capture_checkpoint(), hygiene=50,
+                ))
+                session.tick()
             session.save()
             (destination / f"{name}.sqlite3").write_bytes(path.read_bytes())
-    print("Prepared two isolated saves outside the published game roster")
+    print("Prepared four isolated saves outside the published game roster")
     return 0
 
 
