@@ -334,3 +334,18 @@ evidence; local original-pixel inspection is not a substitute for that.
 The current implementation remains described in
 [CAT_BEHAVIOR.md](CAT_BEHAVIOR.md). Its old motion policy is the subject of this
 revision, not an additional accepted target for the new implementation.
+
+## Observed landing gap during update regression testing
+
+The [November 30 push run](https://github.com/Lexoniarus/MagicalHandyCats/actions/runs/46422000543)
+exposed a real presentation gap in the existing WebKit perch-ascent case. Its
+continuous pre-click animation-frame sampler observed preparation and flight,
+then the stationary tree-top pose without a landing phase. Endpoint/contact
+checks passed; the same test passed on retry. That retry does not establish
+reliable landing playback.
+
+The renderer currently derives its phase directly from the latest worker
+snapshot. Delayed or coalesced snapshots can replace flight with rest before an
+intermediate landing is rendered. Preserve this observation as a regression for
+the planned motion handoff above. The update/startup increment does not implement
+that motion revision and must not claim complete visual jump acceptance.
