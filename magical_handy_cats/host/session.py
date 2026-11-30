@@ -46,6 +46,7 @@ from ..infrastructure.sqlite.store import SqliteStateStore
 from ..infrastructure.world_catalog import build_domain_definitions
 from ..interaction.games.session import GameSessionCoordinator
 from ..interaction.room_playback import InteractionPlayback, SpeechSnapshot
+from ..pet.balance import BALANCE
 from ..pet.care_result import CareEffect
 from ..pet.content import GERMAN_TEXT
 from ..pet.food import FoodId
@@ -662,7 +663,8 @@ class CatSession:
             if (
                 stocks.play is not None
                 or self._state.lived_seconds < stocks.play_available_at
-                or self._state.energy < 20
+                or self._state.energy
+                < BALANCE.number("stations", "play_minimum_energy")
             ):
                 raise ValueError("Pochi braucht erst eine kleine Spielpause.")
             activity = (
@@ -831,14 +833,18 @@ class CatSession:
         ):
             return
         stocks = self._stations.snapshot()
-        if stocks.water and self._state.hydration <= 60:
+        if stocks.water and self._state.hydration <= BALANCE.number(
+            "stations", "seek_hydration"
+        ):
             if (
                 self._state.lived_seconds >= self._state.water_intake_available_at
                 and self._spatial.accessible("water_bowl")
             ):
                 self._spatial.start("water_bowl", "autodrink", {})
                 return
-        if stocks.food and self._state.satiety <= 70:
+        if stocks.food and self._state.satiety <= BALANCE.number(
+            "object_behavior", "seek_food_satiety"
+        ):
             if (
                 self._state.lived_seconds >= self._state.food_intake_available_at
                 and self._spatial.accessible("food_bowl")
@@ -861,7 +867,8 @@ class CatSession:
             stocks = self._stations.snapshot()
             if (
                 self._state.sleeping
-                or self._state.energy < 20
+                or self._state.energy
+                < BALANCE.number("stations", "play_minimum_energy")
                 or self._state.lived_seconds < stocks.play_available_at
             ):
                 self._last_result = {
@@ -1095,7 +1102,10 @@ class CatSession:
             "settings": self.settings_snapshot(),
             "social": {"status": social_status, "prepared": json_value(prepared)},
             "horoscope": encode_horoscope(self.horoscope_snapshot()),
-            "bowls": json_value(stocks),
+            "bowls": {
+                **json_value(stocks),
+                "capacity": BALANCE.integer("stations", "capacity"),
+            },
             "forecast": self._forecast_rows,
             "durability": {
                 "phase": "uncertain"

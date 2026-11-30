@@ -91,7 +91,9 @@ class CatStationCoordinator:
         return self._snapshot
 
     def refill_water(self) -> StationSnapshot:
-        count = BALANCE.integer("stations", "capacity") - len(self._snapshot.water)
+        count = max(
+            0, BALANCE.integer("stations", "capacity") - len(self._snapshot.water)
+        )
         serial = self._snapshot.next_portion_id
         self._snapshot = replace(
             self._snapshot,

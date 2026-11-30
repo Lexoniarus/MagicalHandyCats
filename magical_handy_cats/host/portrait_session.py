@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass, replace
 from typing import Any
 from uuid import uuid4
 
+from ..pet.balance import BALANCE
 from ..pet.care_result import CareEffect, CareResult
 from ..world.contracts import ObjectState
 from ..world.portrait import PortraitObstacle, PortraitPoint, PortraitRoom
@@ -364,7 +365,8 @@ class PortraitSession:
             "id": f"{episode.id}:{unit}",
             "episode_id": episode.id,
             "unit": unit,
-            "duration": 5,
+            "duration": BALANCE.number("stations", "play_unit_seconds"),
+            "maximum_units": BALANCE.integer("stations", "play_maximum_units"),
             "elapsed": episode.elapsed,
         }
 
@@ -377,12 +379,12 @@ class PortraitSession:
             or episode.phase != "active"
             or self.route
             or unit != episode.units + 1
-            or episode.elapsed < 5
+            or episode.elapsed < BALANCE.number("stations", "play_unit_seconds")
         ):
             raise ValueError("Diese sichtbare Spielphase ist noch nicht abgeschlossen.")
         result = self.execute("play_unit", {"episode_id": episode.id, "unit": unit})
         episode = replace(episode, units=unit, elapsed=0)
-        if unit >= 2:
+        if unit >= BALANCE.integer("stations", "play_maximum_units"):
             self._depart(episode)
         else:
             self.episode = episode

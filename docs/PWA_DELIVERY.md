@@ -21,7 +21,7 @@ All 19 animation dispositions and selected native assets are documented in
 
 ## Device-test tuning
 
-Central values live in `pet/station_models.py` and the existing care policies.
+Central tuning lives in `data/balance.json` and `data/food_catalog.json`.
 Dry food restores 30 satiety with 105 minutes of digestive reserve; wet food
 restores 38/145 minutes; treats restore 12/30 minutes. Food and water each hold
 four identified portions. New or migrated saves receive this supply exactly

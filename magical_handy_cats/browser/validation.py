@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from ..pet.balance import BALANCE
+
 _FIELDS: dict[str, tuple[set[str], set[str]]] = {
     "snapshot": (set(), set()),
     "tick": (set(), set()),
@@ -105,8 +107,10 @@ def validate_arguments(name: str, args: dict[str, Any]) -> None:
         raise ValueError(
             "Diese Raumansicht verwendet Bodenpositionen für Ziehbewegungen."
         )
-    if name == "bowl_stock" and not 1 <= args.get("count", 1) <= 4:
-        raise ValueError("Der Napf fasst vier Portionen.")
+    if name == "bowl_stock":
+        capacity = BALANCE.integer("stations", "capacity")
+        if not 1 <= args.get("count", 1) <= capacity:
+            raise ValueError(f"Der Napf fasst {capacity} Portionen.")
     if name == "forecast" and not 1 <= args.get("hours", 24) <= 48:
         raise ValueError("Der Ausblick umfasst eine bis 48 Stunden.")
     if name.startswith("object_drag_") and not bool(

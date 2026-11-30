@@ -8,6 +8,7 @@ import sqlite3
 from dataclasses import asdict
 from typing import Any, cast
 
+from ...pet.balance import BALANCE
 from ...pet.food_catalog import DEFAULT_CATALOG
 from ...pet.station_models import (
     FoodPortion,
@@ -50,7 +51,9 @@ def decode_stations(payload: str) -> StationSnapshot:
     food_raw, water = raw["food"], raw["water"]
     if not isinstance(food_raw, list) or not isinstance(water, list):
         raise ValueError("Station supplies must be finite lists")
-    if len(food_raw) > 4 or len(water) > 4:
+    # Reducing tuning must not discard valid stock from the four-portion schema.
+    capacity = max(4, BALANCE.integer("stations", "capacity"))
+    if len(food_raw) > capacity or len(water) > capacity:
         raise ValueError("Station supplies exceed capacity")
     food = []
     for part in food_raw:
@@ -72,6 +75,11 @@ def decode_stations(payload: str) -> StationSnapshot:
     play_raw = raw["play"]
     play = None
     if play_raw is not None:
+        maximum_units = max(2, BALANCE.integer("stations", "play_maximum_units"))
+        maximum_fun = max(
+            20.0,
+            BALANCE.number("fun", "maximum_fun_gain_per_session"),
+        )
         if (
             not isinstance(play_raw, dict)
             or set(play_raw)
@@ -89,8 +97,8 @@ def decode_stations(payload: str) -> StationSnapshot:
             or play_raw["activity"] not in ("mouse_play", "scratch_post")
             or type(play_raw["joint"]) is not bool
             or play_raw["phase"] not in ("approach", "active")
-            or not 0 <= _integer(play_raw["completed_units"]) < 2
-            or _number(play_raw["awarded_fun"]) > 20
+            or not 0 <= _integer(play_raw["completed_units"]) < maximum_units
+            or _number(play_raw["awarded_fun"]) > maximum_fun
         ):
             raise ValueError("Invalid physical play checkpoint")
         play = PhysicalPlayEpisode(
