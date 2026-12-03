@@ -5,6 +5,35 @@ import {
   updateWorkerBootstrap,
 } from "../browser-tests/update-worker-fixture.ts";
 
+test("an opaque new tab stays untouched until navigation exposes service workers", () => {
+  const names = ["window", "navigator"];
+  const descriptors = names.map((name) =>
+    Object.getOwnPropertyDescriptor(globalThis, name),
+  );
+  const view = { Worker: class NativeWorker {} };
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: view,
+  });
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    value: {},
+  });
+  try {
+    const original = { ...view };
+    assert.doesNotThrow(() =>
+      installUpdateFixture({ hold: true, bootstrap: updateWorkerBootstrap }),
+    );
+    assert.deepEqual(view, original);
+  } finally {
+    names.forEach((name, index) => {
+      if (descriptors[index])
+        Object.defineProperty(globalThis, name, descriptors[index]);
+      else delete globalThis[name];
+    });
+  }
+});
+
 test("classic Pixi and unrelated module workers preserve their native URL/options without instrumentation", () => {
   const descriptors = Object.fromEntries(
     ["window", "navigator", "location"].map((name) => [

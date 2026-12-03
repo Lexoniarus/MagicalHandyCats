@@ -37,6 +37,8 @@ export function installUpdateFixture(options: {
   hold: boolean;
   bootstrap: string;
 }): void {
+  // Init scripts also run in the opaque about:blank of a newly opened tab.
+  if (!navigator.serviceWorker) return;
   const bootstrap = options.bootstrap;
   const state = window as typeof window & {
     updateFixtureFault: string;
