@@ -8,16 +8,16 @@ is requested; this record does not yet claim the new code is live. Main is not m
 The final source/package/CI and actual HTTPS identities will be recorded here and
 in the complete-game release notes after verification.
 
-## Previous safe-contact candidate; renderer acceptance stopped
+## Current complete candidate identity
 
-- Source: `b46636bec9478848e9e8c20df8947b11d1e06832`.
-- [Complete game archive](https://github.com/Lexoniarus/MagicalHandyCats/releases/tag/cat-test-b46636bec947).
-- ZIP SHA-256: `099f4cbfe9c1456feec815720071defd3fc842ea985ee0065ba16d30906a4e6b`.
-- Package ID: `bc30ecfd86a06272c1c262fbca2607eea2eb109bd3d61b180da0691a731f66ea`.
-- Runtime inputs: `4a4b8614ff975f0ae4b8b9699388e86d4ffc1d61ce85c23ec5e1734233e7031e`.
+- Source: `77c4a190e6a03ce2041503978e8915dcb4cfa9c1`.
+- [Complete game archive](https://github.com/Lexoniarus/MagicalHandyCats/releases/tag/cat-test-77c4a190e6a0).
+- ZIP SHA-256: `efc8a7d45bf4c6d177d1fa887f31b9627dabea4152b6c5da08fe658407f6f7a9`.
+- Package ID: `bc85d19c91c4a9e467e1bc1e139bd04776df9bbc668c09a3ced116a0cad2235e`.
+- Runtime inputs: `29f32b79bbb4dea718c84f141aab261b855e8136a711436092001c5fc2e02137`.
 - 247 sealed files plus manifest and service worker; 183 runtime PNGs.
 - Independent archive/source/asset/license/privacy admission passed before upload.
-- Required run 47089886949 stopped before browser acceptance on one old hygiene fixture; investigation found and corrected a real floor-contact guard and menu-talk timing edge. This candidate was not deployed. The corrected package above includes the actual runtime repair, 30 focused hygiene/contact checks and independent review. Run47092044272 subsequently passed841Python cases underbothversions, web checks and package admission. Publication was deliberately stopped during browser installation after the held-mouse/unsupported-socket rendering defect was found. A source-corrected renderer candidate is being prepared; neither previous candidate was deployed.
+- Required run 47089886949 stopped before browser acceptance on one old hygiene fixture; investigation found and corrected a real floor-contact guard and menu-talk timing edge. This candidate was not deployed. The corrected package above includes the actual runtime repair, 30 focused hygiene/contact checks and independent review. Run47092044272 subsequently passed841Python cases underbothversions, web checks and package admission. Publication was deliberately stopped during browser installation after the held-mouse/unsupported-socket rendering defect was found. The current candidate above includes that source-only renderer correction and its independent composition review; neither previous candidate was deployed. Its 62-case native acceptance is now requested.
 
 Implementation commits separate fixture preservation, existing-art derivatives,
 typed service-worker owners, CatUI/game presenters, durable startup/command fencing,
@@ -28,7 +28,7 @@ remaining acceptance boundaries.
 The independent local complete gate passed 828 Python cases. The final contact
 increment passed eight additional dedicated tests and peer review; native browser
 acceptance of the combined candidate is still required. Application/worker/browser
-TypeScript, 123 compiled-production-module Node cases, formatting and compilation
+TypeScript, 128 compiled-production-module Node cases, formatting and compilation
 are green. Runtime admission verifies 183 PNGs and all 19 original clip dispositions.
 No AI artwork or modified purchased originals are included in Git.
 
