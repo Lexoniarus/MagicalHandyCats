@@ -66,22 +66,33 @@ class FoodActivityHistoryTests(unittest.TestCase):
     ) -> None:
         history = FoodActivityHistory()
         history.observe(
-            now=10.0, pointer=(1, 1), input_idle_seconds=0.1,
-            mouse_buttons_down=None, measured_hardware_load=None,
+            now=10.0,
+            pointer=(1, 1),
+            input_idle_seconds=0.1,
+            mouse_buttons_down=None,
+            measured_hardware_load=None,
         )
         history.observe(
-            now=11.0, pointer=(1, 1), input_idle_seconds=100.0,
-            mouse_buttons_down=None, measured_hardware_load=None,
+            now=11.0,
+            pointer=(1, 1),
+            input_idle_seconds=100.0,
+            mouse_buttons_down=None,
+            measured_hardware_load=None,
         )
         self.assertEqual(
-            history.current_food_activity(12.0).user_input_activity, 0.0,
+            history.current_food_activity(12.0).user_input_activity,
+            0.0,
         )
         history.observe(
-            now=9000.0, pointer=(1, 1), input_idle_seconds=8000.0,
-            mouse_buttons_down=None, measured_hardware_load=None,
+            now=9000.0,
+            pointer=(1, 1),
+            input_idle_seconds=8000.0,
+            mouse_buttons_down=None,
+            measured_hardware_load=None,
         )
         self.assertEqual(
-            history.current_food_activity(9000.0).hardware_load, 0.0,
+            history.current_food_activity(9000.0).hardware_load,
+            0.0,
         )
 
     def test_synthetic_long_sampling_gap_does_not_create_work(
@@ -89,15 +100,22 @@ class FoodActivityHistoryTests(unittest.TestCase):
     ) -> None:
         history = FoodActivityHistory()
         history.observe(
-            now=100, pointer=(0, 0), input_idle_seconds=0,
-            mouse_buttons_down=None, measured_hardware_load=1,
+            now=100,
+            pointer=(0, 0),
+            input_idle_seconds=0,
+            mouse_buttons_down=None,
+            measured_hardware_load=1,
         )
         history.observe(
-            now=200, pointer=(900, 900), input_idle_seconds=0,
-            mouse_buttons_down=None, measured_hardware_load=1,
+            now=200,
+            pointer=(900, 900),
+            input_idle_seconds=0,
+            mouse_buttons_down=None,
+            measured_hardware_load=1,
         )
         self.assertEqual(
-            history.current_food_activity(200).hardware_load, 0.0,
+            history.current_food_activity(200).hardware_load,
+            0.0,
         )
 
     def test_input_signals_never_store_sensitive_event_content(
@@ -105,24 +123,33 @@ class FoodActivityHistoryTests(unittest.TestCase):
     ) -> None:
         history = FoodActivityHistory()
         history.observe(
-            now=10, pointer=(123, 456), input_idle_seconds=0.2,
+            now=10,
+            pointer=(123, 456),
+            input_idle_seconds=0.2,
             mouse_buttons_down=(False, False),
             measured_hardware_load=0.4,
         )
         history.observe(
-            now=11, pointer=(125, 456), input_idle_seconds=0.3,
+            now=11,
+            pointer=(125, 456),
+            input_idle_seconds=0.3,
             mouse_buttons_down=(True, False),
             measured_hardware_load=0.4,
         )
         self.assertGreater(
-            history.current_food_activity(12).user_input_activity, 0,
+            history.current_food_activity(12).user_input_activity,
+            0,
         )
         self.assertFalse(hasattr(history, "keystrokes"))
         self.assertFalse(hasattr(history, "raw_events"))
         self.assertEqual(
             {field.name for field in fields(history._buckets[-1])},
-            {"index", "observed_seconds", "user_active_seconds",
-             "hardware_work_seconds"},
+            {
+                "index",
+                "observed_seconds",
+                "user_active_seconds",
+                "hardware_work_seconds",
+            },
         )
 
 
@@ -141,7 +168,7 @@ class TelemetryEffortTests(unittest.TestCase):
             busy.advance(point, effort=1.0)
         self.assertAlmostEqual(calm.satiety - busy.satiety, 1.6)
         self.assertAlmostEqual(calm.energy - busy.energy, 0.5)
-        self.assertAlmostEqual(calm.mood - busy.mood, (0.8 / 6) * (1.6 + 0.5))
+        self.assertAlmostEqual(calm.mood - busy.mood, (0.8 / 7) * (1.6 + 0.5))
         self.assertAlmostEqual(calm.social, busy.social)
         self.assertAlmostEqual(calm.affection, busy.affection)
         self.assertAlmostEqual(calm.fun, busy.fun)

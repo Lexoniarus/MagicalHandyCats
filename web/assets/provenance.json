@@ -1,0 +1,1110 @@
+{
+  "version": 1,
+  "generated": {
+    "web/assets/generated/tic_tac_toe/board.png": {
+      "sha256": "4cbfbb847aecf1a97ebb2c0b5241f6eb361394073dd4783cbbfe8c3386bdab2d",
+      "size": [
+        288,
+        288
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        0,
+        0
+      ],
+      "transform": {
+        "material_crops": [
+          [
+            300,
+            150,
+            600,
+            175
+          ],
+          [
+            130,
+            235,
+            280,
+            380
+          ]
+        ],
+        "flat_materials": "shared palette cream/shadow sampled from generated material; eliminate texture noise/ear contamination",
+        "geometry": "9 opaque80-square cells in288square, pitch96, centers48+96c/r; sourcepaw corners16square"
+      }
+    },
+    "web/assets/generated/tic_tac_toe/mark-x.png": {
+      "sha256": "0972a69e6a24351fb131a59fc4d366c15fbb3ea1a0c243383062f24de5a08874",
+      "size": [
+        64,
+        64
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        32.0,
+        32.0
+      ],
+      "transform": {
+        "crop": [
+          883,
+          118,
+          1178,
+          380
+        ],
+        "solid": true,
+        "cluster_cleanup": "one3x3 majority pass on non-outline opaque pixels only, no dithering"
+      }
+    },
+    "web/assets/generated/tic_tac_toe/mark-o.png": {
+      "sha256": "d32c960a83f9b10011f2dba9d556e0630655773ae9d94a87bb4a5248b4ee4423",
+      "size": [
+        64,
+        64
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        32.0,
+        32.0
+      ],
+      "transform": {
+        "crop": [
+          886,
+          424,
+          1155,
+          714
+        ],
+        "preserve_ring_hole": true,
+        "cluster_cleanup": "one3x3 majority pass on non-outline opaque pixels only, no dithering"
+      }
+    },
+    "web/assets/generated/tic_tac_toe/winning-cell.png": {
+      "sha256": "359dab77df9e292a055ea08d5de8316e14ca6ee2f2ab984fc9f0e8e24d5f613f",
+      "size": [
+        96,
+        96
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        48.0,
+        48.0
+      ],
+      "transform": {
+        "crop": [
+          874,
+          740,
+          1193,
+          1050
+        ],
+        "transparent_center": true,
+        "flat_tones": "two gold bands; dark original outline retained"
+      }
+    },
+    "web/assets/generated/tic_tac_toe/winning-line.png": {
+      "sha256": "7ea53e40f397003f1901399ddb3926a7c4c132231b7f392f5c4122cd83e2f3bb",
+      "size": [
+        264,
+        24
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        132.0,
+        12.0
+      ],
+      "transform": {
+        "crop": [
+          80,
+          1020,
+          777,
+          1077
+        ],
+        "flat_tones": "two gold bands; dark original outline retained"
+      }
+    },
+    "web/assets/generated/connect_four/board-front.png": {
+      "sha256": "bf7413f43a4c2c7433d96b44ca2fa32064a660ed87ec552a64e76baf2dd56560",
+      "size": [
+        308,
+        264
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        0,
+        0
+      ],
+      "transform": {
+        "material_crop": [
+          61,
+          160,
+          631,
+          662
+        ],
+        "deterministic_masks": "42 circles diameter34 at22+44c/r; outer40 ring covers raw irregular outlines",
+        "cell_centers": [
+          [
+            22,
+            22
+          ],
+          [
+            66,
+            22
+          ],
+          [
+            110,
+            22
+          ],
+          [
+            154,
+            22
+          ],
+          [
+            198,
+            22
+          ],
+          [
+            242,
+            22
+          ],
+          [
+            286,
+            22
+          ],
+          [
+            22,
+            66
+          ],
+          [
+            66,
+            66
+          ],
+          [
+            110,
+            66
+          ],
+          [
+            154,
+            66
+          ],
+          [
+            198,
+            66
+          ],
+          [
+            242,
+            66
+          ],
+          [
+            286,
+            66
+          ],
+          [
+            22,
+            110
+          ],
+          [
+            66,
+            110
+          ],
+          [
+            110,
+            110
+          ],
+          [
+            154,
+            110
+          ],
+          [
+            198,
+            110
+          ],
+          [
+            242,
+            110
+          ],
+          [
+            286,
+            110
+          ],
+          [
+            22,
+            154
+          ],
+          [
+            66,
+            154
+          ],
+          [
+            110,
+            154
+          ],
+          [
+            154,
+            154
+          ],
+          [
+            198,
+            154
+          ],
+          [
+            242,
+            154
+          ],
+          [
+            286,
+            154
+          ],
+          [
+            22,
+            198
+          ],
+          [
+            66,
+            198
+          ],
+          [
+            110,
+            198
+          ],
+          [
+            154,
+            198
+          ],
+          [
+            198,
+            198
+          ],
+          [
+            242,
+            198
+          ],
+          [
+            286,
+            198
+          ],
+          [
+            22,
+            242
+          ],
+          [
+            66,
+            242
+          ],
+          [
+            110,
+            242
+          ],
+          [
+            154,
+            242
+          ],
+          [
+            198,
+            242
+          ],
+          [
+            242,
+            242
+          ],
+          [
+            286,
+            242
+          ]
+        ]
+      }
+    },
+    "web/assets/generated/connect_four/board-back.png": {
+      "sha256": "ec5c2de56a89f931c624ae2e38fb337fdc56afe177e7e80a202e5930693ba24e",
+      "size": [
+        308,
+        264
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        0,
+        0
+      ],
+      "transform": {
+        "material_crop": [
+          710,
+          180,
+          1250,
+          650
+        ],
+        "opaque_rectangle": true
+      }
+    },
+    "web/assets/generated/connect_four/base.png": {
+      "sha256": "a3ccc333e6deb19f7c54e983141442d96918b215c4e64b030fb2dd6ddbe6ee7c",
+      "size": [
+        308,
+        28
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        0,
+        0
+      ],
+      "transform": {
+        "crop": [
+          37,
+          757,
+          659,
+          814
+        ]
+      }
+    },
+    "web/assets/generated/connect_four/disc-player.png": {
+      "sha256": "a75ca754d670d1720ae9badc2c6569e71061e5956dca487db56552b79bca989d",
+      "size": [
+        40,
+        40
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        20.0,
+        20.0
+      ],
+      "transform": {
+        "crop": [
+          1316,
+          100,
+          1428,
+          213
+        ],
+        "owner": "player",
+        "flat_tones": "two owner-color bands; source owner mark retained"
+      }
+    },
+    "web/assets/generated/connect_four/disc-cat.png": {
+      "sha256": "35d4dac53b8bc19c7112551b54f65d0dd86e0a8c47ff0347f22a4ec628344108",
+      "size": [
+        40,
+        40
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        20.0,
+        20.0
+      ],
+      "transform": {
+        "crop": [
+          1434,
+          100,
+          1547,
+          213
+        ],
+        "owner": "cat",
+        "flat_tones": "two owner-color bands; source owner mark retained"
+      }
+    },
+    "web/assets/generated/connect_four/winning-ring.png": {
+      "sha256": "8f2dcb0a3686635e1f28145a2e500b45bb29b885a8f3a8e99ef730fe4b2294d4",
+      "size": [
+        48,
+        48
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        24.0,
+        24.0
+      ],
+      "transform": {
+        "crop": [
+          1552,
+          85,
+          1691,
+          225
+        ],
+        "preserve_ring_hole": true,
+        "flat_tones": "two gold bands; dark original outline retained"
+      }
+    },
+    "web/assets/generated/mastermind/peg-red.png": {
+      "sha256": "9aeb90497a9661dae5f4ec51dc6519904e9b109ffee02a0034f8b7ad900c1b43",
+      "size": [
+        32,
+        32
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        16.0,
+        16.0
+      ],
+      "transform": {
+        "crop": [
+          63,
+          50,
+          235,
+          220
+        ],
+        "canonical_id": "red",
+        "flat_tones": "two canonical-color bands; original dark paw/outline retained"
+      }
+    },
+    "web/assets/generated/mastermind/peg-yellow.png": {
+      "sha256": "52e4da19b45ec29989af765ab5bc5ecbedaf5b392f8fb530ffdf96721583c1f0",
+      "size": [
+        32,
+        32
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        16.0,
+        16.0
+      ],
+      "transform": {
+        "crop": [
+          256,
+          50,
+          428,
+          220
+        ],
+        "canonical_id": "yellow",
+        "flat_tones": "two canonical-color bands; original dark paw/outline retained"
+      }
+    },
+    "web/assets/generated/mastermind/peg-blue.png": {
+      "sha256": "fcda033e2182bf8c8ef2494bba16407e18b22e812bc5c420a78051d15b576e77",
+      "size": [
+        32,
+        32
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        16.0,
+        16.0
+      ],
+      "transform": {
+        "crop": [
+          449,
+          50,
+          621,
+          220
+        ],
+        "canonical_id": "blue",
+        "flat_tones": "two canonical-color bands; original dark paw/outline retained"
+      }
+    },
+    "web/assets/generated/mastermind/peg-green.png": {
+      "sha256": "806450f8471e8f47923e88598b0ae6faac22bb32e5ec997d170efff997f534fb",
+      "size": [
+        32,
+        32
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        16.0,
+        16.0
+      ],
+      "transform": {
+        "crop": [
+          642,
+          50,
+          814,
+          220
+        ],
+        "canonical_id": "green",
+        "flat_tones": "two canonical-color bands; original dark paw/outline retained"
+      }
+    },
+    "web/assets/generated/mastermind/peg-purple.png": {
+      "sha256": "40a3a2f1e6e98f8ca47740cfe109819e400160c0945323fefd84e17f77d0671a",
+      "size": [
+        32,
+        32
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        16.0,
+        16.0
+      ],
+      "transform": {
+        "crop": [
+          835,
+          50,
+          1006,
+          220
+        ],
+        "canonical_id": "purple",
+        "flat_tones": "two canonical-color bands; original dark paw/outline retained"
+      }
+    },
+    "web/assets/generated/mastermind/peg-white.png": {
+      "sha256": "a99426afdd9d63560e42f33e15a04cdd012fca95faa66a7eee14cbebb025975c",
+      "size": [
+        32,
+        32
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        16.0,
+        16.0
+      ],
+      "transform": {
+        "crop": [
+          1027,
+          50,
+          1198,
+          220
+        ],
+        "canonical_id": "white",
+        "flat_tones": "two canonical-color bands; original dark paw/outline retained"
+      }
+    },
+    "web/assets/generated/mastermind/selection-ring.png": {
+      "sha256": "a9aab9fff4eba83e23e9d8f056e828f925277fe5cb53e171839983cd5a60beda",
+      "size": [
+        44,
+        44
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        22.0,
+        22.0
+      ],
+      "transform": {
+        "crop": [
+          47,
+          260,
+          266,
+          485
+        ],
+        "preserve_ring_hole": true,
+        "flat_tones": "two gold bands; dark original outline retained"
+      }
+    },
+    "web/assets/generated/mastermind/empty-socket.png": {
+      "sha256": "483ed2c92c56176d1aa3b7d2c6cdf372a4de6dc63fb57fa4bf873e1cced2d2d9",
+      "size": [
+        40,
+        40
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        20.0,
+        20.0
+      ],
+      "transform": {
+        "crop": [
+          346,
+          281,
+          531,
+          469
+        ],
+        "null_socket_center": "deterministic transparent24circle, not blue filled peg",
+        "flat_tones": "neutral cream ring, transparent center; no blue fill"
+      }
+    },
+    "web/assets/generated/mastermind/feedback-exact.png": {
+      "sha256": "f3acbde8816e1be8ffbaaff82492f6a6df1b1fcde323e690042607a322353ce2",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        8.0,
+        8.0
+      ],
+      "transform": {
+        "crop": [
+          613,
+          333,
+          707,
+          410
+        ],
+        "meaning": "filled paw exact position"
+      }
+    },
+    "web/assets/generated/mastermind/feedback-misplaced.png": {
+      "sha256": "e4b6fd92059980e950f669daba3e13f068d3860478e2ebd6d019f81e4275708d",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        8.0,
+        8.0
+      ],
+      "transform": {
+        "crop": [
+          761,
+          327,
+          864,
+          415
+        ],
+        "meaning": "contrasting outlined paw misplaced"
+      }
+    },
+    "web/assets/generated/mastermind/history-frame.png": {
+      "sha256": "884ca18a9c1a647c9a3f92da2c16aa7fd75e6f0d2f2743b2083fafcd23b00241",
+      "size": [
+        300,
+        240
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        0,
+        0
+      ],
+      "transform": {
+        "blank_material_crop": [
+          110,
+          850,
+          970,
+          1120
+        ],
+        "current_socket_centers": [
+          [
+            60,
+            48
+          ],
+          [
+            120,
+            48
+          ],
+          [
+            180,
+            48
+          ],
+          [
+            240,
+            48
+          ]
+        ],
+        "geometry": "4 current sockets; blank history below"
+      }
+    },
+    "web/assets/generated/rock_paper_scissors/rps-rock.png": {
+      "sha256": "160fe59db790c3fbd81fb47cecee89c7e88d268e0c2184c9f727a6821854d9b7",
+      "size": [
+        64,
+        64
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        32,
+        32
+      ]
+    },
+    "web/assets/generated/rock_paper_scissors/rps-paper.png": {
+      "sha256": "0e806f4b689150f9c6599c5cf092cde4ac9ab4e94d250f481d69d5c215c4936b",
+      "size": [
+        64,
+        64
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        32,
+        32
+      ]
+    },
+    "web/assets/generated/rock_paper_scissors/rps-scissors.png": {
+      "sha256": "b40d7de0d41ffb66fd3c2e175a907490bf69fd00c638bedd1ea1ff5251451ed7",
+      "size": [
+        64,
+        64
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        32,
+        32
+      ]
+    },
+    "web/assets/generated/rock_paper_scissors/rps-concealed-back.png": {
+      "sha256": "e621360489470b1f34e13a140430f1ca5cade7ebec2c0a3e735a61758cb99234",
+      "size": [
+        64,
+        64
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        32,
+        32
+      ]
+    },
+    "web/assets/generated/quiz/quiz-question-header.png": {
+      "sha256": "b316b2ab1d1e0ad3b06435ace905a91c50e99f6ad6379189d6c6e27160e5de97",
+      "size": [
+        304,
+        72
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        0,
+        0
+      ]
+    },
+    "web/assets/generated/quiz/quiz-question-emblem.png": {
+      "sha256": "2e0111712b8c01d588ee443e4b08f9577d2a0d143d4c14ec418c316cd031e48c",
+      "size": [
+        64,
+        64
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        32,
+        32
+      ]
+    },
+    "web/assets/generated/quiz/quiz-answer-neutral.png": {
+      "sha256": "393361cb6dc4bd1760ce13841b5b7b2cd00db650771c3ecf25417dd0ffcbfe62",
+      "size": [
+        64,
+        64
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        32,
+        32
+      ]
+    },
+    "web/assets/generated/quiz/quiz-answer-selected.png": {
+      "sha256": "925d92a6f2774c62b39fe3eb6a02052c7317262c0bb07680f42235d907809a35",
+      "size": [
+        64,
+        64
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        32,
+        32
+      ]
+    },
+    "web/assets/generated/quiz/quiz-result-correct.png": {
+      "sha256": "680709b20e3ff725300f3716415750ae31e92aa0c3afe7b968fca4f76659ad53",
+      "size": [
+        64,
+        64
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        32,
+        32
+      ]
+    },
+    "web/assets/generated/quiz/quiz-result-incorrect.png": {
+      "sha256": "84602f7ba9c5fac2531f1168edf6e286717a43607ea6ae1a21c5eb6c27536e78",
+      "size": [
+        64,
+        64
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        32,
+        32
+      ]
+    },
+    "web/assets/generated/quiz/quiz-round-complete.png": {
+      "sha256": "60d876cc8ef24cc6a0fbd441bca31a7e4cc97181316105fd509fce0db0e8bf93",
+      "size": [
+        64,
+        64
+      ],
+      "source": "Built-in ImageGen; selected normalized derivative",
+      "review": "Independent native and initial320 static review passed; runtime pending",
+      "anchor": [
+        32,
+        32
+      ]
+    }
+  },
+  "cards": {
+    "card_clubs_A.png": {
+      "sha256": "3e395c988bd0875944a21e1e13ef3ca739a61b5256a773bd2001c04e7afc60e0",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_clubs_02.png": {
+      "sha256": "47a7122127053a1af1e49ab1a126505301c28f4d28bb788538a1e2491efc173e",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_clubs_03.png": {
+      "sha256": "806ba3231e9e7587ae386ff5e2de1b9aef17ed366d5d321b25ae64985fcfb0eb",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_clubs_04.png": {
+      "sha256": "484c9b8fd3f29ab3a42e1d7389711d4771fcd4d6782181b1881915f9e3b63697",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_clubs_05.png": {
+      "sha256": "07f872b5d9ba0d70bb91484bcec2425ffd27c159d37a7ea2fb39bd0c36cfa68d",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_clubs_06.png": {
+      "sha256": "f28332b97dc4c1d565c7dbc776723ffd608e6adf6fe1b6d2a9b56cccb5c2f914",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_clubs_07.png": {
+      "sha256": "565d3bd89cfbe0a64107b67435ccbb106018e24b7460399aec05ffad67ff9404",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_clubs_08.png": {
+      "sha256": "59e3db8134ef39b7fb556a9e4e3d8b14862b1c820564d25adddd6a8594aa7fc3",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_clubs_09.png": {
+      "sha256": "4fbaf8a8b9bb8d3919a82b244aba3ba34a50e81f7a7f0ca168d9142a6c009b8c",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_clubs_10.png": {
+      "sha256": "7c9608d669f36fb4d66ca7f41636161e62d74afb3d3b602f7f83b7c10eab26d0",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_clubs_J.png": {
+      "sha256": "1a41c5d8fbd82386b8595213088df399e8f208ba731a565293c361ace8727d9a",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_clubs_Q.png": {
+      "sha256": "dcdd36190bfbf3af0d2695aeb7fba3d6513c38bbfaade9769d126f8e660a9cfb",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_clubs_K.png": {
+      "sha256": "f4484f4fed7bb7d946194e65d7c317fd4da9e38e102f07922a792257f08870ff",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_diamonds_A.png": {
+      "sha256": "b71110fd90516f8be63302137cebd88e90fe81f10e7bf3d0e6761bc2bcc7aac2",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_diamonds_02.png": {
+      "sha256": "8f347a161520d573e0f7944f8f5c242831ca17a546578b96315dde3ad0f78f79",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_diamonds_03.png": {
+      "sha256": "8692d283eaced9c9991866868ce4b56a5e76ebf9bb38228420fcf5cd5f4a616c",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_diamonds_04.png": {
+      "sha256": "8cb32ec0ad74bd611e5946e9097837667ef81a31c3de996aad13c08c99d68e49",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_diamonds_05.png": {
+      "sha256": "54fe9de3905aae74d4127647f827d5fbb20b33a921aecef58d743a20e6868856",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_diamonds_06.png": {
+      "sha256": "597c0323963a5f2c580435d6546d10b72accf9aedcbb16836a363d4b524d3de8",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_diamonds_07.png": {
+      "sha256": "d48f046758a6467165a1626726bd0188e74b8e8db39e31252fe9b5430b7af283",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_diamonds_08.png": {
+      "sha256": "c84158332ce8b435ca15595044e317755ae0604742faf134c9dfc4a245666fe1",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_diamonds_09.png": {
+      "sha256": "2f0b897bd4e7849f0ff7ba981706eb61b3f755785a036d897f8b684f48101cd7",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_diamonds_10.png": {
+      "sha256": "df79f3677e06d3b0ba057ee5f1ddddcd7c9a1d6e5fe451a01a279966307695ab",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_diamonds_J.png": {
+      "sha256": "abfdb7ff6de8716a679c3e3d7f0ad500235b5e7c3252e6945c7bffa0e7f16e00",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_diamonds_Q.png": {
+      "sha256": "e9d4acb20b625140a671b11608bdd5a85334167ca8961cc3fb8eadae9a4c24fc",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_diamonds_K.png": {
+      "sha256": "d25b234fe740289e668387635cd744a49f3c4e939824b1caf03236ea4f40228b",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_hearts_A.png": {
+      "sha256": "5e3bdbae26950633ebfced363f810fea91a6fe79c439b3d6e5b717871d65f4a7",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_hearts_02.png": {
+      "sha256": "bd110f585c73f0eaef0778239868852272d25f8eed4a1ef0d0e0d908fa367c38",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_hearts_03.png": {
+      "sha256": "6029fd42159dfbb2f81157aff63e80e32b3f5f347e9f6eec2cde5a4f22cc5aa5",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_hearts_04.png": {
+      "sha256": "ca3653bd4a460313016398650d552132c4939c2d6817450cda677617fcd1718f",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_hearts_05.png": {
+      "sha256": "eecc7cf3c27b1c926f6ade0cd5564cb2b99f59c45b2d23b9c022620d1406d1a6",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_hearts_06.png": {
+      "sha256": "bc2718714093cb5e78cad793cfdc5b139d1aca9884a0409b93040f8ab4747459",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_hearts_07.png": {
+      "sha256": "3e1fd590ba1ae65b9f1a292c7bb1925500d556f13d6983eb14a2eedcff23d069",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_hearts_08.png": {
+      "sha256": "23c071837c3f34243b1cee4924914bbc3ab42a2affa77039d804aa6996b77045",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_hearts_09.png": {
+      "sha256": "144bfc211c58861cd2acb79d7ebda9c72dfc92eff98ec55ce78ab3bd6b904813",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_hearts_10.png": {
+      "sha256": "a61b0529df17509eb2acb6b45387edf93b41f7f1ec559cdf967b5c0bd600f0df",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_hearts_J.png": {
+      "sha256": "ee6672c34a3865d8abb3a8ff1a14b505ec7d76fc31d9edcd84b93d9579c1c86d",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_hearts_Q.png": {
+      "sha256": "deee8b53bec1d5305ef2405817d1c20602fa77d4a4e0e1038dfdb543cbc2e097",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_hearts_K.png": {
+      "sha256": "c5a9d68dd748f9824736ee114f145568b3b472484fda8a2824799d5bdc78a956",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_spades_A.png": {
+      "sha256": "298bbc4645fc748104fe76e185c87a9a7222491ca0330e932884af33782c192f",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_spades_02.png": {
+      "sha256": "9592a2644b0d273ced6315ca725390b17c0aa7fccb1d9e6bfdb0d950c8ba09ce",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_spades_03.png": {
+      "sha256": "f535086ecc5f895da20eba6c7df189bc56b61f9b01b1bc380c9eda0a2728594e",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_spades_04.png": {
+      "sha256": "a2897e9f110f4cf84b381a284639fcad2a4580362becfe8646964679ef0c48ef",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_spades_05.png": {
+      "sha256": "ca12eb042cff710ba8c2fc05eb6ba4c5de07bcd25e8217a7bb25c5b4048f82fc",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_spades_06.png": {
+      "sha256": "eda502f20ce444df3c14c04d29befd72818d1a0e513a1fdcca7c6858b744b515",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_spades_07.png": {
+      "sha256": "4fe82114a3a1fdf99c81b0469ebeb153785ade13a0e926c86ad5a3f0d8fe9f3a",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_spades_08.png": {
+      "sha256": "8784b88b90144918dad7537135ba6d2cad34c0aa44ad1bf10d1acee0bb73023d",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_spades_09.png": {
+      "sha256": "57930c229d66b9d7eafd9a265df8117fa90c76bd645eb8aedb42e01569108de0",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_spades_10.png": {
+      "sha256": "3c6d4eb3511715a41e735baa1e6fc1a294d158bc2cacd035a03dd85bf147274a",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_spades_J.png": {
+      "sha256": "0a1035ecd14e3256110ec4b3c20ff6ab194a4ef809880d340b08dabf1d522272",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_spades_Q.png": {
+      "sha256": "3e76b64e2be6854a60399dce81ec85b5193da65702b1bcb9de095a6676fc5124",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_spades_K.png": {
+      "sha256": "39d5f82fa15389774273a06c4f3267f88a5803ec0d94f69dc079e39ab1553c02",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    },
+    "card_back.png": {
+      "sha256": "a2ab56d55cd08b99933f8997d46b6907ea0b62082931e7adb8b31b9e000ae3c8",
+      "license": "CC0-1.0",
+      "pack": "Kenney Playing Cards Pack 1.0"
+    }
+  },
+  "distribution": "Runtime material only; original source packs remain private."
+}

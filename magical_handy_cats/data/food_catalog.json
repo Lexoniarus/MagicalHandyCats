@@ -1,18 +1,10 @@
 {
-  "version": 1,
-  "default_food_id": "onigiri",
+  "version": 2,
+  "default_food_id": "dry_food",
   "menu_order": [
-    "onigiri",
-    "sandwich",
-    "taiyaki",
-    "apple",
-    "dango",
-    "energy_drink",
-    "donut",
-    "cookie",
-    "melonpan",
-    "cupcake",
-    "dorayaki"
+    "dry_food",
+    "wet_food",
+    "cat_treat"
   ],
   "foods": [
     {
@@ -84,6 +76,27 @@
       "category": "snack",
       "instant_satiety_points": 21,
       "digest_reserve_minutes": 60
+    },
+    {
+      "id": "dry_food",
+      "display_name": "Trockenfutter",
+      "category": "meal",
+      "instant_satiety_points": 30,
+      "digest_reserve_minutes": 105
+    },
+    {
+      "id": "wet_food",
+      "display_name": "Nassfutter",
+      "category": "meal",
+      "instant_satiety_points": 38,
+      "digest_reserve_minutes": 145
+    },
+    {
+      "id": "cat_treat",
+      "display_name": "Katzenleckerli",
+      "category": "snack",
+      "instant_satiety_points": 12,
+      "digest_reserve_minutes": 30
     }
   ]
 }

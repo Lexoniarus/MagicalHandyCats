@@ -30,6 +30,8 @@ class Needs:
     social: float = 75.0
     affection: float = 75.0
     hygiene: float = 75.0
+    hydration: float = 75.0
+    hydration_since: float | None = 0.0
     fun: float = 75.0
     food: FoodState = field(default_factory=FoodState)
     moodlets: MoodletState = MoodletState()
@@ -46,7 +48,7 @@ class PetProgressionTests(unittest.TestCase):
         progress = calculate_pet_progression(needs, 3600)
         result = progress.needs
         self.assertAlmostEqual(result.satiety, 67.0)
-        self.assertAlmostEqual(progress.mood, 56.0)
+        self.assertAlmostEqual(progress.mood, 56.1142857142857)
         self.assertAlmostEqual(result.energy, 72.0)
         self.assertAlmostEqual(result.social, 67.0)
         self.assertAlmostEqual(result.affection, 69.0)
@@ -101,6 +103,10 @@ class PetTimelineTests(unittest.TestCase):
             "moodlets",
             "wishes",
             "hygiene",
+            "hydration",
+            "hydration_since",
+            "food_intake_available_at",
+            "water_intake_available_at",
         }
         self.assertEqual(set(encode_pet_state(PetState())), expected)
 
@@ -112,13 +118,16 @@ class PetTimelineTests(unittest.TestCase):
         for routine in (True, False):
             with self.subTest(routine=routine):
                 steps = plan_pet_time(
-                    moment, moment + 3600,
-                    auto_routine=routine, effort=0.8,
+                    moment,
+                    moment + 3600,
+                    auto_routine=routine,
+                    effort=0.8,
                 )
                 self.assertIsNotNone(steps)
                 assert steps is not None
                 self.assertAlmostEqual(
-                    sum(step.hours for step in steps), 1.0,
+                    sum(step.hours for step in steps),
+                    1.0,
                 )
                 state = PetState(updated_at=moment)
                 state.advance(moment + 3600, auto_routine=routine, effort=0.8)

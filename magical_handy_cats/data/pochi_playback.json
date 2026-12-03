@@ -1,0 +1,488 @@
+{
+  "version": 1,
+  "profiles": {
+    "idle": {
+      "clip": "idle",
+      "sequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "durationMs": 180,
+      "maxCycles": 0,
+      "loop": true,
+      "holdMs": 0,
+      "support": "admitted_pose"
+    },
+    "running": {
+      "clip": "running",
+      "sequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "durationMs": 90,
+      "maxCycles": 0,
+      "loop": true,
+      "holdMs": 0,
+      "support": "admitted_pose"
+    },
+    "jump": {
+      "clip": "jump",
+      "sequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "durationMs": 90,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "admitted_pose"
+    },
+    "sleeping": {
+      "clip": "sleeping",
+      "sequence": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "durationMs": 350,
+      "maxCycles": 0,
+      "loop": true,
+      "holdMs": 0,
+      "support": "admitted_pose"
+    },
+    "happy": {
+      "clip": "happy",
+      "sequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "durationMs": 120,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "admitted_pose"
+    },
+    "crying": {
+      "clip": "crying",
+      "sequence": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "durationMs": 240,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "floor"
+    },
+    "tickle": {
+      "clip": "tickle",
+      "sequence": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "durationMs": 160,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "floor"
+    },
+    "chilling": {
+      "clip": "chilling",
+      "sequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "durationMs": 260,
+      "maxCycles": 0,
+      "loop": true,
+      "holdMs": 0,
+      "support": "admitted_pose"
+    },
+    "dance": {
+      "clip": "dance",
+      "sequence": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "durationMs": 140,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "floor"
+    },
+    "surprised": {
+      "clip": "surprised",
+      "sequence": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "durationMs": 180,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "floor"
+    },
+    "excited": {
+      "clip": "excited",
+      "sequence": [
+        0,
+        1,
+        2
+      ],
+      "durationMs": 140,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "floor"
+    },
+    "box_1": {
+      "clip": "box_1",
+      "sequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "durationMs": 180,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "floor"
+    },
+    "box_2": {
+      "clip": "box_2",
+      "sequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "durationMs": 180,
+      "maxCycles": 3,
+      "loop": false,
+      "holdMs": 0,
+      "support": "floor"
+    },
+    "box_3": {
+      "clip": "box_3",
+      "sequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "durationMs": 160,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "floor"
+    },
+    "attack": {
+      "clip": "attack",
+      "sequence": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "durationMs": 100,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "admitted_pose"
+    },
+    "hurt": {
+      "clip": "hurt",
+      "sequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "durationMs": 90,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "floor"
+    },
+    "dead_1": {
+      "clip": "dead_1",
+      "sequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "durationMs": 100,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 300,
+      "support": "floor"
+    },
+    "dead_2": {
+      "clip": "dead_2",
+      "sequence": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "durationMs": 160,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "floor"
+    },
+    "dead": {
+      "clip": "dead",
+      "sequence": [
+        0
+      ],
+      "durationMs": 3000,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "floor"
+    },
+    "jump_flight": {
+      "clip": "jump",
+      "sequence": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "durationMs": 90,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "directed_motion"
+    },
+    "jump_landing": {
+      "clip": "jump",
+      "sequence": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "durationMs": 90,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "directed_motion"
+    },
+    "flop_recovery": {
+      "clip": "dead_1",
+      "sequence": [
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "durationMs": 100,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "floor"
+    },
+    "rest_recovery": {
+      "clip": "dead_2",
+      "sequence": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "durationMs": 160,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "floor"
+    },
+    "box_reveal": {
+      "asset": "pochi.box-reveal",
+      "frames": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          256,
+          0,
+          64,
+          64
+        ]
+      ],
+      "pivot": [
+        32,
+        61
+      ],
+      "sequence": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "durationMs": 100,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "reserved_box"
+    },
+    "box_hide": {
+      "asset": "pochi.box-reveal",
+      "frames": [
+        [
+          0,
+          0,
+          64,
+          64
+        ],
+        [
+          64,
+          0,
+          64,
+          64
+        ],
+        [
+          128,
+          0,
+          64,
+          64
+        ],
+        [
+          192,
+          0,
+          64,
+          64
+        ],
+        [
+          256,
+          0,
+          64,
+          64
+        ]
+      ],
+      "pivot": [
+        32,
+        61
+      ],
+      "sequence": [
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "durationMs": 100,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "reserved_box"
+    },
+    "rest_hold": {
+      "clip": "dead_2",
+      "sequence": [
+        4
+      ],
+      "durationMs": 3000,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "floor"
+    }
+  }
+}

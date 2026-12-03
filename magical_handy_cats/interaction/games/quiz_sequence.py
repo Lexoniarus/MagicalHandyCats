@@ -22,13 +22,14 @@ class QuizSequence:
         round_event: Callable[[GameRoundEvent], None] = lambda _: None,
         express_event: Callable[[str], None] = lambda _: None,
         look: Callable[[int | None], None] = lambda _: None,
+        session_id: str | None = None,
     ) -> None:
         self.game = game
         self._schedule, self._cancel, self._present = schedule, cancel, present
         self._say, self._animate, self._emote = say, animate, emote
         self._express_event, self._look = express_event, look
         self._dialogue = dialogue or GameDialogue().choose
-        self._event, self._session = round_event, uuid4().hex
+        self._event, self._session = round_event, session_id or uuid4().hex
         self._closed = self._started = self._round_started = False
         self.busy = True
         self.revealed = self.question_visible = False

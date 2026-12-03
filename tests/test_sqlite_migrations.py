@@ -6,6 +6,7 @@ import sqlite3
 import tempfile
 import unittest
 from contextlib import closing
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -71,15 +72,19 @@ class SqliteMigrationTests(unittest.TestCase):
             (
                 *schema.MIGRATIONS,
                 schema.SchemaMigration(
-                    self.base_version + 1, "synthetic_future_upgrade", statements,
+                    self.base_version + 1,
+                    "synthetic_future_upgrade",
+                    statements,
                 ),
             ),
         )
 
     def backups(self) -> list[Path]:
-        return list(self.path.parent.glob(
-            f".{self.path.name}.schema-v{self.base_version}-*.sqlite3"
-        ))
+        return list(
+            self.path.parent.glob(
+                f".{self.path.name}.schema-v{self.base_version}-*.sqlite3"
+            )
+        )
 
     def test_v1_receipts_upgrade_with_backup_and_preserved_session(self):
         original = self.store.load_session()
@@ -119,13 +124,36 @@ class SqliteMigrationTests(unittest.TestCase):
                 patch.object(
                     pet_rows,
                     "_NEEDS",
-                    tuple(k for k in pet_rows._NEEDS if k != "hygiene"),
+                    tuple(
+                        k
+                        for k in pet_rows._NEEDS
+                        if k
+                        not in (
+                            "hygiene",
+                            "hydration",
+                            "hydration_since",
+                            "food_intake_available_at",
+                            "water_intake_available_at",
+                        )
+                    ),
                 ),
                 patch.object(
                     pet_rows,
                     "_CORE_FIELDS",
-                    tuple(k for k in pet_rows._CORE_FIELDS if k != "hygiene"),
+                    tuple(
+                        k
+                        for k in pet_rows._CORE_FIELDS
+                        if k
+                        not in (
+                            "hygiene",
+                            "hydration",
+                            "hydration_since",
+                            "food_intake_available_at",
+                            "water_intake_available_at",
+                        )
+                    ),
                 ),
+                patch.object(pet_rows, "_core_values", lambda row: row),
                 patch.object(session_rows, "write_settings", write_v1_settings),
                 patch.object(session_rows, "write_social_history"),
                 patch.object(session_rows, "write_room"),
@@ -150,7 +178,11 @@ class SqliteMigrationTests(unittest.TestCase):
             )
             connection.commit()
         loaded = self.store.load_session()
-        self.assertEqual(loaded.state, original.state)
+        expected = PetState()
+        expected.restore_checkpoint(
+            replace(original.state.capture_checkpoint(), hydration_since=None)
+        )
+        self.assertEqual(loaded.state, expected)
         self.assertEqual(loaded.settings, original.settings)
         self.assertEqual(loaded.revision, SaveRevision(2))
         self.assertEqual(loaded.social_history, history)
@@ -304,13 +336,16 @@ class SqliteMigrationTests(unittest.TestCase):
                 for migration in MIGRATIONS[:3]:
                     for statement in migration.statements:
                         connection.execute(statement)
-                    connection.execute("INSERT INTO schema_migrations VALUES (?,?,?)",
-                                       (migration.version, migration.name, now))
+                    connection.execute(
+                        "INSERT INTO schema_migrations VALUES (?,?,?)",
+                        (migration.version, migration.name, now),
+                    )
                 connection.execute("PRAGMA user_version=3")
-                connection.execute("INSERT INTO save_state VALUES (1,1,?,0)",
-                                   (now,))
-                connection.execute("INSERT INTO social_receipts VALUES (0,1,?,?,?,0)",
-                                   ("twopart", "jokeapi:1", "a" * 64))
+                connection.execute("INSERT INTO save_state VALUES (1,1,?,0)", (now,))
+                connection.execute(
+                    "INSERT INTO social_receipts VALUES (0,1,?,?,?,0)",
+                    ("twopart", "jokeapi:1", "a" * 64),
+                )
                 connection.execute(
                     "INSERT INTO provider_pauses VALUES ('jokeapi',1,0,?)",
                     (now + 60,),
@@ -323,7 +358,8 @@ class SqliteMigrationTests(unittest.TestCase):
                 self.assertEqual(history.requests.blocks[0].until, now + 60)
                 self.assertEqual(history.exclusions, ())
                 history = history.excluded(
-                    JokeExclusion(TWO, 2, 2, "format", now + 3600), now,
+                    JokeExclusion(TWO, 2, 2, "format", now + 3600),
+                    now,
                 )
                 write_social_core(connection, history)
                 connection.commit()

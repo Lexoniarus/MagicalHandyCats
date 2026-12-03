@@ -2,9 +2,9 @@
 
 from dataclasses import dataclass
 
-NEED_NAMES = ("satiety", "energy", "fun", "social", "affection", "hygiene")
-NeedDurations = tuple[float, float, float, float, float, float]
-EMPTY_DURATIONS: NeedDurations = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+NEED_NAMES = ("satiety", "energy", "fun", "social", "affection", "hygiene", "hydration")
+NeedDurations = tuple[float, float, float, float, float, float, float]
+EMPTY_DURATIONS: NeedDurations = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
 
 
 @dataclass(frozen=True, slots=True)

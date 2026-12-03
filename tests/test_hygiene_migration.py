@@ -91,7 +91,7 @@ class HygieneMigrationTests(unittest.TestCase):
                 ]
                 fields = ",".join(quoted(c) for c in columns)
                 filter_need = (
-                    " WHERE need!='hygiene'"
+                    " WHERE need NOT IN ('hygiene','hydration')"
                     if name
                     in (
                         "need_exposure_buckets",
@@ -143,7 +143,10 @@ class HygieneMigrationTests(unittest.TestCase):
             loaded.state.moodlets.care_evidence, self.pet.moodlets.care_evidence
         )
         with closing(sqlite3.connect(self.path)) as connection:
-            self.assertEqual(connection.execute("PRAGMA user_version").fetchone(), (8,))
+            self.assertEqual(
+                connection.execute("PRAGMA user_version").fetchone(),
+                (schema.SCHEMA_VERSION,),
+            )
             self.assertEqual(
                 connection.execute("PRAGMA foreign_key_check").fetchall(), []
             )

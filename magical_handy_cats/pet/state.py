@@ -133,6 +133,10 @@ class PetState:
         moodlets: MoodletState | None = None,
         wishes: WishState | None = None,
         hygiene: float = BALANCE.number("initial", "hygiene"),
+        hydration: float = BALANCE.number("initial", "hydration"),
+        hydration_since: float | None = 0.0,
+        food_intake_available_at: float = 0.0,
+        water_intake_available_at: float = 0.0,
     ) -> None:
         self._values = PetValues(
             satiety=satiety,
@@ -140,6 +144,12 @@ class PetState:
             energy=energy,
             social=social,
             hygiene=clamp_need_value(hygiene, BALANCE.number("initial", "hygiene")),
+            hydration=clamp_need_value(
+                hydration, BALANCE.number("initial", "hydration")
+            ),
+            hydration_since=hydration_since,
+            food_intake_available_at=food_intake_available_at,
+            water_intake_available_at=water_intake_available_at,
             affection=affection,
             friendship=friendship,
             friendship_day=friendship_day,
@@ -206,7 +216,7 @@ class PetState:
 
     @property
     def needs(self) -> NeedLevels:
-        """Detached six-need read; mood and relationship remain separate."""
+        """Detached seven-need read; mood and relationship remain separate."""
         return NeedLevels(
             self.satiety,
             self.energy,
@@ -214,6 +224,7 @@ class PetState:
             self.social,
             self.affection,
             self.hygiene,
+            self.hydration,
         )
 
     @property
@@ -235,6 +246,27 @@ class PetState:
     @property
     def hygiene(self) -> float:
         return self._values.hygiene
+
+    @property
+    def hydration(self) -> float:
+        return self._values.hydration
+
+    @property
+    def hydration_since(self) -> float | None:
+        return self._values.hydration_since
+
+    @property
+    def food_intake_available_at(self) -> float:
+        return self._values.food_intake_available_at
+
+    @property
+    def water_intake_available_at(self) -> float:
+        return self._values.water_intake_available_at
+
+    def introduce_hydration(self, now: float) -> None:
+        """Start a migrated need now, without attributing legacy neglect."""
+        if self.hydration_since is None:
+            self._change(hydration=75.0, hydration_since=now)
 
     @property
     def affection(self) -> float:
@@ -329,6 +361,7 @@ class PetState:
             social=values.social,
             affection=values.affection,
             hygiene=values.hygiene,
+            hydration=values.hydration,
         )
 
     def update_daily_routine(
@@ -350,13 +383,17 @@ class PetState:
             allow_bedtime=allow_bedtime,
             allow_nap=allow_nap,
             interrupt_nap=interrupt_nap,
-            effort=effort, sleep_context=sleep_context, automatic=automatic,
+            effort=effort,
+            sleep_context=sleep_context,
+            automatic=automatic,
         )
         self._change(
-            sleeping=transition.sleeping, sleep_origin=transition.sleep_origin,
+            sleeping=transition.sleeping,
+            sleep_origin=transition.sleep_origin,
             nap_until=transition.nap_until,
             auto_sleep_night=transition.auto_sleep_night,
-            auto_nap_day=transition.auto_nap_day, sleep_episode=transition.episode,
+            auto_nap_day=transition.auto_nap_day,
+            sleep_episode=transition.episode,
         )
 
     def _advance_progression(
@@ -369,10 +406,15 @@ class PetState:
     ) -> None:
         """Commit the pure policy's immutable result as one aggregate update."""
         progress = calculate_pet_progression(
-            self, end_elapsed, effort, food_activity=food_activity,
+            self,
+            end_elapsed,
+            effort,
+            food_activity=food_activity,
             observed=observed,
             relationship=FriendshipProgress(
-                self.friendship, self.friendship_history, self.lived_seconds,
+                self.friendship,
+                self.friendship_history,
+                self.lived_seconds,
             ),
         )
         assert progress.relationship is not None
@@ -387,6 +429,7 @@ class PetState:
             social=needs.social,
             affection=needs.affection,
             hygiene=needs.hygiene,
+            hydration=needs.hydration,
             food=progress.food,
             fun=needs.fun,
             moodlets=progress.moodlets,
@@ -410,58 +453,106 @@ class PetState:
     def evaluate_wishes(self, context: WishContext, *, rng: random.Random) -> None:
         """Replenish current live desires; time reconstruction never calls this."""
         evidence = self.moodlets.care_evidence
-        last_play = (next((e for e in reversed(evidence.experiences)
-                           if e.activity == CareActivity.PLAY), None)
-                     if evidence else None)
-        self._change(wishes=replenish_wishes(
-            self.wishes, elapsed=self.lived_seconds, sleeping=self.sleeping,
-            needs=self.needs,
-            context=replace(context, recent_play=last_play),
-            definitions=WISH_CATALOG.definitions, rng=rng,
-        ))
+        last_play = (
+            next(
+                (
+                    e
+                    for e in reversed(evidence.experiences)
+                    if e.activity == CareActivity.PLAY
+                ),
+                None,
+            )
+            if evidence
+            else None
+        )
+        self._change(
+            wishes=replenish_wishes(
+                self.wishes,
+                elapsed=self.lived_seconds,
+                sleeping=self.sleeping,
+                needs=self.needs,
+                context=replace(context, recent_play=last_play),
+                definitions=WISH_CATALOG.definitions,
+                rng=rng,
+            )
+        )
 
     def note_wish_expression(self, instance_id: int) -> None:
         """Record actual presentation without granting care or relationship credit."""
-        self._change(wishes=acknowledge_wish_expression(
-            self.wishes, instance_id, elapsed=self.lived_seconds,
-        ))
+        self._change(
+            wishes=acknowledge_wish_expression(
+                self.wishes,
+                instance_id,
+                elapsed=self.lived_seconds,
+            )
+        )
 
     def set_wish_pinned(self, instance_id: int, pinned: bool) -> None:
         """Protect an existing wish; no care, speech or gameplay event is implied."""
-        self._change(wishes=set_wish_pinned(
-            self.wishes, instance_id, pinned, elapsed=self.lived_seconds,
-        ))
+        self._change(
+            wishes=set_wish_pinned(
+                self.wishes,
+                instance_id,
+                pinned,
+                elapsed=self.lived_seconds,
+            )
+        )
 
     def dismiss_wish(self, instance_id: int) -> None:
         """Retire a wish neutrally without erasing any existing impression."""
-        self._change(wishes=dismiss_wish(
-            self.wishes, instance_id, elapsed=self.lived_seconds,
-        ))
+        self._change(
+            wishes=dismiss_wish(
+                self.wishes,
+                instance_id,
+                elapsed=self.lived_seconds,
+            )
+        )
 
     def _apply_wish_resolution(
-        self, resolution: WishResolution, *, personal: bool,
+        self,
+        resolution: WishResolution,
+        *,
+        personal: bool,
     ) -> None:
         """Commit retirement and its lasting impression without an instant bonus."""
-        if (resolution.cause is not None and resolution.cause.wish is not None
-                and WISH_CATALOG.definitions[
-                    WishId(resolution.cause.wish.definition_id)
-                ].area == WishArea.FOOD):
-            resolution = replace(resolution, state=account_food_wish(
-                resolution.state, resolution.cause.wish.instance_id,
-            ))
+        if (
+            resolution.cause is not None
+            and resolution.cause.wish is not None
+            and WISH_CATALOG.definitions[
+                WishId(resolution.cause.wish.definition_id)
+            ].area
+            == WishArea.FOOD
+        ):
+            resolution = replace(
+                resolution,
+                state=account_food_wish(
+                    resolution.state,
+                    resolution.cause.wish.instance_id,
+                ),
+            )
         if resolution.fulfilled is None:
             moodlets = self.moodlets
-            if (resolution.cause is not None
-                    and resolution.cause.kind == MoodletCauseKind.WISH_FAILED):
-                food_failed = (resolution.cause.wish is not None
-                               and resolution.cause.wish.definition_id
-                               == WishId.AVOID_FOOD.value)
-                cause = (replace(resolution.cause, attribution=MoodletAttribution.USER)
-                         if food_failed else resolution.cause)
+            if (
+                resolution.cause is not None
+                and resolution.cause.kind == MoodletCauseKind.WISH_FAILED
+            ):
+                food_failed = (
+                    resolution.cause.wish is not None
+                    and resolution.cause.wish.definition_id == WishId.AVOID_FOOD.value
+                )
+                cause = (
+                    replace(resolution.cause, attribution=MoodletAttribution.USER)
+                    if food_failed
+                    else resolution.cause
+                )
                 moodlets = reinforce_moodlet(
-                    moodlets, MoodletId.FOOD_WISH_DISREGARDED if food_failed
-                    else MoodletId.DISAPPOINTED, elapsed=self.lived_seconds,
-                    definitions=MOODLET_CATALOG.definitions, cause=cause,
+                    moodlets,
+                    MoodletId.FOOD_WISH_DISREGARDED
+                    if food_failed
+                    else MoodletId.DISAPPOINTED,
+                    elapsed=self.lived_seconds,
+                    definitions=MOODLET_CATALOG.definitions,
+                    cause=cause,
                     attribution=cause.attribution,
                 )
             self._change(wishes=resolution.state, moodlets=moodlets)
@@ -469,66 +560,113 @@ class PetState:
                 self._change(moodlets=record_wish_experience(self.moodlets, resolution))
             return
         definition = resolution.fulfilled
-        attribution = (MoodletAttribution.USER if personal
-                       else MoodletAttribution.AUTONOMOUS)
+        attribution = (
+            MoodletAttribution.USER if personal else MoodletAttribution.AUTONOMOUS
+        )
         moodlets = reinforce_moodlet(
-            self.moodlets, definition.fulfillment_moodlet, elapsed=self.lived_seconds,
-            definitions=MOODLET_CATALOG.definitions, level=definition.fulfillment_level,
+            self.moodlets,
+            definition.fulfillment_moodlet,
+            elapsed=self.lived_seconds,
+            definitions=MOODLET_CATALOG.definitions,
+            level=definition.fulfillment_level,
             attribution=attribution,
-            cause=(replace(resolution.cause, attribution=attribution)
-                   if resolution.cause is not None else None),
+            cause=(
+                replace(resolution.cause, attribution=attribution)
+                if resolution.cause is not None
+                else None
+            ),
         )
         self._change(wishes=resolution.state, moodlets=moodlets)
         if personal and resolution.cause is not None:
             self._change(moodlets=record_wish_experience(self.moodlets, resolution))
 
     def complete_social_experience(
-        self, completion: SocialCompletion, *, arrangement_ready: bool = False,
+        self,
+        completion: SocialCompletion,
+        *,
+        arrangement_ready: bool = False,
     ) -> None:
-        if (completion.started_at is not None
-                and completion.started_at > self.lived_seconds):
+        if (
+            completion.started_at is not None
+            and completion.started_at > self.lived_seconds
+        ):
             return
         before = self.moodlets
-        receipt = (f"social:{completion.sequence_id}"
-                   if completion.sequence_id is not None else None)
-        if receipt is not None and not self._record_care_experience(CareExperience(
-            receipt, self.lived_seconds, CareActivity.SOCIAL, MoodletOutcome.COMPLETED,
-            WishArea.SOCIAL, WishTargetKind.SOCIAL, completion.category,
-            pleasant=True,
-        )):
+        receipt = (
+            f"social:{completion.sequence_id}"
+            if completion.sequence_id is not None
+            else None
+        )
+        if receipt is not None and not self._record_care_experience(
+            CareExperience(
+                receipt,
+                self.lived_seconds,
+                CareActivity.SOCIAL,
+                MoodletOutcome.COMPLETED,
+                WishArea.SOCIAL,
+                WishTargetKind.SOCIAL,
+                completion.category,
+                pleasant=True,
+            )
+        ):
             return
-        self.experience_interaction(HelpfulInteraction(
-            completion.kind, arrangement_ready,
-        ))
+        self.experience_interaction(
+            HelpfulInteraction(
+                completion.kind,
+                arrangement_ready,
+            )
+        )
         if completion.wish_instance_id is not None:
-            self._apply_wish_resolution(fulfill_activity_wish(
-                self.wishes, WishArea.SOCIAL, completion.category,
-                elapsed=self.lived_seconds, definitions=WISH_CATALOG.definitions,
-                instance_id=completion.wish_instance_id, event_id=receipt,
-                started_at=completion.started_at,
-                social_content=completion.content,
-            ), personal=True)
+            self._apply_wish_resolution(
+                fulfill_activity_wish(
+                    self.wishes,
+                    WishArea.SOCIAL,
+                    completion.category,
+                    elapsed=self.lived_seconds,
+                    definitions=WISH_CATALOG.definitions,
+                    instance_id=completion.wish_instance_id,
+                    event_id=receipt,
+                    started_at=completion.started_at,
+                    social_content=completion.content,
+                ),
+                personal=True,
+            )
         if receipt is not None:
             evidence = self.moodlets.care_evidence
             assert evidence is not None
-            event = next(e for e in evidence.experiences
-                         if e.receipt_id == receipt)
-            self._change(moodlets=award_everyday_experience(
-                before, self.moodlets, event, social_content=completion.content,
-            ))
+            event = next(e for e in evidence.experiences if e.receipt_id == receipt)
+            self._change(
+                moodlets=award_everyday_experience(
+                    before,
+                    self.moodlets,
+                    event,
+                    social_content=completion.content,
+                )
+            )
 
     def record_completed_game_round(
-        self, *, game_id: str, round_id: str, outcome: GameResult,
+        self,
+        *,
+        game_id: str,
+        round_id: str,
+        outcome: GameResult,
     ) -> bool:
         """Retain one actual round fact for wish eligibility, even without a wish.
 
         This is not a session score, positive encounter or emotional reward.
         Later care qualification enriches the same owned evidence store.
         """
-        return self._record_care_experience(CareExperience(
-            f"play:{game_id}:{round_id}", self.lived_seconds, CareActivity.PLAY,
-            MoodletOutcome(outcome), WishArea.GAMES, WishTargetKind.GAME, game_id,
-        ))
+        return self._record_care_experience(
+            CareExperience(
+                f"play:{game_id}:{round_id}",
+                self.lived_seconds,
+                CareActivity.PLAY,
+                MoodletOutcome(outcome),
+                WishArea.GAMES,
+                WishTargetKind.GAME,
+                game_id,
+            )
+        )
 
     def _record_care_experience(self, event: CareExperience) -> bool:
         """Use the existing bounded evidence store for unique actual completions."""
@@ -537,58 +675,106 @@ class PetState:
         return recorded
 
     def finish_game_round_experience(
-        self, *, game_id: str, round_id: str,
+        self,
+        *,
+        game_id: str,
+        round_id: str,
         game_details: GameResultDetails | None = None,
     ) -> None:
-        self._change(moodlets=award_comeback(
-            self.moodlets, f"play:{game_id}:{round_id}",
-            game_details=game_details,
-        ))
+        self._change(
+            moodlets=award_comeback(
+                self.moodlets,
+                f"play:{game_id}:{round_id}",
+                game_details=game_details,
+            )
+        )
 
     def complete_play_session(
-        self, *, game_id: str, session_id: str, round_id: str,
+        self,
+        *,
+        game_id: str,
+        session_id: str,
+        round_id: str,
         game_details: GameResultDetails | None = None,
     ) -> None:
-        self._change(moodlets=complete_play_session(
-            self.moodlets, game_id=game_id, session_id=session_id,
-            last_receipt=f"play:{game_id}:{round_id}", elapsed=self.lived_seconds,
-            game_details=game_details,
-        ))
+        self._change(
+            moodlets=complete_play_session(
+                self.moodlets,
+                game_id=game_id,
+                session_id=session_id,
+                last_receipt=f"play:{game_id}:{round_id}",
+                elapsed=self.lived_seconds,
+                game_details=game_details,
+            )
+        )
 
     def complete_wish_round(
-        self, instance_id: int, *, game_id: str, session_id: str, round_id: str,
-        started_at: float, outcome: GameResult,
+        self,
+        instance_id: int,
+        *,
+        game_id: str,
+        session_id: str,
+        round_id: str,
+        started_at: float,
+        outcome: GameResult,
         game_details: GameResultDetails | None = None,
     ) -> None:
-        self._apply_wish_resolution(progress_game_wish(
-            self.wishes, instance_id, game_id=game_id, session_id=session_id,
-            round_id=round_id, started_at=started_at, elapsed=self.lived_seconds,
-            outcome=outcome, definitions=WISH_CATALOG.definitions,
-            game_details=game_details,
-        ), personal=True)
+        self._apply_wish_resolution(
+            progress_game_wish(
+                self.wishes,
+                instance_id,
+                game_id=game_id,
+                session_id=session_id,
+                round_id=round_id,
+                started_at=started_at,
+                elapsed=self.lived_seconds,
+                outcome=outcome,
+                definitions=WISH_CATALOG.definitions,
+                game_details=game_details,
+            ),
+            personal=True,
+        )
 
     def begin_food_handover(self, handover_id: str, *, object_id: str) -> None:
         """Application confirmed custody; capture context without inferring identity."""
-        self._change(wishes=begin_food_handover(
-            self.wishes, handover_id=handover_id, object_id=object_id,
-            elapsed=self.lived_seconds, definitions=WISH_CATALOG.definitions,
-        ))
+        self._change(
+            wishes=begin_food_handover(
+                self.wishes,
+                handover_id=handover_id,
+                object_id=object_id,
+                elapsed=self.lived_seconds,
+                definitions=WISH_CATALOG.definitions,
+            )
+        )
 
     def recognize_food_handover(self, handover_id: str, food_id: str) -> None:
         """Actual identification settles the original gift, independently of eating."""
-        self._apply_wish_resolution(recognize_food_handover(
-            self.wishes, handover_id=handover_id, food_id=food_id,
-            elapsed=self.lived_seconds, definitions=WISH_CATALOG.definitions,
-        ), personal=True)
+        self._apply_wish_resolution(
+            recognize_food_handover(
+                self.wishes,
+                handover_id=handover_id,
+                food_id=food_id,
+                elapsed=self.lived_seconds,
+                definitions=WISH_CATALOG.definitions,
+            ),
+            personal=True,
+        )
 
     def withdraw_food_handovers(self, object_ids: frozenset[str]) -> None:
         self._change(wishes=withdraw_food_handovers(self.wishes, object_ids))
 
     def release_food_handovers(self, object_ids: frozenset[str]) -> None:
         """Consumed/permanently removed objects no longer need technical markers."""
-        self._change(wishes=replace(self.wishes, food_handovers=tuple(
-            r for r in self.wishes.food_handovers if r.object_id not in object_ids
-        )))
+        self._change(
+            wishes=replace(
+                self.wishes,
+                food_handovers=tuple(
+                    r
+                    for r in self.wishes.food_handovers
+                    if r.object_id not in object_ids
+                ),
+            )
+        )
 
     def record_game_experience(
         self,
@@ -601,7 +787,9 @@ class PetState:
     ) -> float:
         """Commit one finished minigame, retaining no session statistics."""
         reward = calculate_game_session_fun(
-            experience, self.fun, previous_units=previous_units,
+            experience,
+            self.fun,
+            previous_units=previous_units,
             awarded_fun=awarded_fun,
         )
         if experience.completed_units == previous_units:
@@ -613,11 +801,89 @@ class PetState:
             social=clamp_need_value(self.social + reward.social_gain, 0.0),
         )
         self._record_accepted_contact("play", now)
-        if previous_units < BALANCE.integer(
-            "friendship", "minimum_play_rounds",
-        ) <= experience.completed_units:
+        if (
+            previous_units
+            < BALANCE.integer(
+                "friendship",
+                "minimum_play_rounds",
+            )
+            <= experience.completed_units
+        ):
             self.experience_interaction(HelpfulInteraction("play", arrangement_ready))
         return self.fun - before
+
+    def record_physical_play(
+        self,
+        activity: str,
+        receipt: str,
+        *,
+        joint: bool,
+        previous_units: int,
+        awarded_fun: float,
+    ) -> float:
+        """Settle a real physical unit without pretending it is a board game."""
+        if activity not in ("mouse_play", "scratch_post"):
+            raise ValueError("Unknown physical activity")
+        if joint and not self._record_care_experience(
+            CareExperience(
+                receipt,
+                self.lived_seconds,
+                CareActivity.PLAY,
+                MoodletOutcome.COMPLETED,
+                WishArea.PHYSICAL_PLAY,
+                WishTargetKind.CARE,
+                activity,
+                pleasant=True,
+            )
+        ):
+            return 0.0
+        from .fun import completed_unit_reward_fraction
+
+        fraction = completed_unit_reward_fraction(
+            previous_units + 1
+        ) - completed_unit_reward_fraction(previous_units)
+        taper = (
+            BALANCE.number("fun", "reward_fraction_at_full_fun")
+            if self.fun >= BALANCE.number("fun", "high_fun_threshold")
+            else 1
+        )
+        gain = min(
+            100 - self.fun,
+            max(
+                0.0, BALANCE.number("fun", "maximum_fun_gain_per_session") - awarded_fun
+            ),
+            BALANCE.number("stations", "play_fun_gain") * fraction * taper,
+        )
+        self._change(
+            fun=clamp_need_value(self.fun + gain),
+            energy=clamp_need_value(
+                self.energy - BALANCE.number("stations", "play_energy_cost")
+            ),
+            social=clamp_need_value(
+                self.social
+                + (BALANCE.number("stations", "play_joint_social_gain") if joint else 0)
+            ),
+        )
+        if joint:
+            if (
+                previous_units
+                < BALANCE.integer("friendship", "minimum_play_rounds")
+                <= previous_units + 1
+            ):
+                self.experience_interaction(HelpfulInteraction("play", True))
+            self._record_accepted_contact("play", self.updated_at)
+            self._apply_wish_resolution(
+                fulfill_activity_wish(
+                    self.wishes,
+                    WishArea.PHYSICAL_PLAY,
+                    activity,
+                    elapsed=self.lived_seconds,
+                    definitions=WISH_CATALOG.definitions,
+                    event_id=receipt,
+                ),
+                personal=True,
+            )
+        return gain
 
     def advance(
         self,
@@ -646,33 +912,49 @@ class PetState:
         if steps is None:
             return
         observation = sleep_context or SleepContext.permissions(
-            allow_bedtime, allow_nap, interrupt_nap,
+            allow_bedtime,
+            allow_nap,
+            interrupt_nap,
         )
         for step in steps:
             if not observed:
                 step = replace(step, observed=False)
             self._apply_time_step(
-                step, auto_routine=auto_routine,
-                sleep_context=(observation.earlier(max(0, now - step.wall_end))
-                               if step.observed else observation.unobserved()),
+                step,
+                auto_routine=auto_routine,
+                sleep_context=(
+                    observation.earlier(max(0, now - step.wall_end))
+                    if step.observed
+                    else observation.unobserved()
+                ),
             )
         self.finish_time_advance(
-            now, lived_seconds=steps.elapsed_end, auto_routine=auto_routine,
+            now,
+            lived_seconds=steps.elapsed_end,
+            auto_routine=auto_routine,
             sleep_context=observation,
         )
 
     def advance_time_step(
-        self, step: SimulationStep, *, auto_routine: bool,
+        self,
+        step: SimulationStep,
+        *,
+        auto_routine: bool,
         sleep_context: SleepContext,
     ) -> None:
         """Expose the completed boundary for application-owned resource effects."""
         self._apply_time_step(
-            step, auto_routine=auto_routine, sleep_context=sleep_context,
+            step,
+            auto_routine=auto_routine,
+            sleep_context=sleep_context,
         )
         self._update_sleep_endpoint(step.wall_end, auto_routine, sleep_context)
 
     def _apply_time_step(
-        self, step: SimulationStep, *, auto_routine: bool,
+        self,
+        step: SimulationStep,
+        *,
+        auto_routine: bool,
         sleep_context: SleepContext,
     ) -> None:
         """Apply one planned interval without planning or initializing history."""
@@ -680,24 +962,35 @@ class PetState:
             raise ValueError("Time step does not start at the pet checkpoint")
         if step.context is not None:
             self.update_daily_routine(
-                step.context, automatic=auto_routine,
+                step.context,
+                automatic=auto_routine,
                 sleep_context=sleep_context.earlier(step.seconds),
             )
-        self._advance_progression(step.elapsed_end, step.effort, step.food_activity,
-                                  observed=step.observed)
+        self._advance_progression(
+            step.elapsed_end, step.effort, step.food_activity, observed=step.observed
+        )
         self._change(updated_at=step.wall_end)
 
     def _update_sleep_endpoint(
-        self, now: float, automatic: bool, context: SleepContext,
+        self,
+        now: float,
+        automatic: bool,
+        context: SleepContext,
     ) -> None:
         self._roll_meals(context_at(now))
         if automatic or self.sleep_episode.kind or self.sleeping:
             self.update_daily_routine(
-                context_at(now), automatic=automatic, sleep_context=context,
+                context_at(now),
+                automatic=automatic,
+                sleep_context=context,
             )
 
     def finish_time_advance(
-        self, now: float, *, lived_seconds: float, auto_routine: bool,
+        self,
+        now: float,
+        *,
+        lived_seconds: float,
+        auto_routine: bool,
         sleep_context: SleepContext,
     ) -> None:
         """Verify the shared endpoint before finalizing calendar/legacy metadata."""
@@ -707,21 +1000,28 @@ class PetState:
         self._change(
             updated_at=now,
             wishes=expire_wishes(self.wishes, elapsed=lived_seconds),
-            relationship=begin_continuous_friendship(self.friendship_history,
-                                                      lived_seconds),
+            relationship=begin_continuous_friendship(
+                self.friendship_history, lived_seconds
+            ),
         )
 
     def experience_cursor(self, event: CursorExperience) -> None:
         """Record qualified impressions at the already-advanced lifecycle endpoint."""
-        self._change(moodlets=apply_cursor_experience(
-            self.moodlets, event, elapsed=self.lived_seconds,
-            definitions=MOODLET_CATALOG.definitions,
-        ))
+        self._change(
+            moodlets=apply_cursor_experience(
+                self.moodlets,
+                event,
+                elapsed=self.lived_seconds,
+                definitions=MOODLET_CATALOG.definitions,
+            )
+        )
 
     def experience_interaction(self, event: InteractionEvent) -> bool:
         """Commit a perceived fact; continuing emotions never repeat direct loss."""
         effects = apply_interaction_event(
-            self.moodlets, event, elapsed=self.lived_seconds,
+            self.moodlets,
+            event,
+            elapsed=self.lived_seconds,
             definitions=MOODLET_CATALOG.definitions,
         )
         self._commit_interaction(effects)
@@ -731,10 +1031,13 @@ class PetState:
         changes: dict[str, Any] = {"moodlets": effects.moodlets}
         if effects.penalty_kind:
             friendship = apply_negative_event(
-                self, effects.penalty_kind, effects.penalty_points,
+                self,
+                effects.penalty_kind,
+                effects.penalty_points,
             )
-            changes.update(friendship=friendship.points,
-                           relationship=friendship.history)
+            changes.update(
+                friendship=friendship.points, relationship=friendship.history
+            )
         self._change(**changes)
 
     def apply_object_withholding(self, loss: float) -> float:
@@ -775,66 +1078,111 @@ class PetState:
             if action == "sleep":
                 decision = calculate_manual_sleep_transition(
                     sleeping=not transition.sleeping,
-                    elapsed=self.lived_seconds, wall=stamp,
+                    elapsed=self.lived_seconds,
+                    wall=stamp,
                     context=sleep_context or SleepContext(),
                 )
                 self._change(sleeping=decision.sleeping, sleep_episode=decision.episode)
             elif was_sleeping or self.sleep_episode.kind:
-                self._change(sleep_episode=SleepEpisode(
-                    protect_until=self.lived_seconds + BALANCE.number(
-                        "sleep", "manual_protection_seconds",
-                    ),
-                ))
+                self._change(
+                    sleep_episode=SleepEpisode(
+                        protect_until=self.lived_seconds
+                        + BALANCE.number(
+                            "sleep",
+                            "manual_protection_seconds",
+                        ),
+                    )
+                )
         return result
 
     def begin_sleep_care(self, *, search: bool) -> None:
         """Enter one bounded awake break without resetting the sleep episode."""
-        self._change(sleeping=False, sleep_origin="", sleep_episode=replace(
-            self.sleep_episode, care_break=True,
-            search_until=self.lived_seconds + BALANCE.number("sleep", "search_seconds")
-            if search else self.lived_seconds,
-        ))
+        self._change(
+            sleeping=False,
+            sleep_origin="",
+            sleep_episode=replace(
+                self.sleep_episode,
+                care_break=True,
+                search_until=self.lived_seconds
+                + BALANCE.number("sleep", "search_seconds")
+                if search
+                else self.lived_seconds,
+            ),
+        )
 
     def note_sleep_intake(self) -> None:
         if self.sleep_episode.care_break:
-            self._change(sleep_episode=replace(
-                self.sleep_episode, intake_until=self.lived_seconds + BALANCE.number(
-                    "sleep", "portion_seconds",
-                ),
-            ))
+            self._change(
+                sleep_episode=replace(
+                    self.sleep_episode,
+                    intake_until=self.lived_seconds
+                    + BALANCE.number(
+                        "sleep",
+                        "portion_seconds",
+                    ),
+                )
+            )
 
     def end_sleep_care(
-        self, *, failed: bool, sources: tuple[str, ...] = (),
+        self,
+        *,
+        failed: bool,
+        sources: tuple[str, ...] = (),
     ) -> None:
-        self._change(sleeping=True, sleep_episode=replace(
-            self.sleep_episode, care_break=False, search_until=0, intake_until=0,
-            food_failed=failed, failed_food_sources=sources if failed else (),
-        ))
+        self._change(
+            sleeping=True,
+            sleep_episode=replace(
+                self.sleep_episode,
+                care_break=False,
+                search_until=0,
+                intake_until=0,
+                food_failed=failed,
+                failed_food_sources=sources if failed else (),
+            ),
+        )
 
     def consume_item(
-        self, item_id: str, origin: ConsumptionOrigin, *, now: float,
+        self,
+        item_id: str,
+        origin: ConsumptionOrigin,
+        *,
+        now: float,
         object_id: str | None = None,
     ) -> CareResult | None:
         """Use canonical nutrition; autonomous intake is not human attention."""
         if self.sleeping:
             return None
-        action = "energy_drink" if item_id == "energy_drink" else "feed"
+        action = (
+            "energy_drink"
+            if item_id == "energy_drink"
+            else "water"
+            if item_id == "water"
+            else "feed"
+        )
         transition = plan_care_action(
-            self, action, now=now,
-            food_id=None if action == "energy_drink" else item_id,
+            self,
+            action,
+            now=now,
+            food_id=item_id if action == "feed" else None,
             food_permission=food_wish_permission(
-                self.wishes, item_id, elapsed=self.lived_seconds,
-                definitions=WISH_CATALOG.definitions, object_id=object_id,
+                self.wishes,
+                item_id,
+                elapsed=self.lived_seconds,
+                definitions=WISH_CATALOG.definitions,
+                object_id=object_id,
                 personal=origin == ConsumptionOrigin.HANDOVER,
             ),
         )
         if origin == ConsumptionOrigin.AUTONOMOUS:
             transition = replace(
-                transition, contact_action=None,
+                transition,
+                contact_action=None,
                 needs=replace(transition.needs, social=self.social),
             )
         return self._apply_care_transition(
-            transition, now, personal=origin == ConsumptionOrigin.HANDOVER,
+            transition,
+            now,
+            personal=origin == ConsumptionOrigin.HANDOVER,
             object_id=object_id,
         )
 
@@ -846,8 +1194,22 @@ class PetState:
         """Restore owned values without replacing this live PetState identity."""
         self._values = checkpoint
 
+    def begin_cat_nap(self) -> None:
+        """Spatial owner has confirmed a safe rest contact."""
+        if not self.sleeping:
+            from .sleep import SleepEpisode, sleep_setting
+
+            self._change(sleeping=True, sleep_episode=SleepEpisode(
+                "nap", self.lived_seconds, 0,
+                self.updated_at + sleep_setting("nap_seconds"),
+            ))
+
     def prepare_item_consumption(
-        self, item_id: str, origin: ConsumptionOrigin, *, now: float,
+        self,
+        item_id: str,
+        origin: ConsumptionOrigin,
+        *,
+        now: float,
         object_id: str | None = None,
     ) -> PreparedItemConsumption | None:
         """Plan a complete consumption transition without mutating this pet."""
@@ -863,9 +1225,13 @@ class PetState:
 
     def anchor_live_session(self, now: float) -> None:
         """Rebase wall time without resetting the durable elapsed axis."""
-        self._change(updated_at=now, relationship=begin_continuous_friendship(
-            self.friendship_history, self.lived_seconds,
-        ))
+        self._change(
+            updated_at=now,
+            relationship=begin_continuous_friendship(
+                self.friendship_history,
+                self.lived_seconds,
+            ),
+        )
 
     def _apply_care_transition(
         self,
@@ -881,7 +1247,8 @@ class PetState:
             return transition.result
         self._set_needs(transition.needs)
         self._change(
-            sleeping=transition.sleeping, sleep_origin=transition.sleep_origin,
+            sleeping=transition.sleeping,
+            sleep_origin=transition.sleep_origin,
             nap_until=transition.nap_until,
             auto_sleep_night=transition.auto_sleep_night,
         )
@@ -918,54 +1285,105 @@ class PetState:
                         pleasant=True,
                     )
                 )
+        if transition.result.effect == CareEffect.WATER_CONSUMED:
+            self._change(
+                water_intake_available_at=self.lived_seconds
+                + BALANCE.number("stations", "intake_cooldown_seconds")
+            )
+            self._apply_wish_resolution(
+                fulfill_activity_wish(
+                    self.wishes,
+                    WishArea.WATER,
+                    "water",
+                    elapsed=self.lived_seconds,
+                    definitions=WISH_CATALOG.definitions,
+                    object_id=object_id,
+                ),
+                personal=personal,
+            )
         if transition.result.food_consumed:
+            self._change(
+                food_intake_available_at=self.lived_seconds
+                + BALANCE.number("stations", "intake_cooldown_seconds")
+            )
             assert transition.result.food_id is not None
-            self.experience_interaction(FoodConsumed(
-                transition.result.food_id, personal,
-            ))
+            self.experience_interaction(
+                FoodConsumed(
+                    transition.result.food_id,
+                    personal,
+                )
+            )
             if DEFAULT_CATALOG.foods[transition.result.food_id].category == "meal":
                 self.experience_interaction(HelpfulInteraction("meal"))
             if transition.wish_instance_id is not None:
-                self._apply_wish_resolution(fulfill_activity_wish(
-                    self.wishes, WishArea.FOOD, transition.result.food_id,
-                    elapsed=self.lived_seconds, definitions=WISH_CATALOG.definitions,
-                    object_id=object_id, instance_id=transition.wish_instance_id,
-                ), personal=personal)
+                self._apply_wish_resolution(
+                    fulfill_activity_wish(
+                        self.wishes,
+                        WishArea.FOOD,
+                        transition.result.food_id,
+                        elapsed=self.lived_seconds,
+                        definitions=WISH_CATALOG.definitions,
+                        object_id=object_id,
+                        instance_id=transition.wish_instance_id,
+                    ),
+                    personal=personal,
+                )
             if personal:
-                self._change(moodlets=record_personal_food(
-                    self.moodlets, food_id=transition.result.food_id,
-                    elapsed=self.lived_seconds, object_id=object_id,
-                    wish_instance_id=transition.wish_instance_id,
-                    repetitive=transition.result.effect == CareEffect.FOOD_REPEAT,
-                ))
+                self._change(
+                    moodlets=record_personal_food(
+                        self.moodlets,
+                        food_id=transition.result.food_id,
+                        elapsed=self.lived_seconds,
+                        object_id=object_id,
+                        wish_instance_id=transition.wish_instance_id,
+                        repetitive=transition.result.effect == CareEffect.FOOD_REPEAT,
+                    )
+                )
             if object_id is not None:
                 self.release_food_handovers(frozenset((object_id,)))
         elif transition.result.affection_accepted:
             before = self.moodlets
             self.experience_interaction(HelpfulInteraction("petting"))
             if transition.wish_instance_id is not None:
-                self._apply_wish_resolution(fulfill_activity_wish(
-                    self.wishes, WishArea.AFFECTION, "pet", elapsed=self.lived_seconds,
-                    definitions=WISH_CATALOG.definitions,
-                    instance_id=transition.wish_instance_id,
-                ), personal=personal)
+                self._apply_wish_resolution(
+                    fulfill_activity_wish(
+                        self.wishes,
+                        WishArea.AFFECTION,
+                        "pet",
+                        elapsed=self.lived_seconds,
+                        definitions=WISH_CATALOG.definitions,
+                        instance_id=transition.wish_instance_id,
+                    ),
+                    personal=personal,
+                )
             if personal and transition.result.effect == CareEffect.AFFECTION:
                 if transition.wish_instance_id is not None:
                     receipt = f"wish:{transition.wish_instance_id}:fulfilled"
                 else:
                     moodlets, receipt = allocate_experience_receipt(
-                        self.moodlets, elapsed=self.lived_seconds, prefix="petting",
+                        self.moodlets,
+                        elapsed=self.lived_seconds,
+                        prefix="petting",
                     )
                     self._change(moodlets=moodlets)
                 event = CareExperience(
-                    receipt, self.lived_seconds, CareActivity.PETTING,
-                    MoodletOutcome.COMPLETED, WishArea.AFFECTION,
-                    WishTargetKind.CARE, "pet", pleasant=True,
+                    receipt,
+                    self.lived_seconds,
+                    CareActivity.PETTING,
+                    MoodletOutcome.COMPLETED,
+                    WishArea.AFFECTION,
+                    WishTargetKind.CARE,
+                    "pet",
+                    pleasant=True,
                 )
                 self._record_care_experience(event)
-                self._change(moodlets=award_everyday_experience(
-                    before, self.moodlets, event,
-                ))
+                self._change(
+                    moodlets=award_everyday_experience(
+                        before,
+                        self.moodlets,
+                        event,
+                    )
+                )
         return transition.result
 
     def due_meal(self, context: TimeContext) -> str | None:

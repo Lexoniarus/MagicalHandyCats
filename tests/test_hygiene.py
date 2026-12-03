@@ -49,7 +49,7 @@ class HygienePolicyTests(unittest.TestCase):
         view = snapshot_pet(pet)
         self.assertEqual(pet.hygiene, 75)
         self.assertEqual(view.needs.hygiene, 75)
-        self.assertEqual(len(view.needs.__dataclass_fields__), 6)
+        self.assertEqual(len(view.needs.__dataclass_fields__), 7)
         with self.assertRaises(FrozenInstanceError):
             setattr(view, "hygiene", 0)
         self.assertEqual(pet.hygiene, 75)
@@ -123,7 +123,7 @@ class HygienePolicyTests(unittest.TestCase):
 
     def test_low_hygiene_contributes_to_mood_and_semantic_care_advice(self) -> None:
         clean = calculate_need_mood_target(
-            NeedMoodFactors(100, 100, 100, 100, 100, 100)
+            NeedMoodFactors(100, 100, 100, 100, 100, 100, 100)
         )
         dirty = calculate_need_mood_target(NeedMoodFactors(100, 100, 100, 100, 100, 0))
         self.assertAlmostEqual(clean, 80)
@@ -200,12 +200,15 @@ class HygieneSessionTests(unittest.TestCase):
             rng=random.Random(7),
         )
 
-    def test_grooming_is_durable_and_has_no_invented_animation(self) -> None:
+    def test_grooming_is_durable_and_uses_the_existing_tickle_reaction(self) -> None:
         session = self.open_session()
         reply = session.perform_care("groom")
         self.assertEqual(reply.result.effect, CareEffect.GROOMED)
         self.assertEqual(reply.snapshot.pet.hygiene, 100)
-        self.assertIsNone(reply.animation)
+        self.assertIsNotNone(reply.animation)
+        assert reply.animation is not None
+        self.assertEqual(reply.animation.id, "tickle")
+        self.assertEqual(reply.animation.source, "Cats/Sprites/Tickle.png")
         self.assertTrue(reply.text)
         reopened = self.open_session()
         self.assertEqual(reopened.snapshot().pet.hygiene, 100)
@@ -215,6 +218,12 @@ class HygieneSessionTests(unittest.TestCase):
         self,
     ) -> None:
         session = self.open_session()
+        # Isolate elapsed-time ownership from optional trips and body episodes.
+        # Settings and deadlines are durable so reopening preserves the fixture.
+        session.update_settings(
+            auto_walk=False, auto_routine=False, spontaneous_talk=False,
+        )
+        session._activity.next_rest = session._activity.next_box = 100000
         session.save()
         self.clock.advance(3600)
         reopened = self.open_session()
@@ -248,8 +257,9 @@ class HygieneSessionTests(unittest.TestCase):
 
     def test_forecast_includes_hygiene_without_mutating_the_session(self) -> None:
         session = self.open_session()
+        session.update_settings(auto_routine=False)
         before = session.snapshot()
         messages = session.forecast(hours=24)
         self.assertIn("hygiene", {m.kind for m in messages})
-        self.assertLessEqual(len(messages), 4)
+        self.assertLessEqual(len(messages), 7)
         self.assertEqual(session.snapshot(), before)

@@ -40,6 +40,7 @@ from .object_interaction_state import (
     InteractionEpisode,
     PhaseFeedback,
     PhaseState,
+    PlayingPhase,
     PutDownPhase,
     ReadingPhase,
     SearchPhase,
@@ -108,6 +109,11 @@ class ObjectInteractionCoordinator:
         )
         self.cancel_reading: Callable[[], None] = lambda: None
         self.book_put_down: Callable[[str], None] = lambda _book: None
+        self.play_toy: Callable[[str, Callable[[bool], None]], bool] = (
+            lambda _toy, _done: False
+        )
+        self.cancel_toy: Callable[[], None] = lambda: None
+        self.toy_completed: Callable[[str], None] = lambda _record: None
         self._acknowledge_handover = acknowledge_handover
         self._begin_handover = begin_handover
         self._finish_handover = finish_handover
@@ -459,6 +465,10 @@ class ObjectInteractionCoordinator:
 
     def _consider_use(self) -> None:
         assert self.memory_id is not None
+        if self._episode.kind == "toy":
+            self._memory.mark_assessed(self.memory_id)
+            self._begin_playing()
+            return
         if self._episode.kind == "book":
             self._memory.mark_assessed(self.memory_id)
             self._begin_reading()
@@ -700,6 +710,9 @@ class ObjectInteractionCoordinator:
             self.interrupt(lambda: None)
 
     def interrupt(self, action: Callable[[], None]) -> None:
+        if isinstance(self._phase, PlayingPhase):
+            self._set_phase(CuePhase("handover"))
+            self.cancel_toy()
         if isinstance(self._phase, ReadingPhase):
             self._set_phase(CuePhase("handover"))
             self.cancel_reading()
@@ -1051,6 +1064,9 @@ class ObjectInteractionCoordinator:
             state.feedback.completed = True
 
     def _begin_eating(self) -> None:
+        if self._episode.kind == "toy":
+            self._begin_playing()
+            return
         if self._episode.kind == "book":
             self._begin_reading()
             return
@@ -1088,6 +1104,25 @@ class ObjectInteractionCoordinator:
             if episode.kind == "drink"
             else "object_consuming_food"
         )
+
+    def _begin_playing(self) -> None:
+        token = self.instance_id
+        if token is None:
+            self._finish(False)
+            return
+        episode_id = self._episode.interaction_id
+        self._set_phase(PlayingPhase())
+
+        def finished(complete: bool) -> None:
+            if (isinstance(self._phase, PlayingPhase)
+                    and self._active_episode is not None
+                    and self._episode.interaction_id == episode_id):
+                if complete and self.memory_id is not None:
+                    self.toy_completed(self.memory_id)
+                self._put_down(defer_if_uninterrupted=True)
+
+        if not self.play_toy(token, finished) and isinstance(self._phase, PlayingPhase):
+            self._put_down(defer_if_uninterrupted=True)
 
     def _begin_reading(self) -> None:
         token = self.instance_id

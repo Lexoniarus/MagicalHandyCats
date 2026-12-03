@@ -73,18 +73,27 @@ PERIODS = frozenset({
 })
 
 
-def render_wish_text(wish: ActiveWish) -> str:
+def render_wish_text(
+    wish: ActiveWish, field: Literal["label", "description", "utterance"] = "utterance"
+) -> str:
     """Use the same existing authored wish utterance for both speech contexts."""
     definition = WISH_CATALOG.definitions[wish.definition_id]
-    key = wish_text_key(wish.definition_id, wish.goal_snapshot, "utterance",
-                        target_id=wish.target_id)
+    key = wish_text_key(
+        wish.definition_id, wish.goal_snapshot, field, target_id=wish.target_id
+    )
     values: dict[str, str] = {}
-    if definition.area == WishArea.FOOD:
-        values["target"] = DEFAULT_CATALOG.foods[wish.target_id].display_name
-    elif definition.area == WishArea.GAMES:
-        values["target"] = GERMAN_TEXT.format(f"game.name.{wish.target_id}")
-        if "rounds" in TEXT_FIELDS[key]:
-            values["rounds"] = str(wish.goal_snapshot.required_count)
+    fields = TEXT_FIELDS[key]
+    if "target" in fields:
+        if definition.area == WishArea.FOOD and wish.target_id:
+            values["target"] = DEFAULT_CATALOG.foods[wish.target_id].display_name
+        elif definition.area == WishArea.GAMES and wish.target_id:
+            values["target"] = GERMAN_TEXT.format(f"game.name.{wish.target_id}")
+        elif definition.area == WishArea.GAMES:
+            values["target"] = GERMAN_TEXT.format("vn.wish_any.game")
+        elif definition.area == WishArea.SOCIAL:
+            values["target"] = GERMAN_TEXT.format("vn.wish_any.social")
+    if "rounds" in fields:
+        values["rounds"] = str(wish.goal_snapshot.required_count)
     return GERMAN_TEXT.format(key, **values)
 
 
@@ -92,7 +101,7 @@ def _source_excerpt(text: str, maximum: int = 123) -> str:
     """A literal prefix, visibly marked when shortened; never a paraphrase."""
     if len(text) <= maximum:
         return text
-    prefix = text[:maximum - 1]
+    prefix = text[: maximum - 1]
     boundary = prefix.rfind(" ")
     if boundary > 0:
         prefix = prefix[:boundary]
@@ -277,10 +286,13 @@ class Line:
         beats = tuple(Cue.parse(beat) for beat in raw_beats)
         texts = [beat.content for beat in beats if beat.kind == "text"]
         if data["event"] in (
-                "cursor_warning_near_fast", "cursor_play_start", "cursor_play_more",
-                "cursor_play_peak", "cursor_fear_response", "cursor_notice_playful",
-        ) and (
-                len(beats) != 1 or beats[0].kind != "text"):
+            "cursor_warning_near_fast",
+            "cursor_play_start",
+            "cursor_play_more",
+            "cursor_play_peak",
+            "cursor_fear_response",
+            "cursor_notice_playful",
+        ) and (len(beats) != 1 or beats[0].kind != "text"):
             raise ValueError("Cursor feedback requires exactly one text cue")
         presentation = data.get("presentation", "short")
         if presentation not in ("short", "story"):
@@ -294,10 +306,14 @@ class Line:
                 raise ValueError("Invalid dialogue template") from error
             for _, field, spec, conversion in fields:
                 if field is not None and (
-                    field not in (OBJECT_TEXT_FIELDS
-                                  if data["event"].startswith("object_") else
-                                  CONVERSATION_TEXT_FIELDS if data["event"] == "talk"
-                                  else frozenset())
+                    field
+                    not in (
+                        OBJECT_TEXT_FIELDS
+                        if data["event"].startswith("object_")
+                        else CONVERSATION_TEXT_FIELDS
+                        if data["event"] == "talk"
+                        else frozenset()
+                    )
                     or spec
                     or conversion
                 ):
@@ -325,16 +341,21 @@ class Line:
         ):
             raise ValueError("Requested chat requires a grounded conversation topic")
         if data["event"] == "talk":
-            required = {field for text in texts
-                        for _, field, _, _ in Formatter().parse(text) if field}
+            required = {
+                field
+                for text in texts
+                for _, field, _, _ in Formatter().parse(text)
+                if field
+            }
             for condition in conditions:
                 for topic in condition.conversation_topics:
                     available = conversation_fields(topic)
-                    if (topic in ("negative.food_monotony",
-                                  "negative.food_wish_disregarded")
-                            and condition.conversation_targets
-                            and condition.conversation_targets
-                            <= set(DEFAULT_CATALOG.foods)):
+                    if (
+                        topic
+                        in ("negative.food_monotony", "negative.food_wish_disregarded")
+                        and condition.conversation_targets
+                        and condition.conversation_targets <= set(DEFAULT_CATALOG.foods)
+                    ):
                         available |= {"target"}
                     if not required <= available:
                         raise ValueError(
@@ -353,8 +374,13 @@ class Line:
             tuple(FriendshipStage(s) for s in data.get("stages", [])),
             presentation,
             present,
-            (enum_value(data["expression"], Expression, context="dialogue expression")
-             if "expression" in data else None),
+            (
+                enum_value(
+                    data["expression"], Expression, context="dialogue expression"
+                )
+                if "expression" in data
+                else None
+            ),
         )
 
     def matches(self, context: DialogueContext) -> bool:
@@ -399,8 +425,9 @@ class Reaction:
     def __post_init__(self) -> None:
         if self.expression is None:
             object.__setattr__(self, "expression", event_expression(self.event))
-        if (type(self.expression_at) is not int
-                or not 0 <= self.expression_at <= len(self.beats)):
+        if type(self.expression_at) is not int or not 0 <= self.expression_at <= len(
+            self.beats
+        ):
             raise ValueError("Expression beat is outside the reaction")
         if self.event == "talk":
             object.__setattr__(self, "beats", conversation_timing(self.beats))
@@ -416,7 +443,9 @@ class Reaction:
 
 def _source_lines(raw: Any) -> tuple[Line, ...]:
     data = object_fields(
-        raw, ("catalogue_version", "language", "lines"), context="dialogues",
+        raw,
+        ("catalogue_version", "language", "lines"),
+        context="dialogues",
     )
     if (
         type(data["catalogue_version"]) is not int
@@ -604,11 +633,18 @@ class DialogueBook:
                             "social.quote_author",
                             author=_source_excerpt(content.author, 120),
                         )
-            beats = tuple(Cue.text(beat.content.format(**values))
-                          if beat.kind == "text" else beat for beat in beats)
+            beats = tuple(
+                Cue.text(beat.content.format(**values)) if beat.kind == "text" else beat
+                for beat in beats
+            )
         return Reaction(
-            line.id, beats, line.animation, event, line.presentation,
+            line.id,
+            beats,
+            line.animation,
+            event,
+            line.presentation,
             expression=speech_expression(event, context, authored=line.expression),
-            expression_at=next((i for i, beat in enumerate(beats)
-                                if beat.kind == "text"), 0),
+            expression_at=next(
+                (i for i, beat in enumerate(beats) if beat.kind == "text"), 0
+            ),
         )

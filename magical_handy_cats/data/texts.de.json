@@ -487,6 +487,20 @@
     "status.needs_grooming": "Die Katze braucht Fellpflege.",
     "need.hygiene": "Hygiene",
     "moodlet.unkempt.label": "Unwohl im Fell",
-    "moodlet.unkempt.description": "Länger fehlende Fellpflege wirkt emotional nach."
+    "moodlet.unkempt.description": "Länger fehlende Fellpflege wirkt emotional nach.",
+    "need.hydration": "Wasser",
+    "status.thirsty": "Die Katze hat Durst.",
+    "care.water": "Die Katze trinkt frisches Wasser.",
+    "care.water_satisfied": "Im Moment hat die Katze keinen Durst.",
+    "care.water_sleeping": "Die Katze schläft gerade.",
+    "care.intake_cooldown": "Die Katze macht noch eine kleine Pause.",
+    "moodlet.thirsty.description": "Das Wasser fehlt schon länger.",
+    "wish.water.label": "Frisches Wasser",
+    "wish.water.description": "Die Katze möchte Wasser trinken.",
+    "wish.water.utterance": "Ein Schluck Wasser wäre jetzt fein.",
+    "wish.physical_play.label": "Gemeinsam spielen",
+    "wish.physical_play.description": "Die Katze möchte mit Maus oder Kratzbaum spielen.",
+    "wish.physical_play.utterance": "Spielst du eine Runde mit mir?",
+    "moodlet.thirsty.label": "Durstig"
   }
 }

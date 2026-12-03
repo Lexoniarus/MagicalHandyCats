@@ -67,6 +67,15 @@ class CareValues(Protocol):
     def hygiene(self) -> float: ...
 
     @property
+    def hydration(self) -> float: ...
+
+    @property
+    def food_intake_available_at(self) -> float: ...
+
+    @property
+    def water_intake_available_at(self) -> float: ...
+
+    @property
     def meals_date(self) -> str: ...
 
     @property
@@ -130,6 +139,7 @@ def plan_care_action(
             state.social,
             state.affection,
             state.hygiene,
+            state.hydration,
         ),
         sleeping=state.sleeping,
         sleep_origin=state.sleep_origin,
@@ -138,6 +148,35 @@ def plan_care_action(
         meals_date=state.meals_date,
         meals_today=tuple(state.meals_today),
     )
+    if action in ("feed", "water") and state.lived_seconds < (
+        state.food_intake_available_at
+        if action == "feed"
+        else state.water_intake_available_at
+    ):
+        return replace(
+            unchanged,
+            result=CareResult(cast(CareAction, action), CareEffect.INTAKE_COOLDOWN),
+        )
+    if action == "water":
+        if state.sleeping:
+            return replace(
+                unchanged, result=CareResult("water", CareEffect.WATER_SLEEPING)
+            )
+        if state.hydration >= BALANCE.number("care", "water_satisfied"):
+            return replace(
+                unchanged, result=CareResult("water", CareEffect.WATER_SATISFIED)
+            )
+        return replace(
+            unchanged,
+            changed=True,
+            result=CareResult("water", CareEffect.WATER_CONSUMED),
+            needs=replace(
+                unchanged.needs,
+                hydration=clamp_need_value(
+                    state.hydration + BALANCE.number("care", "water_gain")
+                ),
+            ),
+        )
     if action == "groom":
         if state.sleeping:
             return replace(
@@ -172,21 +211,32 @@ def plan_care_action(
         )
     if action == "pet":
         wish = assign_activity_wish(
-            state.wishes, WishArea.AFFECTION, "pet", elapsed=state.lived_seconds,
+            state.wishes,
+            WishArea.AFFECTION,
+            "pet",
+            elapsed=state.lived_seconds,
             definitions=WISH_CATALOG.definitions,
         )
         interaction = apply_interaction_event(
-            state.moodlets, PettingAttempted(
-                state.affection, state.friendship_level, wished_for=wish is not None,
+            state.moodlets,
+            PettingAttempted(
+                state.affection,
+                state.friendship_level,
+                wished_for=wish is not None,
             ),
-            elapsed=state.lived_seconds, definitions=MOODLET_CATALOG.definitions,
+            elapsed=state.lived_seconds,
+            definitions=MOODLET_CATALOG.definitions,
         )
-        unchanged = replace(unchanged, interaction=interaction,
-                            wish_instance_id=wish.instance_id if wish else None)
+        unchanged = replace(
+            unchanged,
+            interaction=interaction,
+            wish_instance_id=wish.instance_id if wish else None,
+        )
         if interaction.refused:
             assert interaction.petting_effect is not None
-            return replace(unchanged,
-                           result=CareResult("pet", interaction.petting_effect))
+            return replace(
+                unchanged, result=CareResult("pet", interaction.petting_effect)
+            )
     if action == "sleep":
         sleeping = not state.sleeping
         night_key = state.auto_sleep_night
@@ -287,13 +337,16 @@ def plan_care_action(
     selected_food = food_id if food_id is not None else DEFAULT_FOOD_ID
     profile = FOOD_CATALOG[selected_food]
     permission = food_permission or food_wish_permission(
-        state.wishes, selected_food, elapsed=state.lived_seconds,
+        state.wishes,
+        selected_food,
+        elapsed=state.lived_seconds,
         definitions=WISH_CATALOG.definitions,
     )
     if permission.excluded:
         return replace(unchanged, result=CareResult("feed", CareEffect.FOOD_SATISFIED))
-    intake = eat_food(state.food, state.satiety, selected_food,
-                      requested=permission.requested)
+    intake = eat_food(
+        state.food, state.satiety, selected_food, requested=permission.requested
+    )
     if not intake.accepted:
         return replace(
             unchanged,

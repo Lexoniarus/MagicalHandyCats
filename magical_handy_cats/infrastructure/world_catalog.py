@@ -13,25 +13,44 @@ def build_domain_definitions(foods: FoodCatalog) -> tuple[ObjectDefinition, ...]
     for identity, profile in foods.foods.items():
         if identity != profile.id:
             raise ValueError(f"Inconsistent food identity: {identity}")
-        definitions.append(ObjectDefinition(
-            identity, identity, food_id=identity,
-            interactions=frozenset((ObjectInteraction.EAT,)),
-        ))
+        definitions.append(
+            ObjectDefinition(
+                identity,
+                identity,
+                food_id=identity,
+                interactions=frozenset((ObjectInteraction.EAT,)),
+            )
+        )
     return (
         *definitions,
         ObjectDefinition(
-            "energy_drink", "energy_drink",
+            "toy_mouse",
+            "toy_mouse",
+            interactions=frozenset((ObjectInteraction.PLAY,)),
+            singleton=True,
+        ),
+        ObjectDefinition("cat_box", "cat_box", singleton=True),
+        ObjectDefinition(
+            "water",
+            "water",
             interactions=frozenset((ObjectInteraction.DRINK,)),
         ),
         ObjectDefinition(
-            "horoscope_book", "horoscope_book",
+            "energy_drink",
+            "energy_drink",
+            interactions=frozenset((ObjectInteraction.DRINK,)),
+        ),
+        ObjectDefinition(
+            "horoscope_book",
+            "horoscope_book",
             interactions=frozenset((ObjectInteraction.READ,)),
         ),
     )
 
 
 def build_food_object_definitions(
-    foods: FoodCatalog, items: ItemCatalog,
+    foods: FoodCatalog,
+    items: ItemCatalog,
 ) -> tuple[ObjectDefinition, ...]:
     """Reference existing IDs only; energy drinks need their own future rules."""
     definitions: list[ObjectDefinition] = []
@@ -39,10 +58,14 @@ def build_food_object_definitions(
         visual = items.foods.get(food_id)
         if profile.id != food_id or visual is None or visual.key != food_id:
             raise ValueError(f"Food and visual identities disagree: {food_id}")
-        definitions.append(ObjectDefinition(
-            definition_id=food_id, asset_id=visual.key, food_id=profile.id,
-            interactions=frozenset((ObjectInteraction.EAT,)),
-        ))
+        definitions.append(
+            ObjectDefinition(
+                definition_id=food_id,
+                asset_id=visual.key,
+                food_id=profile.id,
+                interactions=frozenset((ObjectInteraction.EAT,)),
+            )
+        )
     return tuple(definitions)
 
 

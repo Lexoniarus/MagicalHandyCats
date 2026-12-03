@@ -18,6 +18,7 @@ from ...pet.mind.adaptive_models import AdaptiveMemory
 from ...pet.mind.object_knowledge import ObjectMemorySnapshot
 from ...pet.state import PetState
 from ...pet.state_values import PetValues
+from ...pet.station_models import StationSnapshot
 from ...world.contracts import ObjectDefinition, WorldSnapshot
 from .adaptive_rows import read_adaptive, write_adaptive
 from .horoscope_rows import read_horoscope, write_horoscope
@@ -28,6 +29,7 @@ from .room_rows import read_room, write_room
 from .rows import singleton
 from .settings_rows import read_settings, write_settings
 from .social_rows import read_social_history, write_social_history
+from .station_rows import read_stations, write_stations
 from .wish_rows import read_wishes, write_wishes
 from .world_rows import read_world_memory, write_world_memory
 
@@ -43,6 +45,7 @@ def write_session_rows(
     world: WorldSnapshot | None,
     object_memory: ObjectMemorySnapshot | None,
     world_recovery_x: float,
+    stations: StationSnapshot | None = None,
 ) -> None:
     """Time/revision were written by the transaction owner; no mapper commits."""
     validate_book_bindings(horoscope, world)
@@ -56,6 +59,7 @@ def write_session_rows(
     write_adaptive(connection, adaptive)
     write_social_history(connection, social_history)
     write_horoscope(connection, horoscope)
+    write_stations(connection, stations)
 
 
 def read_session_rows(
@@ -95,4 +99,5 @@ def read_session_rows(
         read_social_history(connection),
         revision,
         horoscope=horoscope,
+        stations=read_stations(connection),
     )

@@ -9,6 +9,8 @@ class WishArea(StrEnum):
     GAMES = "games"
     SOCIAL = "social"
     AFFECTION = "affection"
+    WATER = "water"
+    PHYSICAL_PLAY = "physical_play"
 
 
 class WishTargetKind(StrEnum):
@@ -73,6 +75,8 @@ class WishId(StrEnum):
     TWO_PARTS = "twopart"
     FACT = "fact"
     PET = "pet"
+    WATER = "water"
+    PHYSICAL_PLAY = "physical_play"
 
 
 class WishObjective(StrEnum):

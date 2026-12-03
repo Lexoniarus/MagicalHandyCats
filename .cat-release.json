@@ -1,0 +1,9 @@
+{
+  "asset": "mhc-test-37183ed77a2f.zip",
+  "sha256": "e948f459810bf04a745dfda8518cdb7778957699cc35f190a28d75f5afdf0edb",
+  "source_commit": "37183ed77a2faacf759eaedf21825bfa0df4f941",
+  "package_id": "bc038258c196b7baeda51d51955bd30418921a5da9200e3167669ca4e2014f4e",
+  "runtime_inputs": "4b9d3bada83425949d9a3607041b1c173e07bb74c11ad136dddc64946b23741e",
+  "tag": "cat-test-37183ed77a2f",
+  "validation_requested_at": "2026-12-03T12:16:19.513885+00:00"
+}

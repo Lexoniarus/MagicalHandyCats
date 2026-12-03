@@ -2,13 +2,11 @@
 
 ## Current scope
 
-The user has authorized core transfer, derivation, refactoring and cat-specific
-backend adaptation. The repository now contains the derived headless backend and completed
-Shared Room functional composition; see docs/BACKEND_PARITY.md. Hygiene is now
-implemented as the sixth backend need; see docs/HYGIENE.md.
-Preserve that scope: the portrait frontend, item interaction design, timed
-animation playback and PWA publication remain separate work. A later explicit
-request authorizes its stated scope without an extra approval step from this file.
+The user has authorized the complete portrait Cat PWA, backend integration,
+existing-asset admission, clean feature-branch commits, push, PR and GitHub Pages
+mobile preview. No merge to main or further asset generation is required.
+See docs/PWA_DELIVERY.md for the approved distribution boundary. Keep unrelated
+work and private purchased originals untouched.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md),
 [the project plan](docs/PROJECT_PLAN.md),
@@ -59,8 +57,14 @@ and docs/TESTING.md for current implementation and verification boundaries.
 - Personality direction: cheeky and cute. Detailed behavior remains open.
 - Rewrite dialogue and adapt item use and behavior to the cat and available art.
 - Character family: ToffeeCraft Pochi, using native 64 by 64 pixel cat frames.
-  Color variants, detailed behavior, game presentation and audio remain open.
-  Retain core capabilities while these decisions are pending.
+  Keep the selected pink portrait room, original Catroompaid furniture,
+  measured contact poses and CatUI. Do not substitute frontal furniture.
+- The current planning target uses all 19 Pochi clips meaningfully in everyday
+  and play behavior. See docs/CAT_EVERYDAY_AND_TOY_PLAN.md. The user permits
+  existing-art edits for a concrete useful purpose, including cleaning Dead1
+  for a playful flop; no AI asset generation is authorized. Do not count an
+  exported file or token pose as a finished animated behavior. Report any
+  visually unconvincing candidate explicitly rather than importing it by count.
 
 ## Source and assets
 
@@ -83,7 +87,8 @@ Preserve unrelated work. Use temporary test saves; never use personal Aiko saves
 Keep secrets, private source assets, databases, logs and generated builds out of
 Git, and review staged changes as well as ignore rules.
 
-Source commits do not authorize publishing packages or changing an update feed.
+Publication requires explicit scope; the current complete-game mobile preview
+is authorized. Never publish original sheets or an assets-only package.
 Report automated checks separately from actual phone, visual, animation and
 listening acceptance. Native UI tests must not open windows on the user's primary
 display; use headless verification or explicitly authorized device testing.

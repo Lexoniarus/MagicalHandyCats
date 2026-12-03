@@ -42,8 +42,9 @@ class EmotionalCompositionTests(unittest.TestCase):
         value = derive(episode(MoodletId.PRIDE, 3), episode(MoodletId.GUARDED, 2, 2))
         self.assertEqual(value.primary, EmotionalState.PROUD)
         self.assertIn((DEFINITIONS[MoodletId.GUARDED].direction, 2), value.directions)
-        value = derive(episode(MoodletId.PRIDE, 3),
-                       episode(MoodletId.CURSOR_FEAR, 2, 2))
+        value = derive(
+            episode(MoodletId.PRIDE, 3), episode(MoodletId.CURSOR_FEAR, 2, 2)
+        )
         self.assertEqual(value.primary, EmotionalState.RESERVED)
 
     def test_compounds_require_their_complete_composition_and_mood(self):
@@ -148,11 +149,11 @@ class EmotionalCompositionTests(unittest.TestCase):
 
     def test_physical_conditions_coexist_without_becoming_emotional_labels(self):
         self.assertEqual(
-            assess_need_conditions(NeedLevels(0, 0, 0, 0, 0, 0)),
+            assess_need_conditions(NeedLevels(0, 0, 0, 0, 0, 0, 0)),
             frozenset(NeedCondition),
         )
         self.assertFalse(
-            assess_need_conditions(NeedLevels(100, 100, 100, 100, 100, 100))
+            assess_need_conditions(NeedLevels(100, 100, 100, 100, 100, 100, 100))
         )
         self.assertEqual(
             derive(episode(MoodletId.PRIDE), mood=20).primary, EmotionalState.SUBDUED

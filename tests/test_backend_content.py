@@ -232,7 +232,8 @@ class BackendContentTests(unittest.TestCase):
         self.session = self.open_session()
         # Terminal World objects are omitted from the saved physical stock;
         # their allocated identities can still be bound in reading history.
-        self.assertFalse(self.session.world_snapshot().objects)
+        self.assertFalse(any(i.definition_id == "horoscope_book"
+                             for i in self.session.world_snapshot().objects))
         self.session.tick()
         self.session.tick()
         self.assertEqual(self.session.horoscope_snapshot(), history)

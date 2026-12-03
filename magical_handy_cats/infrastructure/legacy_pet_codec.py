@@ -24,6 +24,7 @@ _NEEDS = (
     "social",
     "affection",
     "hygiene",
+    "hydration",
     "friendship",
     "fun",
 )
@@ -39,8 +40,10 @@ def decode_legacy_pet(raw: Any, *, now: float) -> PetState:
             raise ValueError("Invalid legacy pet time")
     elapsed = float(row.get("time", {}).get("lived_seconds", 0))
     for key, decode in (
-        ("relationship", decode_friendship), ("sleep_episode", decode_sleep),
-        ("moodlets", decode_moodlets), ("wishes", decode_wishes),
+        ("relationship", decode_friendship),
+        ("sleep_episode", decode_sleep),
+        ("moodlets", decode_moodlets),
+        ("wishes", decode_wishes),
     ):
         if key in row:
             decode(row[key], elapsed)
@@ -53,18 +56,26 @@ def decode_legacy_pet(raw: Any, *, now: float) -> PetState:
     # Lists represent sets in the old reader. Validate members, then retain the
     # original order rather than silently filtering or canonicalizing input.
     lists: dict[str, Any] = {}
-    for key, allowed in (("care_types_today", CONTACT_ACTIONS),
-                         ("meals_today", MEAL_NAMES)):
+    for key, allowed in (
+        ("care_types_today", CONTACT_ACTIONS),
+        ("meals_today", MEAL_NAMES),
+    ):
         if key in row:
             values = row[key]
-            if (not isinstance(values, list)
-                    or any(not isinstance(v, str) or v not in allowed for v in values)
-                    or len(set(values)) != len(values)):
+            if (
+                not isinstance(values, list)
+                or any(not isinstance(v, str) or v not in allowed for v in values)
+                or len(set(values)) != len(values)
+            ):
                 raise ValueError(f"Invalid legacy {key}")
             lists[key] = tuple(values)
     rewards = row.get("care_last_rewards", {})
-    object_fields(rewards, (), optional=(*CONTACT_ACTIONS, *LEGACY_REWARD_ACTIONS),
-                  context="legacy reward anchors")
+    object_fields(
+        rewards,
+        (),
+        optional=(*CONTACT_ACTIONS, *LEGACY_REWARD_ACTIONS),
+        context="legacy reward anchors",
+    )
     for value in rewards.values():
         number_value(value, minimum=0, maximum=4_000_000_000, context="reward time")
 
@@ -78,8 +89,10 @@ def decode_legacy_pet(raw: Any, *, now: float) -> PetState:
     normalized = encode_pet_state(pet)
     # The authored JSON writer rounds these values; import must not do so.
     normalized["friendship_gained_today"] = pet.friendship_gained_today
-    normalized["food"] = {**asdict(pet.food),
-                          "recent_food_ids": list(pet.food.recent_food_ids)}
+    normalized["food"] = {
+        **asdict(pet.food),
+        "recent_food_ids": list(pet.food.recent_food_ids),
+    }
     for key, value in row.items():
         if key in (*_HISTORIES, "time", "care_last_rewards", *lists):
             continue
@@ -89,8 +102,11 @@ def decode_legacy_pet(raw: Any, *, now: float) -> PetState:
             unchanged = normalized[key] == value
         if not unchanged:
             raise ValueError(f"Legacy pet field would be normalized or lost: {key}")
-    pet.restore_checkpoint(replace(
-        pet.capture_checkpoint(), **lists,
-        care_last_rewards=tuple((k, float(v)) for k, v in rewards.items()),
-    ))
+    pet.restore_checkpoint(
+        replace(
+            pet.capture_checkpoint(),
+            **lists,
+            care_last_rewards=tuple((k, float(v)) for k, v in rewards.items()),
+        )
+    )
     return pet

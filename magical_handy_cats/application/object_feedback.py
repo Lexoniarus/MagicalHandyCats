@@ -7,6 +7,7 @@ from ..pet.mind.object_events import ObjectEvent
 
 InteractionPhase = Literal[
     "read",
+    "play",
     "idle",
     "notice",
     "approach",

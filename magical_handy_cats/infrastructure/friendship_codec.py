@@ -38,11 +38,18 @@ def _events(
     raw: Any, elapsed: float, *, penalties: bool
 ) -> tuple[RelationshipEvent, ...]:
     # Include wishes carried into the window, not only newly created wishes.
-    limit = 65 if penalties else (
-        65 + math.ceil(BALANCE.number("friendship", "history_window_seconds")
-                       / BALANCE.number("wishes", "refill_delay_seconds"))
-        * BALANCE.integer("wishes", "maximum_active")
-        + BALANCE.integer("wishes", "maximum_active")
+    limit = (
+        65
+        if penalties
+        else (
+            65
+            + math.ceil(
+                BALANCE.number("friendship", "history_window_seconds")
+                / BALANCE.number("wishes", "refill_delay_seconds")
+            )
+            * BALANCE.integer("wishes", "maximum_active")
+            + BALANCE.integer("wishes", "maximum_active")
+        )
     )
     if not isinstance(raw, list) or len(raw) > limit:
         raise ValueError("Unbounded relationship event history")
@@ -145,15 +152,17 @@ def decode_friendship(raw: Any, elapsed: float) -> FriendshipHistory:
         durations = []
         for key in ("critical", "zero"):
             numbers = entry[key]
-            if not isinstance(numbers, list) or len(numbers) != (
-                5 if row["version"] == 1 else len(NEED_NAMES)
+            if not isinstance(numbers, list) or len(numbers) not in (
+                5,
+                6,
+                len(NEED_NAMES),
             ):
                 raise ValueError("Critical history must cover its versioned needs")
             durations.append(
                 cast(
                     NeedDurations,
                     tuple(_number(v, width + 1e-7) for v in numbers)
-                    + ((0.0,) if row["version"] == 1 else ()),
+                    + (0.0,) * (len(NEED_NAMES) - len(numbers)),
                 )
             )
         if any(z > c + 1e-8 for c, z in zip(*durations)):
@@ -161,15 +170,22 @@ def decode_friendship(raw: Any, elapsed: float) -> FriendshipHistory:
         buckets.append(CriticalBucket(start, durations[0], durations[1], width))
         previous = start + width - 1e-7
     if baseline is None:
-        if (contact is not None or rewards or anchors or buckets or penalties
-                or continuous is not None):
+        if (
+            contact is not None
+            or rewards
+            or anchors
+            or buckets
+            or penalties
+            or continuous is not None
+        ):
             raise ValueError("Uninitialized relationship cannot claim history")
     elif (
         contact is not None
         and contact < baseline
         or any(e.at < baseline for e in (*rewards, *penalties))
         or any(t < baseline for _, t in anchors)
-        or continuous is not None and continuous < baseline
+        or continuous is not None
+        and continuous < baseline
     ):
         raise ValueError("Relationship evidence precedes migration")
     return FriendshipHistory(

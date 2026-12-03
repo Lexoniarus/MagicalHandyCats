@@ -80,6 +80,7 @@ class ObjectInteraction(StrEnum):
     EAT = "eat"
     DRINK = "drink"
     READ = "read"
+    PLAY = "play"
 
 
 @dataclass(frozen=True, slots=True)
@@ -90,8 +91,11 @@ class ObjectDefinition:
     asset_id: str
     food_id: str | None = None
     interactions: frozenset[ObjectInteraction] = frozenset()
+    singleton: bool = False
 
     def __post_init__(self) -> None:
+        if type(self.singleton) is not bool:
+            raise ValueError("Object singleton metadata must be a boolean")
         for key in (self.definition_id, self.asset_id):
             if not key or not key.isidentifier():
                 raise ValueError("Object and asset IDs must be identifiers")

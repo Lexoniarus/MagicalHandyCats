@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from threading import get_ident
-from typing import overload
+from typing import Any, overload
 
 from ..games.contracts import GameRoundEvent
 from ..pet.fun import GameExperience
@@ -28,8 +28,11 @@ class ApplicationRouter:
     """
 
     def __init__(
-        self, care: CareController, inbox: NotificationInbox | None = None,
-        *, game_experience: GameExperienceCoordinator | None = None,
+        self,
+        care: CareController,
+        inbox: NotificationInbox | None = None,
+        *,
+        game_experience: GameExperienceCoordinator | None = None,
     ) -> None:
         self._care = care
         self._game_experience = game_experience
@@ -42,17 +45,24 @@ class ApplicationRouter:
 
     @overload
     def dispatch(
-        self, command: CareCommand, *, inputs: SessionInputs,
+        self,
+        command: CareCommand,
+        *,
+        inputs: SessionInputs,
     ) -> CareOutcome: ...
 
     @overload
     def dispatch(
-        self, command: NotificationCommand, *,
+        self,
+        command: NotificationCommand,
+        *,
         inputs: None = None,
     ) -> NotificationReceipt: ...
 
     def dispatch(
-        self, command: ApplicationCommand, *,
+        self,
+        command: ApplicationCommand,
+        *,
         inputs: SessionInputs | None = None,
     ) -> CareOutcome | NotificationReceipt:
         """Only data notifications can cross the UI thread boundary."""
@@ -73,7 +83,11 @@ class ApplicationRouter:
         self._care.advance_time(inputs)
 
     def set_wish_pinned(
-        self, instance_id: int, pinned: bool, *, inputs: SessionInputs,
+        self,
+        instance_id: int,
+        pinned: bool,
+        *,
+        inputs: SessionInputs,
     ) -> None:
         """UI preference, not personal contact or a care reward."""
         self._require_owner_thread()
@@ -84,17 +98,25 @@ class ApplicationRouter:
         self._care.dismiss_wish(instance_id, inputs)
 
     def complete_social(
-        self, completion: SocialCompletion, *, inputs: SessionInputs,
+        self,
+        completion: SocialCompletion,
+        *,
+        inputs: SessionInputs,
         arrangement_ready: bool,
     ) -> None:
         """Receive a finished accepted sequence on the existing owner thread."""
         self._require_owner_thread()
         self._care.complete_social(
-            completion, inputs, arrangement_ready=arrangement_ready,
+            completion,
+            inputs,
+            arrangement_ready=arrangement_ready,
         )
 
     def observe_game_round(
-        self, event: GameRoundEvent, *, inputs: SessionInputs,
+        self,
+        event: GameRoundEvent,
+        *,
+        inputs: SessionInputs,
     ) -> None:
         self._require_owner_thread()
         if self._game_experience is None:
@@ -102,13 +124,34 @@ class ApplicationRouter:
         self._game_experience.observe_round(event, inputs)
 
     def complete_game(
-        self, experience: GameExperience, *, inputs: SessionInputs,
+        self,
+        experience: GameExperience,
+        *,
+        inputs: SessionInputs,
     ) -> GameExperienceOutcome:
         """Owner-thread game-neutral completion boundary."""
         self._require_owner_thread()
         if self._game_experience is None:
             raise RuntimeError("No game experience coordinator is installed")
         return self._game_experience.complete(experience, inputs)
+
+    def export_game_checkpoint(self) -> dict[str, Any]:
+        self._require_owner_thread()
+        if self._game_experience is None:
+            return {}
+        return self._game_experience.export_checkpoint()
+
+    def restore_game_checkpoint(self, data: dict[str, Any]) -> None:
+        self._require_owner_thread()
+        if self._game_experience is None:
+            raise RuntimeError("No game experience owner is installed")
+        self._game_experience.restore_checkpoint(data)
+
+    def validate_game_checkpoint(self, data: dict[str, Any]) -> None:
+        self._require_owner_thread()
+        if self._game_experience is None:
+            raise RuntimeError("No game experience owner is installed")
+        self._game_experience.validate_checkpoint(data)
 
     def next_notification(self) -> IncomingNotification | None:
         """Consume accepted data on the owner thread for safe presentation."""

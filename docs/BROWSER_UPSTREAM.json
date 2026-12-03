@@ -1,0 +1,35 @@
+{
+  "revision": "172309c77f2d71f99970aade8c47f2c345a8bb1e",
+  "files": [
+    {
+      "source": "web/package.json",
+      "destination": "web/package.json",
+      "sha256": "df8ab9f2822226f57910caaba2e6b8d17973b8df91d929fc1b5ecf7d858dcf37"
+    },
+    {
+      "source": "web/package-lock.json",
+      "destination": "web/package-lock.json",
+      "sha256": "a1be83bc15b1d4254e46f2edcd692b01634eb7fce182e4c9944232e11fa09b97"
+    },
+    {
+      "source": "web/src/platforms/browser/PackageStore.ts",
+      "destination": "web/src/platforms/browser/PackageStore.ts",
+      "sha256": "0f8e25e5e0732460cb67f879825a9a5e20e1facdb648e06207ed69401a080c84"
+    },
+    {
+      "source": "web/src/platforms/browser/PackageImporter.ts",
+      "destination": "web/src/platforms/browser/PackageImporter.ts",
+      "sha256": "277699a17012fe034bab39d869ec0bc83afe2abc8fb1a156879250b18e65ae5e"
+    },
+    {
+      "source": "aiko_pet/infrastructure/browser/persistence.py",
+      "destination": "magical_handy_cats/infrastructure/browser/persistence.py",
+      "sha256": "d091f944728ec0e9f6a8a43781be557ad57061cf17f2d610838d568fde051af9"
+    },
+    {
+      "source": "aiko_pet/infrastructure/browser/social_fetch.py",
+      "destination": "magical_handy_cats/infrastructure/browser/social_fetch.py",
+      "sha256": "3bcce578917bde3cada67e7d0509891f65810b1836014c79b4b6725e5a749d8d"
+    }
+  ]
+}

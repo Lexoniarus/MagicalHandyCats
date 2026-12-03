@@ -72,8 +72,10 @@ def decode_period_summary(
         row["ended_at"], minimum=start, maximum=elapsed, context="care period end"
     )
     if not math.isclose(
-        end - start, MOODLET_CATALOG.long_term_policy.period_seconds,
-        rel_tol=0, abs_tol=1e-7,
+        end - start,
+        MOODLET_CATALOG.long_term_policy.period_seconds,
+        rel_tol=0,
+        abs_tol=1e-7,
     ):
         raise ValueError("Care summary must describe one complete qualification period")
     kinds = tuple(
@@ -206,11 +208,17 @@ def _experience(
         raise ValueError("Unknown or incomplete care experience target")
     expected = {
         CareActivity.PLAY: (WishArea.GAMES, WishTargetKind.GAME),
+        CareActivity.WATER: (WishArea.WATER, WishTargetKind.CARE),
         CareActivity.SOCIAL: (WishArea.SOCIAL, WishTargetKind.SOCIAL),
         CareActivity.PETTING: (WishArea.AFFECTION, WishTargetKind.CARE),
         CareActivity.FOOD_HANDOVER: (WishArea.FOOD, WishTargetKind.FOOD),
     }.get(activity)
-    if expected is not None and (area, kind) != expected:
+    physical = (
+        activity == CareActivity.PLAY
+        and (area, kind) == (WishArea.PHYSICAL_PLAY, WishTargetKind.CARE)
+        and target in ("mouse_play", "scratch_post")
+    )
+    if expected is not None and (area, kind) != expected and not physical:
         raise ValueError("Care activity has an incompatible area/target kind")
     flags = tuple(row[k] for k in ("pleasant", "upsetting", "boundary_violated"))
     if (
@@ -340,8 +348,9 @@ def decode_care_evidence(
         previous = experience.occurred_at
     progress = []
     families: set[MoodletId] = set()
-    family_count = sum(d.group == MoodletGroup.LONG_TERM
-                       for d in MOODLET_CATALOG.definitions.values())
+    family_count = sum(
+        d.group == MoodletGroup.LONG_TERM for d in MOODLET_CATALOG.definitions.values()
+    )
     for raw_progress in _rows(row["progress"], family_count):
         value = object_fields(
             raw_progress,
@@ -388,17 +397,34 @@ def decode_care_evidence(
             context="long-term awake gap",
         )
         longest = number_value(
-            value.get("longest_awake_contact_gap_seconds", gap), minimum=0,
-            maximum=accounted - start, context="long-term longest awake gap",
+            value.get("longest_awake_contact_gap_seconds", gap),
+            minimum=0,
+            maximum=accounted - start,
+            context="long-term longest awake gap",
         )
-        progress.append(LongTermProgress(
-            family, period, processed, accounted, gap, longest,
-        ))
+        progress.append(
+            LongTermProgress(
+                family,
+                period,
+                processed,
+                accounted,
+                gap,
+                longest,
+            )
+        )
         families.add(family)
     return CareEvidenceState(
-        start, next_id, tuple(encounters.values()), tuple(experiences), tuple(progress),
-        integer_value(row.get("next_experience_id", 1), minimum=1,
-                      maximum=2**63 - 1, context="next care experience identity"),
+        start,
+        next_id,
+        tuple(encounters.values()),
+        tuple(experiences),
+        tuple(progress),
+        integer_value(
+            row.get("next_experience_id", 1),
+            minimum=1,
+            maximum=2**63 - 1,
+            context="next care experience identity",
+        ),
     )
 
 

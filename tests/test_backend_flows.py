@@ -222,7 +222,8 @@ class BackendFlowTests(unittest.TestCase):
         self.session.consume_item(item.instance_id, interaction_id="second")
         self.assertEqual(self.session.snapshot().pet.satiety, after)
         self.assertEqual(
-            self.session.world_snapshot().objects[0].state, ObjectState.CONSUMED
+            next(i for i in self.session.world_snapshot().objects
+                 if i.instance_id == item.instance_id).state, ObjectState.CONSUMED
         )
 
     def test_wish_forecast_is_isolated_and_pin_and_dismiss_persist(self) -> None:
@@ -246,16 +247,17 @@ class BackendFlowTests(unittest.TestCase):
             target, [w.instance_id for w in self.session.snapshot().pet.wishes]
         )
 
-    def test_suspension_cancels_game_and_reconstructs_elapsed_time_once(self) -> None:
+    def test_suspension_pauses_game_and_reconstructs_elapsed_time_once(self) -> None:
         self.session.open_game("rock_paper_scissors")
         self.session.game_action("choose", "rock")
         self.session.suspend()
+        paused_game = self.session.game_snapshot()
         before = self.session.snapshot().pet.lived_seconds
         self.clock.advance(3600)
         with self.assertRaises(RuntimeError):
             self.session.game_action("choose", "paper")
         self.session.resume()
-        self.assertIsNone(self.session.game_snapshot())
+        self.assertEqual(self.session.game_snapshot(), paused_game)
         self.assertEqual(self.session.snapshot().pet.lived_seconds, before + 3600)
         self.session.tick()
         self.assertEqual(self.session.snapshot().pet.lived_seconds, before + 3600)
@@ -302,7 +304,8 @@ class BackendFlowTests(unittest.TestCase):
         item = self.session.place_item("apple", x=50)
         self.session.offer_item(item.instance_id, revision=item.revision)
         self.session.complete_item_inspection(item.instance_id)
-        held = self.session.world_snapshot().objects[0]
+        held = next(i for i in self.session.world_snapshot().objects
+                    if i.instance_id == item.instance_id)
         self.session.put_down_item(item.instance_id, revision=held.revision, x=50)
         self.clock.advance(120)
         self.session.tick()

@@ -593,6 +593,7 @@ class ObjectBehaviorCoordinator:
         offer_ready: bool,
         now: float,
         facts: BehaviorFacts,
+        personal_handover: bool = False,
     ) -> bool:
         """Combine current sensory/episode eligibility with native reach evidence."""
         if (
@@ -606,7 +607,8 @@ class ObjectBehaviorCoordinator:
         if known is None:
             return False
         if (
-            not self._orientation.complete
+            not personal_handover
+            and not self._orientation.complete
             and not self._interaction.active
             and not (
                 known.recognized and self._awareness.following_record == known.token
@@ -624,7 +626,7 @@ class ObjectBehaviorCoordinator:
                 # even when unwanted; intake remains a separate decision.
                 and (
                     not known.recognized
-                    or known.kind in ("food", "book")
+                    or known.kind in ("food", "book", "toy")
                     or (
                         offer_ready
                         and decide_object_use(

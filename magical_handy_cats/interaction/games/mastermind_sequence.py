@@ -30,6 +30,7 @@ class MastermindSequence:
         finale: Callable[[bool, Callable[[], None]], None] | None = None,
         interrupt: Callable[[], None] = lambda: None,
         look: Callable[[int | None], None] = lambda _: None,
+        session_id: str | None = None,
     ) -> None:
         self.game = game if game is not None else MastermindSession()
         self._schedule, self._cancel, self._present = schedule, cancel, present
@@ -37,7 +38,7 @@ class MastermindSequence:
         self._say, self._animate, self._emote = say, animate, emote
         self._express_event = express_event
         self._dialogue = dialogue if dialogue is not None else GameDialogue().choose
-        self._round_event, self._session_id = round_event, uuid4().hex
+        self._round_event, self._session_id = round_event, session_id or uuid4().hex
         self._closed = self._started = False
         self.busy = True
         self._feedback_visible = 4

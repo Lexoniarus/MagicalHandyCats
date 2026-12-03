@@ -19,5 +19,17 @@ contains indices, presentation boundaries and integrity hashes.
 
 Provider content retains its separate source, author, permalink and license
 metadata through `PreparedSocialContent`. Those records are not relicensed as
-original cat dialogue. A future frontend must preserve their credits.
-Purchased ToffeeCraft packs are not distributed by this repository.
+original cat dialogue. The frontend retains their source links.
+
+The pinned browser foundation retains its source record in
+[BROWSER_UPSTREAM.json](docs/BROWSER_UPSTREAM.json). Production JavaScript
+dependency notices and hashes are in [licenses/npm](licenses/npm).
+The complete distribution also includes notices for Pyodide, CPython,
+Emscripten, bundled Python wheels and selected artwork. The staging tool checks
+these against the installed pinned packages and committed notice sources.
+
+Purchased ToffeeCraft source sheets are not distributed by this repository.
+Selected runtime derivatives occur only in complete game distributions under
+their original terms. See [runtime asset admission](docs/RUNTIME_ASSETS.md).
+The 53 existing card images retain their Kenney CC0-1.0 provenance; the 33
+selected generated game images retain their recorded output hashes.

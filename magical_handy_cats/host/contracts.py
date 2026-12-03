@@ -29,3 +29,7 @@ class CareReply:
 
 class PendingSaveError(RuntimeError):
     """A previous mutation must be saved before another command is admitted."""
+
+
+class UncertainOperationError(RuntimeError):
+    """Unexpected partial execution requires durable-state reconciliation."""

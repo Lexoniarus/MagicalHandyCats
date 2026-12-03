@@ -31,7 +31,7 @@ from ..pet.mind.catalog import Reaction
 from ..pet.needs import NeedCondition
 from ..pet.routine import context_at
 from ..pet.state import PetState
-from ..world.contracts import ObjectFootprint, ObjectState
+from ..world.contracts import ObjectState, WorldObjectSnapshot
 from ..world.state import WorldState
 
 
@@ -55,10 +55,13 @@ class CatContent:
         persist_social: Callable[[], StorageError | None],
         persist_reading: Callable[[], bool],
         can_start: Callable[[], bool],
+        place_book: Callable[[], WorldObjectSnapshot],
+        settle_book: Callable[[str], None],
     ) -> None:
         self._state, self._settings, self._mind = state, settings, mind
         self._router, self._playback, self._world = router, playback, world
         self._inputs, self._persist_social = inputs, persist_social
+        self._place_book, self._settle_book = place_book, settle_book
         self.social = SocialContentCoordinator(
             worker,
             history=social_history,
@@ -190,11 +193,9 @@ class CatContent:
             return False
         before = self._world.snapshot()
         if existing is None:
-            existing = self._world.place_resting(
-                "horoscope_book",
-                0,
-                ObjectFootprint(0, 0),
-            )
+            existing = self._place_book()
+        else:
+            self._settle_book(existing.instance_id)
         try:
             book_id = existing.instance_id
             accepted = self.book.start(
@@ -212,6 +213,7 @@ class CatContent:
 
     def _finished_book(self, book: str, success: bool) -> None:
         self._active_book = None
+        self._settle_book(book)
         if success:
             self.horoscope.put_down(book)
 
@@ -223,9 +225,14 @@ class CatContent:
         for book in self.horoscope.obsolete_books():
             item = objects.get(book)
             # Saved reading history may retain a legitimately retired identity.
-            if item is not None and item.expires_at is None and item.state not in (
-                ObjectState.CONSUMED,
-                ObjectState.REMOVED,
+            if (
+                item is not None
+                and item.expires_at is None
+                and item.state
+                not in (
+                    ObjectState.CONSUMED,
+                    ObjectState.REMOVED,
+                )
             ):
                 self._world.set_book_expiry(book, now)
         for book in self._world.expire_books(now):

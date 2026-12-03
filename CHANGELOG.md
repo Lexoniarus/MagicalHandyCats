@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Implement the fixed portrait Pixi/Pyodide Cat PWA and German CatUI surfaces.
+- Add hydration, finite bowls, identified cat-food portions and schema-nine
+  migration with chronological offline consumption and no automatic refills.
+- Add measured obstacle-aware routes, reversible elevated supports, safe occupied
+  furniture changes, canonical object interactions and visible physical play.
+- Restore private checkpoints for all six minigames without leaking secrets or
+  replaying rewards. Pause games during suspension.
+- Add atomic command receipts, durable browser flush barriers, failed-save retry
+  and independent writer/save/cache namespaces.
+- Package verified runtime derivatives with source identity, checksums, notices,
+  coherent offline updates and CI-gated GitHub Pages publication.
+
 - Add hygiene as a sixth need with elapsed awake/sleeping decay, grooming,
   low-need advice and existing mood/care-quality effects.
 - Add safe schema-eight migration and six-need relationship JSON while preserving

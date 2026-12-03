@@ -25,6 +25,7 @@ class TicTacToeSequence:
         emote: Callable[[str, int], None] = lambda *_: None,
         look: Callable[[int | None], None] = lambda _: None,
         interrupt: Callable[[], None] = lambda: None,
+        session_id: str | None = None,
     ) -> None:
         self.game = game if game is not None else TicTacToe()
         self._schedule, self._cancel = schedule, cancel
@@ -32,7 +33,7 @@ class TicTacToeSequence:
         self._dialogue = dialogue if dialogue is not None else GameDialogue().choose
         self.pending_timer: str | None = None
         self._closed = False
-        self._session_id = uuid4().hex
+        self._session_id = session_id or uuid4().hex
         self._round_event = round_event
         self._express_event = express_event
         self._look, self._interrupt = look, interrupt

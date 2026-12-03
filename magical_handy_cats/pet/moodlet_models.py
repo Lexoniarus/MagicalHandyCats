@@ -92,24 +92,29 @@ class MoodletCause:
         if self.social_content is not None and (
             not isinstance(self.social_content, SocialContentEvidence)
             or self.target_id != self.social_content.category.value
-            or self.kind not in (MoodletCauseKind.INTERACTION,
-                                 MoodletCauseKind.WISH_FULFILLED)
+            or self.kind
+            not in (MoodletCauseKind.INTERACTION, MoodletCauseKind.WISH_FULFILLED)
             or self.outcome != MoodletOutcome.COMPLETED
-            or self.game_details is not None or self.game is not None
-            or self.period is not None or self.handed_over_at is not None
+            or self.game_details is not None
+            or self.game is not None
+            or self.period is not None
+            or self.handed_over_at is not None
             or self.object_id is not None
         ):
             raise ValueError("Social content must match its completed Moodlet cause")
         if self.game_details is None:
             return
         if not isinstance(
-            self.game_details, (RockPaperScissorsDetails, BlackjackDetails),
+            self.game_details,
+            (RockPaperScissorsDetails, BlackjackDetails),
         ):
             raise ValueError("Invalid Moodlet game details")
         settled = self.game.round_outcome if self.game is not None else self.outcome
-        if (not isinstance(settled, MoodletOutcome)
-                or self.target_id != self.game_details.game_id.value
-                or settled.value != self.game_details.companion_outcome):
+        if (
+            not isinstance(settled, MoodletOutcome)
+            or self.target_id != self.game_details.game_id.value
+            or settled.value != self.game_details.companion_outcome
+        ):
             raise ValueError("Moodlet game details must match its actual settled event")
 
     @property
@@ -207,7 +212,9 @@ class RelocationParameters:
 class PoorCareParameters:
     """Shared exposure/recovery thresholds belong to the balance catalogue."""
 
-    need: Literal["satiety", "energy", "fun", "social", "affection", "hygiene"]
+    need: Literal[
+        "satiety", "energy", "fun", "social", "affection", "hygiene", "hydration"
+    ]
 
 
 @dataclass(frozen=True, slots=True)
@@ -216,9 +223,15 @@ class CursorImpressionParameters:
 
 
 MoodletParameters = (
-    PokingParameters | PettingParameters | FoodMonotonyParameters
-    | WithholdingParameters | RelocationParameters | PoorCareParameters
-    | LongTermPatternParameters | CursorImpressionParameters | None
+    PokingParameters
+    | PettingParameters
+    | FoodMonotonyParameters
+    | WithholdingParameters
+    | RelocationParameters
+    | PoorCareParameters
+    | LongTermPatternParameters
+    | CursorImpressionParameters
+    | None
 )
 
 
@@ -244,14 +257,17 @@ class MoodletDefinition:
     def uses_positive_stage_budgets(self) -> bool:
         """Shared wish after-effects, distinct from fixed long-term stages."""
         return self.polarity == MoodletPolarity.POSITIVE and self.group in (
-            MoodletGroup.FOOD_WISH, MoodletGroup.GAME_WISH,
-            MoodletGroup.SOCIAL_WISH, MoodletGroup.AFFECTION_WISH,
+            MoodletGroup.FOOD_WISH,
+            MoodletGroup.GAME_WISH,
+            MoodletGroup.SOCIAL_WISH,
+            MoodletGroup.AFFECTION_WISH,
         )
 
     @property
     def uses_explicit_stage_budgets(self) -> bool:
         return self.uses_positive_stage_budgets or isinstance(
-            self.parameters, CursorImpressionParameters,
+            self.parameters,
+            CursorImpressionParameters,
         )
 
     @property
@@ -290,21 +306,38 @@ class MoodletEpisode:
 
     def __post_init__(self) -> None:
         if not self.causes:
-            object.__setattr__(self, "causes", (MoodletCause(
-                MoodletCauseKind.LEGACY, self.last_trigger_at,
-                attribution=self.attribution,
-            ),))
+            object.__setattr__(
+                self,
+                "causes",
+                (
+                    MoodletCause(
+                        MoodletCauseKind.LEGACY,
+                        self.last_trigger_at,
+                        attribution=self.attribution,
+                    ),
+                ),
+            )
 
         else:
-            object.__setattr__(self, "causes", self.causes[-min(
-                self.level, MAX_MOODLET_CAUSES,
-            ):])
+            object.__setattr__(
+                self,
+                "causes",
+                self.causes[
+                    -min(
+                        self.level,
+                        MAX_MOODLET_CAUSES,
+                    ) :
+                ],
+            )
 
     def with_cause(self, cause: MoodletCause) -> MoodletEpisode:
         """Retain the latest real events up to current intensity (maximum three)."""
-        if (not math.isfinite(cause.occurred_at)
-                or not self.started_at <= cause.occurred_at <= self.last_trigger_at
-                or cause.kind == MoodletCauseKind.LEGACY or not cause.event_id):
+        if (
+            not math.isfinite(cause.occurred_at)
+            or not self.started_at <= cause.occurred_at <= self.last_trigger_at
+            or cause.kind == MoodletCauseKind.LEGACY
+            or not cause.event_id
+        ):
             raise ValueError("Moodlet cause must belong to its active episode")
         if any(c.receipt == cause.receipt for c in self.causes):
             return self

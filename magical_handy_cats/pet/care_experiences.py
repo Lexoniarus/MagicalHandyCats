@@ -138,7 +138,8 @@ def award_everyday_experience(
     before: MoodletState,
     state: MoodletState,
     event: CareExperience,
-    *, social_content: SocialContentEvidence | None = None,
+    *,
+    social_content: SocialContentEvidence | None = None,
 ) -> MoodletState:
     """Gap credit uses actual activities, including previously wished-for ones."""
     rule = EVERYDAY_GAPS.get(event.activity)
@@ -195,7 +196,9 @@ def award_positive(
 
 
 def award_comeback(
-    state: MoodletState, receipt: str, *,
+    state: MoodletState,
+    receipt: str,
+    *,
     game_details: GameResultDetails | None = None,
 ) -> MoodletState:
     evidence = state.care_evidence
@@ -287,7 +290,10 @@ def complete_play_session(
     )
     if rounds[0].occurred_at - previous >= 2 * 3600 and not rewarded:
         state = award_positive(
-            state, MoodletId.SHARED_PLAY, last, elapsed=elapsed,
+            state,
+            MoodletId.SHARED_PLAY,
+            last,
+            elapsed=elapsed,
             game_details=game_details,
         )
     return state
@@ -354,6 +360,8 @@ def record_wish_experience(
         )
     activity = {
         WishArea.GAMES: CareActivity.PLAY,
+        WishArea.PHYSICAL_PLAY: CareActivity.PLAY,
+        WishArea.WATER: CareActivity.WATER,
         WishArea.SOCIAL: CareActivity.SOCIAL,
         WishArea.AFFECTION: CareActivity.PETTING,
         WishArea.FOOD: CareActivity.FOOD_HANDOVER,

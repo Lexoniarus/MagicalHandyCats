@@ -83,7 +83,7 @@ class SqliteInteractionEvidenceTests(unittest.TestCase):
         self,
     ) -> None:
         empty = PoorCareEvidence(
-            0, (PoorCareCursor(ExposureMark(0), ExposureMark(0)),) * 6
+            0, (PoorCareCursor(ExposureMark(0), ExposureMark(0)),) * 7
         )
         active = PoorCareEvidence(
             300,
@@ -91,7 +91,7 @@ class SqliteInteractionEvidenceTests(unittest.TestCase):
                 PoorCareCursor(
                     ExposureMark(500, 12.3456789, 5), ExposureMark(600, 15, 7), 2, True
                 ),
-                *(PoorCareCursor(ExposureMark(300), ExposureMark(300)),) * 5,
+                *(PoorCareCursor(ExposureMark(300), ExposureMark(300)),) * 6,
             ),
         )
         with open_database(self.path) as connection:
@@ -111,7 +111,7 @@ class SqliteInteractionEvidenceTests(unittest.TestCase):
     ) -> None:
         memory = InteractionMemory(poke_boundary_at=10)
         evidence = PoorCareEvidence(
-            0, (PoorCareCursor(ExposureMark(0), ExposureMark(0)),) * 6
+            0, (PoorCareCursor(ExposureMark(0), ExposureMark(0)),) * 7
         )
         with open_database(self.path) as connection:
             connection.execute("BEGIN IMMEDIATE")
@@ -123,7 +123,7 @@ class SqliteInteractionEvidenceTests(unittest.TestCase):
 
     def test_missing_or_incompatible_present_evidence_is_not_defaulted(self) -> None:
         evidence = PoorCareEvidence(
-            0, (PoorCareCursor(ExposureMark(0), ExposureMark(0)),) * 6
+            0, (PoorCareCursor(ExposureMark(0), ExposureMark(0)),) * 7
         )
         with open_database(self.path) as connection:
             connection.execute("BEGIN IMMEDIATE")

@@ -82,6 +82,12 @@ def decode_pet_state(value: Any, *, now: float | None = None) -> PetState:
         social=clamp_need_value(
             value.get("social"), BALANCE.number("initial", "social")
         ),
+        hydration=clamp_need_value(
+            value.get("hydration"), BALANCE.number("initial", "hydration")
+        ),
+        hydration_since=value.get("hydration_since"),
+        food_intake_available_at=float(value.get("food_intake_available_at", 0)),
+        water_intake_available_at=float(value.get("water_intake_available_at", 0)),
         hygiene=clamp_need_value(
             value.get("hygiene"),
             BALANCE.number("initial", "hygiene"),
@@ -133,6 +139,10 @@ def encode_pet_state(state: PetState) -> dict[str, Any]:
         "social": state.social,
         "affection": state.affection,
         "hygiene": state.hygiene,
+        "hydration": state.hydration,
+        "hydration_since": state.hydration_since,
+        "food_intake_available_at": state.food_intake_available_at,
+        "water_intake_available_at": state.water_intake_available_at,
         "friendship": state.friendship,
         "friendship_day": state.friendship_day,
         "friendship_gained_today": round(state.friendship_gained_today, 4),

@@ -30,8 +30,13 @@ class DomainTransitionTests(unittest.TestCase):
         for action in ("pet", "talk", "feed", "play", "sleep", "energy_drink"):
             with self.subTest(action=action):
                 state = PetState(
-                    updated_at=START, satiety=22, mood=30, energy=65,
-                    social=25, affection=35, friendship=60,
+                    updated_at=START,
+                    satiety=22,
+                    mood=30,
+                    energy=65,
+                    social=25,
+                    affection=35,
+                    friendship=60,
                 )
                 before = encode_pet_state(state)
                 transition = plan_care_action(state, action, now=START)
@@ -44,7 +49,9 @@ class DomainTransitionTests(unittest.TestCase):
         for action, energy in (("play", 4), ("energy_drink", 100)):
             with self.subTest(action=action):
                 state = PetState(
-                    energy=energy, sleeping=True, sleep_origin="manual",
+                    energy=energy,
+                    sleeping=True,
+                    sleep_origin="manual",
                     updated_at=START,
                 )
                 before = encode_pet_state(state)
@@ -55,7 +62,10 @@ class DomainTransitionTests(unittest.TestCase):
 
     def test_need_and_friendship_evaluations_are_pure(self) -> None:
         state = PetState(
-            updated_at=START, friendship=40, affection=25, social=18,
+            updated_at=START,
+            friendship=40,
+            affection=25,
+            social=18,
         )
         previous = encode_pet_state(state)
         needs = calculate_pet_progression(state, 3600, effort=0.9)
@@ -73,6 +83,7 @@ class DomainTransitionTests(unittest.TestCase):
                 "social",
                 "affection",
                 "hygiene",
+                "hydration",
             },
         )
         self.assertIsNotNone(friendship)
@@ -91,8 +102,12 @@ class DomainTransitionTests(unittest.TestCase):
             for effort in (None, 0.0, 1.0):
                 with self.subTest(sleeping=sleeping, effort=effort):
                     state = PetState(
-                        satiety=60, mood=40, energy=50,
-                        social=15, affection=18, sleeping=sleeping,
+                        satiety=60,
+                        mood=40,
+                        energy=50,
+                        social=15,
+                        affection=18,
+                        sleeping=sleeping,
                         sleep_origin="manual" if sleeping else "",
                         updated_at=START,
                     )
@@ -105,12 +120,15 @@ class DomainTransitionTests(unittest.TestCase):
                     for key in ("satiety", "fun", "energy", "social", "affection"):
                         with self.subTest(need=key):
                             self.assertAlmostEqual(
-                                getattr(state, key), getattr(expected.needs, key),
+                                getattr(state, key),
+                                getattr(expected.needs, key),
                             )
 
     def test_friendship_transition_matches_aggregate_history(self) -> None:
         state = PetState(
-            friendship=20, affection=30, updated_at=START,
+            friendship=20,
+            affection=30,
+            updated_at=START,
         )
         original = encode_pet_state(state)
         decision = record_accepted_contact(state, "pet", START)
@@ -120,8 +138,10 @@ class DomainTransitionTests(unittest.TestCase):
         state._record_accepted_contact("pet", START)
         self.assertEqual(state.friendship, decision.points)
         self.assertEqual(state.friendship_history, decision.history)
-        self.assertEqual(state.friendship_gained_today,
-                         sum(e.amount for e in decision.history.rewards))
+        self.assertEqual(
+            state.friendship_gained_today,
+            sum(e.amount for e in decision.history.rewards),
+        )
         unchanged = encode_pet_state(state)
         state._record_accepted_contact("pet", START + 10)
         self.assertEqual(encode_pet_state(state), unchanged)
@@ -132,8 +152,10 @@ class DomainTransitionTests(unittest.TestCase):
         clock = context_at(START + 3600)
         transition = calculate_daily_routine(state, clock, allow_nap=True)
         steps = plan_pet_time(
-            state.updated_at, START + 3600,
-            auto_routine=True, effort=0.8,
+            state.updated_at,
+            START + 3600,
+            auto_routine=True,
+            effort=0.8,
         )
         self.assertIsNotNone(steps)
         assert steps is not None
@@ -147,8 +169,10 @@ class DomainTransitionTests(unittest.TestCase):
             with self.subTest(auto_routine=auto):
                 state = PetState(updated_at=START, energy=45)
                 steps = plan_pet_time(
-                    state.updated_at, START + 3600,
-                    auto_routine=auto, effort=0.85,
+                    state.updated_at,
+                    START + 3600,
+                    auto_routine=auto,
+                    effort=0.85,
                 )
                 self.assertIsNotNone(steps)
                 state.advance(START + 3600, auto_routine=auto, effort=0.85)

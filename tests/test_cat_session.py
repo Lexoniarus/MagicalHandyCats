@@ -93,7 +93,7 @@ class CatSessionTests(unittest.TestCase):
         self.assertEqual(stored.state.affection, reply.snapshot.pet.affection)
         self.assertFalse(stored.settings.observe_computer)
         self.assertFalse(stored.settings.learn_rhythm)
-        self.assertFalse(stored.settings.auto_routine)
+        self.assertTrue(stored.settings.auto_routine)
 
     def test_save_uses_its_own_sqlite_product_identity(self) -> None:
         session = self.open_session()

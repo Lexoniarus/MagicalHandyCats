@@ -40,8 +40,11 @@ class ConnectFourSequence:
         throw: Callable[[Move, Callable[[], None]], None] | None = None,
         interrupt: Callable[[], None] = lambda: None,
         look: Callable[[int | None], None] = lambda _: None,
+        random_index: Callable[[int], int] | None = None,
+        session_id: str | None = None,
     ) -> None:
         self.game = game if game is not None else ConnectFourSession()
+        self._random_index = random_index
         self._express_event = express_event
         self._schedule, self._cancel, self._present = schedule, cancel, present
         self._say, self._animate, self._emote = say, animate, emote
@@ -53,7 +56,7 @@ class ConnectFourSequence:
         )
         self._cancelled = Event()
         self._future: Future[int] | None = None
-        self._session_id = uuid4().hex
+        self._session_id = session_id or uuid4().hex
         self._generation = 0
         self._closed = False
         self._started = False
@@ -63,8 +66,12 @@ class ConnectFourSequence:
         self._throw = throw
         self._interrupt, self._look = interrupt, look
         self._comments = GameCommentary(
-            schedule=schedule, cancel=cancel, say=say, emote=emote,
-            dialogue=self._dialogue, express=express_event,
+            schedule=schedule,
+            cancel=cancel,
+            say=say,
+            emote=emote,
+            dialogue=self._dialogue,
+            express=express_event,
         )
 
     @property
@@ -174,10 +181,11 @@ class ConnectFourSequence:
                 )
             )
             self._react(
-                {1: "game_c4_player_win", 2: "game_c4_companion_win",
-                 0: "game_c4_draw"}[
-                    winner
-                ],
+                {
+                    1: "game_c4_player_win",
+                    2: "game_c4_companion_win",
+                    0: "game_c4_draw",
+                }[winner],
                 self._ready,
                 emote="star" if winner == 2 else "faceSad" if winner == 1 else None,
             )
@@ -212,6 +220,11 @@ class ConnectFourSequence:
                 choose_column,
                 self.game.board,
                 self._cancelled,
+                **(
+                    {"random_index": self._random_index}
+                    if self._random_index is not None
+                    else {}
+                ),
             )
             snapshot = self.game.board
             self._later(650, lambda: self._poll(snapshot))
