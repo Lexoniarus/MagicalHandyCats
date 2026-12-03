@@ -8,16 +8,16 @@ is requested; this record does not yet claim the new code is live. Main is not m
 The final source/package/CI and actual HTTPS identities will be recorded here and
 in the complete-game release notes after verification.
 
-## Previous candidate stopped before browser acceptance
+## Corrected complete candidate identity
 
-- Source: `c24e28f38bfef0ed967686d54c3880fb80a451e2`.
-- [Complete game archive](https://github.com/Lexoniarus/MagicalHandyCats/releases/tag/cat-test-c24e28f38bfe).
-- ZIP SHA-256: `8c2a9454b59e53272d359fb64c611a6afdae2d5641afb7babe3317d3134fca44`.
-- Package ID: `57074ff7df424bcf8e65026ebc1273ebe22ede8319cf35b3a0e01a5b1abdf39f`.
-- Runtime inputs: `3c5845f1fac0c0ebe2ba74b32b6b8f1fc51e54d5ca3b160533d02c127a578d9e`.
+- Source: `b46636bec9478848e9e8c20df8947b11d1e06832`.
+- [Complete game archive](https://github.com/Lexoniarus/MagicalHandyCats/releases/tag/cat-test-b46636bec947).
+- ZIP SHA-256: `099f4cbfe9c1456feec815720071defd3fc842ea985ee0065ba16d30906a4e6b`.
+- Package ID: `bc30ecfd86a06272c1c262fbca2607eea2eb109bd3d61b180da0691a731f66ea`.
+- Runtime inputs: `4a4b8614ff975f0ae4b8b9699388e86d4ffc1d61ce85c23ec5e1734233e7031e`.
 - 247 sealed files plus manifest and service worker; 183 runtime PNGs.
 - Independent archive/source/asset/license/privacy admission passed before upload.
-- Required run 47089886949 stopped before browser acceptance on one old hygiene fixture; investigation found and corrected a real floor-contact guard and menu-talk timing edge. This candidate was not deployed. A corrected complete runtime package is being prepared.
+- Required run 47089886949 stopped before browser acceptance on one old hygiene fixture; investigation found and corrected a real floor-contact guard and menu-talk timing edge. This candidate was not deployed. The corrected package above includes the actual runtime repair, 30 focused hygiene/contact checks and independent review. Its full browser/HTTPS acceptance is pending.
 
 Implementation commits separate fixture preservation, existing-art derivatives,
 typed service-worker owners, CatUI/game presenters, durable startup/command fencing,
