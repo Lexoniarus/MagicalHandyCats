@@ -12,6 +12,8 @@ from pathlib import Path
 from typing import Any
 from zipfile import ZipFile
 
+from runtime_inputs import runtime_fingerprint
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -52,24 +54,8 @@ def main() -> int:
         or not re.fullmatch(r"[a-f0-9]{40}", descriptor["source_commit"])
     ):
         raise ValueError("Invalid Cat publication identity")
-    changed = subprocess.run(
-        [
-            "git",
-            "diff",
-            "--quiet",
-            descriptor["source_commit"],
-            "HEAD",
-            "--",
-            "magical_handy_cats",
-            "web",
-            "tools",
-            "requirements.txt",
-            "requirements-assets.txt",
-        ],
-        cwd=ROOT,
-        check=False,
-    )
-    if changed.returncode:
+    runtime_inputs = runtime_fingerprint(ROOT, descriptor["source_commit"])
+    if runtime_inputs != runtime_fingerprint(ROOT, "HEAD"):
         raise ValueError("Reviewed game source differs from the release source")
     downloads = ROOT / ".test-site/download"
     downloads.mkdir(parents=True, exist_ok=True)
@@ -110,6 +96,8 @@ def main() -> int:
     )
     if manifest.get("sourceCommit") != descriptor["source_commit"]:
         raise ValueError("PWA source revision does not match its publication receipt")
+    if manifest.get("runtimeInputs") != runtime_inputs:
+        raise ValueError("PWA runtime inputs do not match the reviewed source")
     public = ROOT / "web/public"
     public.mkdir(exist_ok=True)
     for name in ("runtime-assets", "runtime", "python", "icons"):

@@ -14,7 +14,8 @@
     "compile:tests": "tsc --project tsconfig.unit.json",
     "check:browser": "tsc --project tsconfig.browser-tests.json",
     "check:worker": "tsc --project tsconfig.worker.json --noEmit",
-    "check:format": "prettier --check src tests browser-tests scripts *.ts tsconfig*.json package.json"
+    "check:format": "prettier --check src tests browser-tests scripts *.ts tsconfig*.json package.json",
+    "test:coverage": "npm run compile:tests && node --experimental-test-coverage --test-coverage-include=\".test-build/src/**\" --test tests/*.test.mjs"
   },
   "dependencies": {
     "fflate": "0.8.3",

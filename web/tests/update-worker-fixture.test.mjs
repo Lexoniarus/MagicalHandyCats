@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   installUpdateFixture,
   updateWorkerBootstrap,
-} from "../browser-tests/update-worker-fixture.ts";
+} from "../.test-build/browser-tests/update-worker-fixture.js";
 
 test("an opaque new tab stays untouched until navigation exposes service workers", () => {
   const names = ["window", "navigator"];

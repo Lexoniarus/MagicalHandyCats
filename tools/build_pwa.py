@@ -11,6 +11,8 @@ import sys
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from runtime_inputs import runtime_fingerprint
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -121,8 +123,9 @@ def main() -> int:
             {
                 "sourceCommit": commit,
                 "workingTreeDirty": dirty,
-                "saveSchema": 9,
+                "saveSchema": 10,
                 "protocol": "cat-room/v1",
+                "runtimeInputs": runtime_fingerprint(ROOT, commit),
             },
             indent=2,
         )
@@ -160,6 +163,7 @@ def main() -> int:
         "source_commit": commit,
         "working_tree_dirty": dirty,
         "package_id": manifest["id"],
+        "runtime_inputs": manifest["runtimeInputs"],
         "files": len(manifest["files"]),
     }
     target.with_suffix(".json").write_text(json.dumps(receipt, indent=2) + "\n")
