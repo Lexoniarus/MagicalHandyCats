@@ -80,3 +80,31 @@ test("failed movement cancels once instead of dropping; rejected start never tra
   await rejected.finish(true, null);
   assert.equal(calls.at(-1), "object_drag_start");
 });
+
+for (const reason of ["native-cancel", "invalid-drop", "failed-move"]) {
+  test(`${reason} projects the strict cancellation contract without drop coordinates`, async () => {
+    const calls = [];
+    const drag = new ObjectDragSequence(async (name, args) => {
+      calls.push({ name, args });
+      return reason === "failed-move" && name === "object_drag_move"
+        ? undefined
+        : ok;
+    }, `gesture-${reason}`);
+    const target = { x: 65, depth: 107, height: 0, offer: true };
+    drag.start({ instance_id: "same-mouse", revision: 1 }, target);
+    if (reason === "failed-move") {
+      drag.move({ ...target, x: 75 });
+      await new Promise((done) => setImmediate(done));
+    }
+    await drag.finish(
+      reason === "native-cancel",
+      reason === "invalid-drop" ? null : target,
+    );
+    const terminal = calls.filter((call) =>
+      ["object_drag_cancel", "object_drag_drop"].includes(call.name),
+    );
+    assert.deepEqual(terminal, [
+      { name: "object_drag_cancel", args: { gesture_id: `gesture-${reason}` } },
+    ]);
+  });
+}

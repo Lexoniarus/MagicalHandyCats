@@ -97,14 +97,13 @@ export class ObjectDragSequence {
     await this.tail;
     if (!this.accepted) return;
     if (!cancelled && point && !this.failed) await this.flush();
+    const cancel = cancelled || !point || this.failed;
+    // Cancellation lets the backend select a safe location; only a drop has a target.
     await this.command(
-      cancelled || !point || this.failed
-        ? "object_drag_cancel"
-        : "object_drag_drop",
-      {
-        gesture_id: this.id,
-        ...(point ?? {}),
-      },
+      cancel ? "object_drag_cancel" : "object_drag_drop",
+      cancel
+        ? { gesture_id: this.id }
+        : { gesture_id: this.id, ...(point ?? {}) },
     ).catch(() => undefined);
   }
 }

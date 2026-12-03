@@ -280,7 +280,7 @@ test("the real singleton mouse drags through one ordered gesture and final targe
 
 test("native pointer-capture loss cancels the real mouse gesture without a drop", async ({
   page,
-}) => {
+}, info) => {
   await isolatedRoom(page);
   const mouse = await page.evaluate(() =>
     window.__catBehaviorProbe.latest!.objects.find(
@@ -329,6 +329,37 @@ test("native pointer-capture loss cancels the real mouse gesture without a drop"
       ),
     ),
   ).toBe(false);
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const reply = window.__catBehaviorProbe.completed.find(
+          (item) => item.name === "object_drag_cancel",
+        );
+        if (reply && !reply.ok)
+          throw new Error(
+            `Native cancellation rejected: ${JSON.stringify(reply)}`,
+          );
+        return reply ? { ok: reply.ok, saved: reply.saved } : null;
+      }),
+    )
+    .toEqual({ ok: true, saved: true });
+  const cancelled = await page.evaluate(() =>
+    window.__catBehaviorProbe.sent.filter(
+      (item) => item.name === "object_drag_cancel",
+    ),
+  );
+  expect(cancelled).toHaveLength(1);
+  expect(Object.keys(cancelled[0]!.args)).toEqual(["gesture_id"]);
+  await info.attach("saved-native-pointer-cancellation", {
+    body: JSON.stringify(
+      await page.evaluate(() =>
+        window.__catBehaviorProbe.completed.filter(
+          (item) => item.name === "object_drag_cancel",
+        ),
+      ),
+    ),
+    contentType: "application/json",
+  });
   await expect
     .poll(() =>
       page.evaluate(
