@@ -47,14 +47,18 @@ not claim DRM protection or permission to redistribute the source packs.
 ## Animation and contact contract
 
 The runtime manifest records all 19 inspected Pochi dispositions (126 source
-frames), while excluded injury/static-death and reserved crying art is not
-exported. Attack exports only the five VFX-free frames 0 through 4. Source PNGs
-provide no authored timing; durations are provisional playback defaults. Keep
+frames). Crying provides a bounded unhappy reaction; the two Dead clips provide
+finite playful flops and rest/recovery, without death gameplay. Dead1 uses the
+reviewed native-palette cleanup of 109 red pixels. Hurt omits its red frame 6;
+Attack uses only the five VFX-free frames 0 through 4. The 26 playback profiles
+in `data/pochi_playback.json` define timing, loops, holds and reverse recovery.
+Source PNGs provide no authored timing; these are explicit game defaults. Keep
 native 64-by-64 cells, fixed clip baselines and source bobbing. Never center each
 frame's alpha bounds independently. Loops apply no game effects.
 
-Food and water use Happy frame 5, with the unchanged whole cat drawn last over
-the whole original bowl. At equal 0.70 scale, the cat's native origin relative
+Food and water use the complete Happy sequence, with the unchanged whole cat
+drawn last over the whole original bowl. The reviewed frame-5 contact is the
+registration reference. At equal 0.70 scale, the cat's native origin relative
 to the bowl is (-1,-56): continuous arms/paws rest at the rear rim, the body is
 behind it and the opening remains clear. Do not draw a horizontal bowl strip
 over the forearms. Accepted food/drink results and stock are owned by the backend.
