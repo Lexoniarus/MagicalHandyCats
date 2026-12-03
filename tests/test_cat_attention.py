@@ -249,6 +249,11 @@ class CatAttentionTests(unittest.TestCase):
 
     def test_idle_emote_deadline_survives_reopen(self) -> None:
         self.session.update_settings(spontaneous_talk=False)
+        # This test owns the emote clock, not a simultaneous optional box trip.
+        # Persist both activity deadlines before the cold-clock reopen.
+        optional_deadline = self.session._state.lived_seconds + 10000
+        self.session._activity.next_box = optional_deadline
+        self.session._activity.next_rest = optional_deadline
         self.session._behavior.next_idle_emote = 0
         self.session._idle_emote()
         deadline = self.session._behavior.next_idle_emote
@@ -256,10 +261,22 @@ class CatAttentionTests(unittest.TestCase):
         self.clock = FakeClock(wall=self.clock.wall, uptime=2)
         self.session = self.open()
         self.assertEqual(self.session._behavior.next_idle_emote, deadline)
+        self.assertEqual(self.session._activity.next_box, optional_deadline)
+        self.assertEqual(self.session._activity.next_rest, optional_deadline)
         self.session._idle_emote()
         self.assertEqual(self.session.speech_snapshot().emote, "")
         self.tick(deadline - self.session._state.lived_seconds + 1)
         self.assertTrue(self.session.speech_snapshot().emote)
+
+    def test_idle_emote_remains_due_while_real_box_approach_is_active(self) -> None:
+        self.session.update_settings(spontaneous_talk=False)
+        self.session._behavior.next_idle_emote = 0
+        self.session._activity.next_box = 0
+        self.tick()
+        self.assertEqual(self.session._activity.box_phase, "approach_floor")
+        self.assertFalse(self.session._spatial.idle_ready)
+        self.assertEqual(self.session.speech_snapshot().emote, "")
+        self.assertEqual(self.session._behavior.next_idle_emote, 0)
 
     def test_old_checkpoint_adds_idle_grace_and_preserves_progress(self) -> None:
         self.healthy(lived_seconds=10000)
