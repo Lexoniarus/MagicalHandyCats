@@ -86,10 +86,14 @@ async function roomReady(page: Page): Promise<void> {
       const failure = page.locator(".boot-error");
       if (await failure.isVisible())
         throw new Error(`Room startup failed: ${await failure.innerText()}`);
-      return page.locator('canvas[aria-label="Katzenzimmer"]').isVisible();
+      const states = await page.locator(".pet-state").allTextContents();
+      return (
+        (await page.locator('canvas[aria-label="Katzenzimmer"]').isVisible()) &&
+        states.length === 1 &&
+        /Pochi ist /.test(states[0] ?? "")
+      );
     })
     .toBe(true);
-  await expect(page.locator(".pet-state")).toHaveText(/Pochi ist /);
 }
 
 async function expandedUpdates(page: Page) {
@@ -592,7 +596,7 @@ test("actual legacy 108 migrates automatically through the upgrade entry after i
 }, info) => {
   const caseId = `legacy-${info.project.name}`;
   const identities = await configure(page, caseId, "legacy");
-  await seed(page);
+  // Fresh Playwright storage lets the immutable legacy app create its own save.
   await page.goto(application(caseId));
   await roomReady(page);
   await installed(page);
@@ -601,6 +605,7 @@ test("actual legacy 108 migrates automatically through the upgrade entry after i
     .getByRole("button", { name: "Einstellungen", exact: true })
     .click();
   await page.locator('select[data-focus="zodiac"]').selectOption("leo");
+  await expect(page.locator(".cat-app")).toHaveAttribute("data-busy", "false");
   await page.getByRole("button", { name: "Schließen", exact: true }).click();
   await configure(page, caseId, "B");
   const upgrade = await context.newPage();
