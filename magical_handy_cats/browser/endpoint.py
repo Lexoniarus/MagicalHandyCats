@@ -34,6 +34,8 @@ COMMANDS = ROOM_COMMANDS | frozenset({
     "reconcile",
     "absence_ack",
     "object_feedback_ack",
+    "motion_ready",
+    "motion_presented",
 })
 READS = frozenset({"snapshot", "forecast", "reconcile"})
 STREAMS = frozenset({"tick", "object_drag_move", "frontend_activity"})
@@ -42,6 +44,7 @@ STREAMS = frozenset({"tick", "object_drag_move", "frontend_activity"})
 class BrowserEndpoint:
     def __init__(self, session: CatSession, release_network: Any = None) -> None:
         self.session = session
+        session.configure_presentation()
         self.release_network = release_network
 
     def after_flush(self) -> None:
@@ -77,10 +80,14 @@ class BrowserEndpoint:
             ):
                 raise ValueError("Unbekannte Katzen-Aktion.")
             validate_arguments(name, args)
+            if "actor_id" in request and not isinstance(request["actor_id"], str):
+                raise ValueError("Die Aktion benötigt eine gültige Katzenkennung.")
+            self.session.cat.require_actor(request.get("actor_id"))
             # Also rejects nonfinite numbers before they reach typed owners.
-            canonical = json.dumps(
-                {"name": name, "args": args}, sort_keys=True, allow_nan=False
-            )
+            command = {"name": name, "args": args}
+            if "actor_id" in request:
+                command["actor_id"] = request["actor_id"]
+            canonical = json.dumps(command, sort_keys=True, allow_nan=False)
             digest = hashlib.sha256(canonical.encode()).hexdigest()
             key = f"{installation}:{request_id}"
             if name == "retry_save":

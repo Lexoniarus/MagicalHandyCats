@@ -23,6 +23,7 @@ from magical_handy_cats.infrastructure.sqlite.store import SqliteStateStore
 from magical_handy_cats.world.portrait import PortraitPoint
 from magical_handy_cats.world.portrait_navigation import floor_point_clear
 from tests.fakes import FakeClock
+from tests.support.portrait import present_motion, present_toy_inspection
 from tests.support.social import ManualSocialWorker
 
 
@@ -187,8 +188,11 @@ class BrowserEndpointTests(unittest.TestCase):
 
     def advance(self, seconds: float) -> None:
         for _ in range(round(seconds * 4)):
+            present_motion(self.session, self.send)
             self.clock.advance(0.25)
             self.session.tick()
+            present_motion(self.session, self.send)
+            present_toy_inspection(self.session, self.send)
 
     def test_snapshot_has_seven_needs_without_private_game_or_journal_data(
         self,

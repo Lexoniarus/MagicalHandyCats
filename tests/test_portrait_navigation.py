@@ -63,7 +63,7 @@ class PortraitNavigationTests(unittest.TestCase):
 
     def test_blocked_tree_entry_prevents_both_ascent_and_descent(self) -> None:
         room = PortraitRoom.load()
-        entry = room.support("tree_entry").point
+        entry = room.support("tree_hub").point
         blocker = (PortraitObstacle(
             "item", entry.x - 2, entry.depth - 2,
             entry.x + 2, entry.depth + 2,

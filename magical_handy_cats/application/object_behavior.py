@@ -626,7 +626,7 @@ class ObjectBehaviorCoordinator:
                 # even when unwanted; intake remains a separate decision.
                 and (
                     not known.recognized
-                    or known.kind in ("food", "book")
+                    or known.kind in ("food", "book", "toy")
                     or (
                         offer_ready
                         and decide_object_use(

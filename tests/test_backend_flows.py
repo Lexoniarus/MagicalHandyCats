@@ -222,7 +222,8 @@ class BackendFlowTests(unittest.TestCase):
         self.session.consume_item(item.instance_id, interaction_id="second")
         self.assertEqual(self.session.snapshot().pet.satiety, after)
         self.assertEqual(
-            self.session.world_snapshot().objects[0].state, ObjectState.CONSUMED
+            next(i for i in self.session.world_snapshot().objects
+                 if i.instance_id == item.instance_id).state, ObjectState.CONSUMED
         )
 
     def test_wish_forecast_is_isolated_and_pin_and_dismiss_persist(self) -> None:
@@ -303,7 +304,8 @@ class BackendFlowTests(unittest.TestCase):
         item = self.session.place_item("apple", x=50)
         self.session.offer_item(item.instance_id, revision=item.revision)
         self.session.complete_item_inspection(item.instance_id)
-        held = self.session.world_snapshot().objects[0]
+        held = next(i for i in self.session.world_snapshot().objects
+                    if i.instance_id == item.instance_id)
         self.session.put_down_item(item.instance_id, revision=held.revision, x=50)
         self.clock.advance(120)
         self.session.tick()

@@ -132,7 +132,7 @@ def _support_path(room: PortraitRoom, first: str, last: str) -> list[str] | None
         if path[-1] == last:
             return path
         for a, b in room.edges:
-            neighbor = b if a == path[-1] else a if b == path[-1] else None
+            neighbor = b if a == path[-1] else None
             if (neighbor is not None and neighbor not in visited
                     and room.support(neighbor).admitted):
                 visited.add(neighbor)
@@ -160,7 +160,10 @@ def navigate_portrait(
             if direct is not None:
                 return PortraitRoute(tuple(room.support(identity).point
                                            for identity in direct), destination)
-        descent = _support_path(room, current.id, "tree_entry")
+        exit_support = next((support.id for support in room.supports
+                             if support.point == current.approach
+                             and support.point.elevation == 0), "tree_hub")
+        descent = _support_path(room, current.id, exit_support)
         if descent is None:
             if current.station_id == "bed":
                 points.append(current.approach)
@@ -175,7 +178,10 @@ def navigate_portrait(
         return None
     points.extend(route[1:])
     if target.point.elevation > 0:
-        ascent = _support_path(room, "tree_entry", target.id)
+        entry_support = next((support.id for support in room.supports
+                              if support.point == target.approach
+                              and support.point.elevation == 0), "tree_hub")
+        ascent = _support_path(room, entry_support, target.id)
         if ascent is None:
             if target.station_id != "bed":
                 return None

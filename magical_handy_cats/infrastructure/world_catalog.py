@@ -24,6 +24,13 @@ def build_domain_definitions(foods: FoodCatalog) -> tuple[ObjectDefinition, ...]
     return (
         *definitions,
         ObjectDefinition(
+            "toy_mouse",
+            "toy_mouse",
+            interactions=frozenset((ObjectInteraction.PLAY,)),
+            singleton=True,
+        ),
+        ObjectDefinition("cat_box", "cat_box", singleton=True),
+        ObjectDefinition(
             "water",
             "water",
             interactions=frozenset((ObjectInteraction.DRINK,)),

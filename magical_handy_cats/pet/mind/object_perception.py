@@ -8,7 +8,7 @@ from typing import Literal
 
 from ..balance import BALANCE
 
-ConsumableKind = Literal["food", "drink", "book"]
+ConsumableKind = Literal["food", "drink", "book", "toy"]
 
 
 @dataclass(frozen=True, slots=True)

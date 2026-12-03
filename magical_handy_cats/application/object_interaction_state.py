@@ -265,6 +265,14 @@ class ReadingPhase:
 
 
 @dataclass(slots=True)
+class PlayingPhase:
+    name: ClassVar[Literal["play"]] = "play"
+    feedback: PhaseFeedback = field(
+        default_factory=lambda: PhaseFeedback(completed=True)
+    )
+
+
+@dataclass(slots=True)
 class DecisionPhase:
     name: ClassVar[Literal["decide"]] = "decide"
     decision: ObjectUseDecision
@@ -292,6 +300,7 @@ PhaseState: TypeAlias = (
     | PutDownPhase
     | InspectionPhase
     | ReadingPhase
+    | PlayingPhase
     | DecisionPhase
     | WaitingPhase
     | SearchPhase

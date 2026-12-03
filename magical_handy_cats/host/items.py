@@ -76,12 +76,12 @@ class CatItems:
         )
         self._memory.note_acquired(record, now=self._inputs().monotonic_time)
         self._records[instance_id] = record
-        self.consumption.begin_handover(
-            self._world,
-            instance_id,
-            self._inputs(),
-            memory_id=record,
-        )
+        definition = next(d for d in self._world.snapshot().definitions
+                          if d.definition_id == item.definition_id)
+        if ObjectInteraction.PLAY not in definition.interactions:
+            self.consumption.begin_handover(
+                self._world, instance_id, self._inputs(), memory_id=record,
+            )
         return True
 
     def inspected(self, instance_id: str) -> None:
@@ -97,7 +97,9 @@ class CatItems:
         known = self._memory.get(record)
         assert known is not None
         kind: ConsumableKind = (
-            "book"
+            "toy"
+            if ObjectInteraction.PLAY in definition.interactions
+            else "book"
             if ObjectInteraction.READ in definition.interactions
             else "drink"
             if ObjectInteraction.DRINK in definition.interactions
@@ -120,12 +122,10 @@ class CatItems:
             preserve_record=True,
             instance_id=instance_id,
         )
-        self.consumption.acknowledge_handover(
-            self._world,
-            instance_id,
-            self._inputs(),
-            memory_id=record,
-        )
+        if kind != "toy":
+            self.consumption.acknowledge_handover(
+                self._world, instance_id, self._inputs(), memory_id=record,
+            )
 
     def consume(self, instance_id: str, interaction_id: str) -> ConsumptionOutcome:
         record = self._records.get(instance_id)

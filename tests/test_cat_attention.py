@@ -158,9 +158,13 @@ class CatAttentionTests(unittest.TestCase):
         self.healthy(fun=20)
         for _ in range(40):
             self.tick()
-            if self.session._spatial.physical_presentation() is not None:
+            if self.session._toy.active:
                 break
-        self.assertIsNotNone(self.session._spatial.physical_presentation())
+            if (self.session._toy.physical_presentation()
+                or self.session._spatial.physical_presentation()) is not None:
+                break
+        self.assertTrue(self.session._toy.active
+                        or self.session._spatial.physical_presentation() is not None)
         self.healthy(hydration=10, fun=20)
         before = self.session._state.friendship_history
         for _ in range(40):

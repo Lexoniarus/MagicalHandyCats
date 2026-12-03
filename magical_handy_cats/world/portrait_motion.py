@@ -1,7 +1,8 @@
 """Measured, reversible portrait motion with one backend-owned playback clock.
 
 Jump source pixels retain their 64-pixel pivot and authored vertical bob. The
-root travels through an exterior corridor; it receives no additional parabola.
+root follows a directed continuous recipe outside measured furniture volumes.
+Legacy corridor checkpoints remain readable only to finish a committed safe leg.
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ from .portrait import PortraitPoint, PortraitRoom
 FRAME_SECONDS = 0.09
 PREPARE_SECONDS = FRAME_SECONDS
 FLIGHT_SECONDS = 6 * FRAME_SECONDS
-LANDING_SECONDS = 6 * FRAME_SECONDS
+LANDING_SECONDS = 4 * FRAME_SECONDS
 JUMP_SECONDS = PREPARE_SECONDS + FLIGHT_SECONDS + LANDING_SECONDS
 WALK_SPEED = 32.0
 # Native Jump.png opaque bounds in each unchanged 64-by-64 source cell.
@@ -81,6 +82,46 @@ def _corridor_samples(room: PortraitRoom, start: PortraitPoint,
                  for value in divisions)
 
 
+def _jump_samples(room: PortraitRoom, start: PortraitPoint,
+                  target: PortraitPoint) -> tuple[MotionSample, ...]:
+    """Directed, monotone recipes; existing sprite bob stays in original pixels."""
+    source = next((s for s in room.supports if s.point == start), None)
+    destination = next((s for s in room.supports if s.point == target), None)
+    rising = target.elevation > start.elevation
+    support = destination if rising else source
+    identity = support.id if support is not None else ""
+    heights = {
+        ("perch", "tree_top"): 50.0,
+        ("stairs", "tree_lower"): 18.0,
+        ("stairs", "tree_top"): 24.0,
+        ("stairs", "tree_step"): 8.0,
+    }
+    height = heights.get((room.variant, identity), 8.0)
+    # Descent is outward movement with its apex at launch. An exponential
+    # horizontal profile clears the original slab before gravity lowers the root.
+    departure = {("perch", "tree_top"): 3.0,
+                 ("stairs", "tree_lower"): 2.0}.get((room.variant, identity), 0.0)
+    samples: list[MotionSample] = []
+    for index in range(97):
+        progress = index / 96
+        horizontal = progress
+        if not rising and departure:
+            horizontal = ((1 - math.exp(-departure * progress))
+                          / (1 - math.exp(-departure)))
+        elevation = (
+            start.elevation + (target.elevation - start.elevation) * progress
+            + 4 * height * progress * (1 - progress)
+            if rising else
+            start.elevation + (target.elevation - start.elevation) * progress ** 2
+        )
+        samples.append(MotionSample(progress, PortraitPoint(
+            start.x + (target.x - start.x) * horizontal,
+            start.depth + (target.depth - start.depth) * horizontal,
+            max(0.0, elevation),
+        )))
+    return tuple(samples)
+
+
 def hold_pose(room: PortraitRoom, identity: str | None) -> str:
     if identity is None:
         return "idle"
@@ -110,14 +151,20 @@ class PortraitMotion:
     elapsed: float = 0.0
     recovery_mode: str | None = None
     hold_frame: int | None = None
+    recipe_version: int = 2
+    recipe: str = "support"
 
     @property
     def total_duration(self) -> float:
         if self.kind == "jump":
-            return JUMP_SECONDS
+            return PREPARE_SECONDS + FLIGHT_SECONDS + self.landing_duration
         return math.dist((self.source.x, self.source.depth, self.source.elevation),
                          (self.target.x, self.target.depth, self.target.elevation)
                          ) / WALK_SPEED
+
+    @property
+    def landing_duration(self) -> float:
+        return (6 if self.recipe_version == 1 else 4) * FRAME_SECONDS
 
     @property
     def phase(self) -> tuple[str, float, float, int | None, int | None]:
@@ -128,7 +175,7 @@ class PortraitMotion:
         if self.elapsed < PREPARE_SECONDS + FLIGHT_SECONDS - _EPSILON:
             return ("flight", self.elapsed - PREPARE_SECONDS, FLIGHT_SECONDS, 0, 5)
         return ("landing", self.elapsed - PREPARE_SECONDS - FLIGHT_SECONDS,
-                LANDING_SECONDS, 6, 11)
+                self.landing_duration, 6, 11 if self.recipe_version == 1 else 9)
 
     @property
     def position(self) -> PortraitPoint:
@@ -140,6 +187,8 @@ class PortraitMotion:
         return sample_position(self.samples, elapsed / duration if duration else 1)
 
     def facing_at(self, progress: float) -> int:
+        if self.recipe_version >= 2:
+            return self.facing
         facing = self.facing
         for first, last in zip(self.samples, self.samples[1:]):
             if first.progress > progress + _EPSILON:
@@ -173,22 +222,47 @@ class PortraitMotion:
             "samples": [sample.snapshot() for sample in samples],
             "pose_locked": self.recovery_mode in ("escape", "settle"),
             "hold_frame": self.hold_frame, "recovery_mode": self.recovery_mode,
+            "timeline": self.timeline(),
+            "recipe": self.recipe,
+        }
+
+    def timeline(self) -> dict[str, Any]:
+        """The entire admitted leg lets a renderer cross worker poll boundaries."""
+        phases = ([{
+            "name": "walk", "start": 0.0, "duration": self.total_duration,
+            "frame_start": None, "frame_end": None,
+        }] if self.kind == "walk" else [
+            {"name": "prepare", "start": 0.0, "duration": PREPARE_SECONDS,
+             "frame_start": None, "frame_end": None},
+            {"name": "flight", "start": PREPARE_SECONDS,
+             "duration": FLIGHT_SECONDS, "frame_start": 0, "frame_end": 5},
+            {"name": "landing", "start": PREPARE_SECONDS + FLIGHT_SECONDS,
+             "duration": self.landing_duration, "frame_start": 6,
+             "frame_end": 11 if self.recipe_version == 1 else 9},
+        ])
+        return {
+            "version": 2, "elapsed": self.elapsed,
+            "total_duration": self.total_duration, "phases": phases,
+            "flight_samples": [sample.snapshot() for sample in self.samples],
+            "facing": self.facing,
         }
 
     def export(self) -> dict[str, Any]:
         return {
-            "version": 1, "id": self.id, "kind": self.kind,
+            "version": self.recipe_version, "id": self.id, "kind": self.kind,
             "source": asdict(self.source), "target": asdict(self.target),
             "samples": [sample.snapshot() for sample in self.samples],
             "source_support": self.source_support,
             "target_support": self.target_support, "facing": self.facing,
             "hold_pose": self.hold_pose, "elapsed": self.elapsed,
             "recovery_mode": self.recovery_mode, "hold_frame": self.hold_frame,
+            "recipe": self.recipe,
         }
 
     @classmethod
     def restore(cls, data: dict[str, Any]) -> PortraitMotion:
-        if data.get("version") != 1 or data.get("kind") not in ("walk", "jump"):
+        if (data.get("version") not in (1, 2)
+                or data.get("kind") not in ("walk", "jump")):
             raise ValueError("Unsupported portrait motion checkpoint")
         samples = tuple(MotionSample(float(row["progress"]), PortraitPoint(
             float(row["x"]), float(row["depth"]), float(row["elevation"]),
@@ -204,11 +278,13 @@ class PortraitMotion:
                      samples, data["source_support"], data["target_support"],
                      int(data["facing"]), str(data["hold_pose"]),
                      float(data["elapsed"]), data.get("recovery_mode"),
-                     data.get("hold_frame"))
+                     data.get("hold_frame"), recipe_version=int(data["version"]),
+                     recipe=str(data.get("recipe", "support")))
         if (not math.isfinite(motion.elapsed) or motion.elapsed < 0
                 or motion.elapsed > motion.total_duration + _EPSILON
                 or not motion.id or motion.facing not in (-1, 1)
                 or motion.source == motion.target
+                or motion.recipe not in ("support", "box_enter", "box_exit")
                 or motion.recovery_mode not in (None, "escape", "settle", "departure")
                 or motion.hold_frame != (4 if motion.recovery_mode else None)
                 or samples[0].point != motion.source
@@ -218,15 +294,20 @@ class PortraitMotion:
 
 
 def plan_motion(room: PortraitRoom, start: PortraitPoint, target: PortraitPoint,
-                identity: str, facing: int = 1) -> PortraitMotion:
+                identity: str, facing: int = 1, *, recipe_version: int = 2,
+                ) -> PortraitMotion:
     source_support = next((s.id for s in room.supports if s.point == start), None)
     target_support = next((s.id for s in room.supports if s.point == target), None)
     kind = "jump" if start.elevation or target.elevation else "walk"
-    samples = (_corridor_samples(room, start, target) if kind == "jump" else (
+    samples = ((_corridor_samples(room, start, target) if recipe_version == 1
+                else _jump_samples(room, start, target)) if kind == "jump" else (
         MotionSample(0, start), MotionSample(1, target),
     ))
+    if abs(target.x - start.x) > .01:
+        facing = -1 if target.x < start.x else 1
     return PortraitMotion(identity, kind, start, target, samples, source_support,
-                          target_support, facing, hold_pose(room, source_support))
+                          target_support, facing, hold_pose(room, source_support),
+                          recipe_version=recipe_version)
 
 
 def jump_clearance_violations(room: PortraitRoom, motion: PortraitMotion
@@ -274,11 +355,28 @@ def jump_clearance_violations(room: PortraitRoom, motion: PortraitMotion
                 body_high > platform.point.elevation - 1.4
             ):
                 failures.add(platform.id)
+        for post in room.posts:
+            if (body_right > post.left + _EPSILON
+                    and body_left < post.right - _EPSILON
+                    and body_front > post.back + _EPSILON
+                    and body_back < post.front - _EPSILON
+                    and body_low < post.top - _EPSILON
+                    and body_high > post.bottom + _EPSILON):
+                failures.add(post.id)
     return tuple(sorted(failures))
 
 
 def motion_is_admitted(room: PortraitRoom, motion: PortraitMotion) -> bool:
     """Versioned checkpoints must match the current immutable movement recipe."""
+    if motion.recipe in ("box_enter", "box_exit"):
+        expected = plan_box_motion(
+            room, motion.source, motion.target, motion.id,
+            entering=motion.recipe == "box_enter",
+        )
+        return (motion.kind == "jump" and motion.samples == expected.samples
+                and motion.facing == expected.facing
+                and not jump_clearance_violations(room, motion)
+                and box_rim_clear(motion))
     if motion.recovery_mode in ("escape", "settle"):
         if (motion.kind != "walk" or motion.hold_pose != "dead_2"
                 or motion.hold_frame != 4 or not low_pose_clear(room, motion)):
@@ -293,7 +391,8 @@ def motion_is_admitted(room: PortraitRoom, motion: PortraitMotion) -> bool:
         return (legacy_landing(room, motion.source, motion.target)
                 and motion.samples == (MotionSample(0, motion.source),
                                        MotionSample(1, motion.target)))
-    expected = plan_motion(room, motion.source, motion.target, motion.id, motion.facing)
+    expected = plan_motion(room, motion.source, motion.target, motion.id, motion.facing,
+                           recipe_version=motion.recipe_version)
     if motion.recovery_mode == "departure":
         expected = replace(expected, hold_pose="dead_2")
     if (expected.kind != motion.kind or expected.samples != motion.samples
@@ -305,6 +404,14 @@ def motion_is_admitted(room: PortraitRoom, motion: PortraitMotion) -> bool:
         from .portrait_navigation import floor_segment_clear
 
         return floor_segment_clear(room, motion.source, motion.target)
+    if motion.recipe_version >= 2 and motion.recovery_mode is None:
+        edge = (motion.source_support, motion.target_support)
+        bed = room.support("bed")
+        bed_leg = ((motion.source, motion.target) in (
+            (bed.approach, bed.point), (bed.point, bed.approach),
+        ))
+        if edge not in room.edges and not bed_leg:
+            return False
     departure = motion.recovery_mode == "departure" and any(
         not support.admitted and motion.source == escape_point(room, support.id)
         for support in room.supports
@@ -323,6 +430,44 @@ def motion_is_admitted(room: PortraitRoom, motion: PortraitMotion) -> bool:
            for point in (motion.source, motion.target)):
         return False
     return not jump_clearance_violations(room, motion)
+
+
+def plan_box_motion(room: PortraitRoom, start: PortraitPoint, target: PortraitPoint,
+                    identity: str, *, entering: bool) -> PortraitMotion:
+    """Hop over a source-derived 18.2-unit front rim into/out of its open volume."""
+    samples = tuple(MotionSample(index / 96, PortraitPoint(
+        start.x + (target.x - start.x) * index / 96,
+        start.depth + (target.depth - start.depth) * index / 96,
+        88 * (index / 96) * (1 - index / 96),
+    )) for index in range(97))
+    return PortraitMotion(
+        identity, "jump", start, target, samples, None, None,
+        -1 if target.x < start.x else 1, "idle",
+        recipe="box_enter" if entering else "box_exit",
+    )
+
+
+def box_rim_clear(motion: PortraitMotion) -> bool:
+    """A 20-unit front approach clears both its thin rim and opening width.
+
+    This is canonical box geometry derived from the native cardboard silhouette;
+    painter order and the full rendered transition remain separate visual checks.
+    """
+    inside = motion.target if motion.recipe == "box_enter" else motion.source
+    outside = motion.source if motion.recipe == "box_enter" else motion.target
+    if (inside.elevation or outside.elevation
+            or abs(outside.x - inside.x) > .01
+            or abs(outside.depth - inside.depth - 20) > .01):
+        return False
+    front = inside.depth + 8
+    for sample in motion.samples:
+        if abs(sample.point.depth - front) > 3:
+            continue
+        frame = min(5, int(sample.progress * 6))
+        low = sample.point.elevation + (64 - JUMP_BOUNDS[frame][3]) * CAT_SCALE
+        if low < 18.2 - _EPSILON:
+            return False
+    return True
 
 
 def escape_point(room: PortraitRoom, support_id: str) -> PortraitPoint:

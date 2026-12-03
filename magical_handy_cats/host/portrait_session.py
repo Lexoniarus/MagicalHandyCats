@@ -17,6 +17,7 @@ from ..world.portrait_motion import (
     escape_point,
     legacy_landing,
     motion_is_admitted,
+    plan_box_motion,
     plan_legacy_hold_motion,
     plan_motion,
 )
@@ -67,6 +68,11 @@ class PortraitSession:
         self.episode: StationEpisode | None = None
         self.route = tuple(PortraitPoint(**row) for row in data.get("route", []))
         self.motion: PortraitMotion | None = None
+        self._presentation_generation: str | None = None
+        self._presentation_visible = True
+        self._motion_ready = False
+        self._motion_presented = False
+        self._motion_bypass = False
         self.motion_serial = int(data.get("motion_serial", 0))
         self.migration: dict[str, Any] | None = data.get("migration")
         raw_motion = data.get("motion")
@@ -92,16 +98,24 @@ class PortraitSession:
                 self._begin_leg()
         self._validate_checkpoint()
         if self.motion is not None:
-            if (not self.route or self.motion.target != self.route[0]
-                    or not motion_is_admitted(self.geometry, self.motion)):
+            if (
+                not self.route
+                or self.motion.target != self.route[0]
+                or not motion_is_admitted(self.geometry, self.motion)
+            ):
                 raise ValueError("Saved motion is not an admitted portrait leg")
+            if self.motion.recipe.startswith("box_"):
+                self._validate_box_motion(self.motion)
             # World and motion are one atomic checkpoint; a disagreement must
             # never be repaired by silently teleporting the saved character.
             actual, expected = self.point, self.motion.position
-            if any(abs(a - b) > 1e-6 for a, b in zip(
-                (actual.x, actual.depth, actual.elevation),
-                (expected.x, expected.depth, expected.elevation),
-            )):
+            if any(
+                abs(a - b) > 1e-6
+                for a, b in zip(
+                    (actual.x, actual.depth, actual.elevation),
+                    (expected.x, expected.depth, expected.elevation),
+                )
+            ):
                 raise ValueError("World and portrait motion checkpoint disagree")
 
     def _validate_checkpoint(self) -> None:
@@ -112,14 +126,21 @@ class PortraitSession:
             raise ValueError("Portrait route has no current motion checkpoint")
         if episode is not None:
             if episode.phase not in (
-                "approach", "active", "reaction", "return", "blocked",
+                "approach",
+                "active",
+                "reaction",
+                "return",
+                "blocked",
             ):
                 raise ValueError("Unsupported station episode phase")
             if self.route and episode.phase not in ("approach", "return"):
                 raise ValueError("Station phase cannot own an active route")
-            if (episode.phase == "approach" and self.route
-                    and episode.action not in ("cancel", "call")
-                    and self.route[-1] != self.geometry.support(episode.support).point):
+            if (
+                episode.phase == "approach"
+                and self.route
+                and episode.action not in ("cancel", "call")
+                and self.route[-1] != self.geometry.support(episode.support).point
+            ):
                 raise ValueError("Station approach ends at the wrong contact")
             if episode.phase in ("active", "reaction") and (
                 self.support_id != episode.support
@@ -127,13 +148,20 @@ class PortraitSession:
             ):
                 raise ValueError("Active station has no matching confirmed contact")
         if self.motion is not None and self.motion.recovery_mode is not None:
-            expected = {"escape": "legacy_escape", "settle": "legacy_settle",
-                        "departure": "legacy_departure"}.get(self.motion.recovery_mode)
+            expected = {
+                "escape": "legacy_escape",
+                "settle": "legacy_settle",
+                "departure": "legacy_departure",
+            }.get(self.motion.recovery_mode)
             if not self.migration or self.migration.get("phase") != expected:
                 raise ValueError("Recovery motion has no matching migration owner")
         if self.recovery_required:
-            if (episode is None or episode.phase != "blocked"
-                    or self.motion or self.route):
+            if (
+                episode is None
+                or episode.phase != "blocked"
+                or self.motion
+                or self.route
+            ):
                 raise ValueError("Position recovery must preserve a blocked checkpoint")
             return
         if self.motion is None:
@@ -161,14 +189,70 @@ class PortraitSession:
         return None
 
     def motion_snapshot(self) -> dict[str, Any] | None:
-        return self.motion.snapshot() if self.motion is not None else None
+        if self.motion is None:
+            return None
+        motion = self.motion
+        gated = self._presentation_generation is not None and not self._motion_bypass
+        return {
+            **motion.snapshot(),
+            "episode_id": self.episode.id if self.episode else "",
+            "generation": self._presentation_generation or "headless",
+            "contact_object": (
+                self.episode.args.get("contact_object") if self.episode else None
+            ),
+            "lifecycle": "planned"
+            if gated and not self._motion_ready
+            else "awaiting_settle"
+            if gated and motion.elapsed >= motion.total_duration
+            else "running",
+        }
+
+    def configure_presentation(self, generation: str) -> None:
+        """A new foreground cannot replay an old visible-action intention."""
+        if self._presentation_generation == generation:
+            return
+        self._presentation_generation = generation
+        if self.motion is not None:
+            self._motion_bypass = True
+            self.cancel()
+
+    def presentation_visibility(self, visible: bool) -> None:
+        self._presentation_visible = visible
+        if not visible and self.motion is not None:
+            self._motion_bypass = True
+            self.cancel()
+
+    def receive_motion(
+        self, kind: str, motion_id: str, episode_id: str, generation: str
+    ) -> bool:
+        motion, episode = self.motion, self.episode
+        if (
+            motion is None
+            or episode is None
+            or motion.id != motion_id
+            or episode.id != episode_id
+            or generation != self._presentation_generation
+            or not self._presentation_visible
+            or self._motion_bypass
+        ):
+            return False
+        if kind == "motion_ready":
+            self._motion_ready = True
+            return True
+        if not self._motion_ready or motion.elapsed < motion.total_duration - 1e-8:
+            return False
+        self._motion_presented = True
+        return True
 
     def reserved_floor_points(self) -> tuple[PortraitPoint, ...]:
         """Protect actual contact and an already committed airborne landing."""
         points = [self.point] if self.elevation == 0 else []
-        if (self.motion is not None and self.motion.kind == "jump"
-                and self.motion.target.elevation == 0
-                and self.motion.target not in points):
+        if (
+            self.motion is not None
+            and self.motion.kind == "jump"
+            and self.motion.target.elevation == 0
+            and self.motion.target not in points
+        ):
             points.append(self.motion.target)
         return tuple(points)
 
@@ -180,12 +264,26 @@ class PortraitSession:
         """An explicit user recovery only; never reset resources or rewards."""
         if not self.recovery_required:
             raise ValueError("Für diesen Spielstand ist keine Ortsrettung nötig.")
-        candidates = [self.geometry.support("floor").point,
-                      *(PortraitPoint(x, depth) for x in (35, 85, 145)
-                        for depth in (30, 95, 105))]
-        target = next((point for point in candidates if floor_point_clear(
-            self.geometry, point, self.obstacles(),
-        )), None)
+        candidates = [
+            self.geometry.support("floor").point,
+            *(
+                PortraitPoint(x, depth)
+                for x in (35, 85, 145)
+                for depth in (30, 95, 105)
+            ),
+        ]
+        target = next(
+            (
+                point
+                for point in candidates
+                if floor_point_clear(
+                    self.geometry,
+                    point,
+                    self.obstacles(),
+                )
+            ),
+            None,
+        )
         if target is None:
             raise ValueError("Bitte zuerst eine freie Bodenfläche schaffen.")
         self._locate(target)
@@ -199,8 +297,9 @@ class PortraitSession:
         """Grandfather escape only; no removed niche becomes a new destination."""
         if self.elevation == 0:
             return
-        current = next((s for s in self.geometry.supports
-                        if s.point == self.point), None)
+        current = next(
+            (s for s in self.geometry.supports if s.point == self.point), None
+        )
         if current is not None and current.admitted and not self.route:
             return
         previous = {
@@ -212,7 +311,9 @@ class PortraitSession:
         contact = self.point
         if current is None:
             if not self.route or not legacy_landing(
-                self.geometry, self.point, self.route[0],
+                self.geometry,
+                self.point,
+                self.route[0],
             ):
                 self._require_recovery(previous)
                 return
@@ -226,23 +327,29 @@ class PortraitSession:
         if not occupant.admitted:
             exterior = escape_point(self.geometry, occupant.id)
             ground = PortraitPoint(exterior.x, exterior.depth)
-            path = floor_route(self.geometry, ground,
-                               self.geometry.support("floor").point, self.obstacles())
+            path = floor_route(
+                self.geometry,
+                ground,
+                self.geometry.support("floor").point,
+                self.obstacles(),
+            )
             if path is None:
                 self._require_recovery(previous)
                 return
             points.extend((exterior, *path))
         else:
             onward = self.geometry.return_to_floor(
-                contact, dynamic_obstacles=self.obstacles(),
+                contact,
+                dynamic_obstacles=self.obstacles(),
             )
             if onward is None:
                 self._require_recovery(previous)
                 return
             points.extend(onward.points[1:])
         self.migration = {"version": 1, "phase": phase, **previous}
-        self.episode = StationEpisode(uuid4().hex, "migration", "floor", "cancel", {},
-                                      "floor")
+        self.episode = StationEpisode(
+            uuid4().hex, "migration", "floor", "cancel", {}, "floor"
+        )
         self.route = tuple(points)
         self.pending_variant = None
         self._begin_leg()
@@ -250,13 +357,23 @@ class PortraitSession:
             self._require_recovery(previous)
 
     def _require_recovery(self, previous: dict[str, Any]) -> None:
-        self.migration = {**previous, "version": 1, "phase": "recovery_required",
-                          "reason": "unproved_legacy_motion"}
+        self.migration = {
+            **previous,
+            "version": 1,
+            "phase": "recovery_required",
+            "reason": "unproved_legacy_motion",
+        }
         self.motion, self.route = None, ()
         self.pending_variant = None
         self.episode = StationEpisode(
-            uuid4().hex, "migration", "floor", "cancel", {}, self.support_id,
-            phase="blocked", accepted=False,
+            uuid4().hex,
+            "migration",
+            "floor",
+            "cancel",
+            {},
+            self.support_id,
+            phase="blocked",
+            accepted=False,
         )
 
     @property
@@ -300,12 +417,16 @@ class PortraitSession:
             PortraitObstacle(
                 item.instance_id,
                 item.position.x - max(2, item.footprint.left),
-                spatial.depth_for(item.instance_id) - 2,
+                spatial.depth_for(item.instance_id)
+                - (8 if item.definition_id == "cat_box" else 2),
                 item.position.x + max(2, item.footprint.right),
-                spatial.depth_for(item.instance_id) + 2,
+                spatial.depth_for(item.instance_id)
+                + (8 if item.definition_id == "cat_box" else 2),
             )
             for item in snapshot.objects
-            if item.state is ObjectState.RESTING and item.position is not None
+            if item.state is ObjectState.RESTING
+            and item.position is not None
+            and item.definition_id != "toy_mouse"
         )
 
     @staticmethod
@@ -350,7 +471,10 @@ class PortraitSession:
         target = support or self.station_support(station)
         target_support = self.geometry.support(target)
         if action == "chill" and not set(target_support.poses) & {
-            "idle", "chilling", "lying", "dead_2",
+            "idle",
+            "chilling",
+            "lying",
+            "dead_2",
         }:
             raise ValueError("Auf diesem Platz kann die Katze nicht sicher ruhen.")
         if action in ("sleep", "auto_sleep") and not target_support.fits("sleeping"):
@@ -376,7 +500,7 @@ class PortraitSession:
         self._begin_leg()
         return identity
 
-    def call(self, x: float, depth: float) -> str:
+    def call(self, x: float, depth: float, *, contact_object: str | None = None) -> str:
         if self.episode is not None or self.route:
             raise ValueError("Bitte die laufende Bewegung zuerst abbrechen.")
         target = PortraitPoint(x, depth)
@@ -390,17 +514,98 @@ class PortraitSession:
             prefix = descent.points
         else:
             prefix = (self.point,)
-        path = floor_route(self.geometry, prefix[-1], target, self.obstacles())
+        obstacles = self.obstacles()
+        if contact_object is not None:
+            item = self.world.get(contact_object)
+            room = self.world.snapshot().room
+            if (
+                item.definition_id != "cat_box"
+                or item.state != ObjectState.RESTING
+                or item.position is None
+                or room is None
+                or abs(item.position.x - target.x) > 25
+                or abs(room.depth_for(contact_object) - target.depth) > 25
+            ):
+                raise ValueError("Dieser Karton ist nicht als Kontakt verfügbar.")
+            obstacles = tuple(o for o in obstacles if o.id != contact_object)
+        path = floor_route(self.geometry, prefix[-1], target, obstacles)
         if path is None:
             raise ValueError("Dort ist kein freier Laufweg.")
         identity = uuid4().hex
         self.episode = StationEpisode(
-            identity, "floor", "floor", "call", {}, self.support_id
+            identity,
+            "floor",
+            "floor",
+            "call",
+            {"contact_object": contact_object} if contact_object else {},
+            self.support_id,
         )
         self.route = (*prefix[1:], *path[1:])
         self.generation += 1
         self._begin_leg()
         return identity
+
+    def _validate_box_motion(self, motion: PortraitMotion) -> None:
+        if self.episode is None:
+            raise ValueError("Box motion requires an owning episode")
+        identity = self.episode.args.get("contact_object")
+        item = self.world.get(str(identity))
+        room = self.world.snapshot().room
+        inside = motion.target if motion.recipe == "box_enter" else motion.source
+        if (
+            item.definition_id != "cat_box"
+            or item.state != ObjectState.RESTING
+            or item.position is None
+            or room is None
+            or abs(item.position.x - inside.x) > 0.01
+            or abs(room.depth_for(item.instance_id) - inside.depth) > 0.01
+        ):
+            raise ValueError("Box motion no longer matches the same physical box")
+
+    def box_hop(self, instance: str, *, entering: bool) -> str:
+        if not self.idle_ready or self.elevation:
+            raise ValueError("Der Karton braucht zuerst einen sicheren Stand.")
+        item = self.world.get(instance)
+        room = self.world.snapshot().room
+        if item.position is None or room is None or item.definition_id != "cat_box":
+            raise ValueError("Dieser Karton ist nicht verfügbar.")
+        inside = PortraitPoint(item.position.x, room.depth_for(instance))
+        outside = PortraitPoint(inside.x, inside.depth + 20)
+        source, target = (outside, inside) if entering else (inside, outside)
+        if self.point != source:
+            raise ValueError("Die Katze steht nicht am geprüften Kartonkontakt.")
+        obstacles = tuple(o for o in self.obstacles() if o.id != instance)
+        if not floor_point_clear(self.geometry, outside, obstacles):
+            raise ValueError("Vor dem Karton ist keine freie Landefläche.")
+        identity = uuid4().hex
+        motion = plan_box_motion(
+            self.geometry, source, target, identity, entering=entering
+        )
+        if not motion_is_admitted(self.geometry, motion):
+            raise ValueError("Dieser Kartonsprung ist nicht sicher zugelassen.")
+        self.episode = StationEpisode(
+            identity, "floor", "floor", "call", {"contact_object": instance}, "floor"
+        )
+        self.route, self.motion = (target,), motion
+        self._motion_ready = self._motion_presented = False
+        self._motion_bypass = not self._presentation_visible
+        self.generation += 1
+        return identity
+
+    def redirect_floor(self, x: float, depth: float) -> str:
+        """Retarget supported pursuit without canceling its existing play budget."""
+        if self.elevation or (
+            self.episode is not None and self.episode.action != "call"
+        ):
+            raise ValueError("Die Katze braucht zuerst einen sicheren Stand.")
+        if self.motion is not None and self.motion.kind != "walk":
+            raise ValueError("Ein Sprung kann nicht im Flug umgelenkt werden.")
+        target = PortraitPoint(x, depth)
+        if floor_route(self.geometry, self.point, target, self.obstacles()) is None:
+            raise ValueError("Dort ist kein freier Laufweg.")
+        self.episode = None
+        self.route, self.motion = (), None
+        return self.call(x, depth)
 
     def change_variant(self, variant: str) -> None:
         PortraitRoom.load(variant)
@@ -430,7 +635,9 @@ class PortraitSession:
         if self.recovery_required:
             return
         if self.migration is not None and self.migration["phase"] in (
-            "legacy_escape", "legacy_settle", "legacy_departure",
+            "legacy_escape",
+            "legacy_settle",
+            "legacy_departure",
         ):
             return  # Recovery already has no pending gameplay effect to abort.
         if self.episode is None:
@@ -439,6 +646,10 @@ class PortraitSession:
         self.pending_variant = None
         # An active admitted elevated leg finishes before the checked descent.
         if self.motion is not None and self.motion.kind == "jump":
+            if self.motion.recipe.startswith("box_"):
+                # The box coordinator owns the subsequent checked exit.
+                self.route = self.route[:1]
+                return
             self.episode = replace(self.episode, action="cancel", phase="approach")
             self.route = self.route[:1]
             return
@@ -464,7 +675,9 @@ class PortraitSession:
         if episode.phase == "return":
             self.episode = None
             if self.migration is not None and self.migration["phase"] in (
-                "legacy_escape", "legacy_settle", "legacy_departure",
+                "legacy_escape",
+                "legacy_settle",
+                "legacy_departure",
             ):
                 self.migration = {"version": 1, "phase": "complete"}
             return
@@ -538,35 +751,57 @@ class PortraitSession:
             return
         self.motion_serial += 1
         motion = plan_motion(
-            self.geometry, self.point, self.route[0],
-            f"{self.generation}:{self.motion_serial}", self.facing,
+            self.geometry,
+            self.point,
+            self.route[0],
+            f"{self.generation}:{self.motion_serial}",
+            self.facing,
         )
         if self.migration and self.migration["phase"] in (
-            "legacy_escape", "legacy_settle", "legacy_departure",
+            "legacy_escape",
+            "legacy_settle",
+            "legacy_departure",
         ):
             if self.migration["phase"] == "legacy_settle":
                 motion = plan_legacy_hold_motion(
-                    self.geometry, self.point, self.route[0], motion.id, "settle",
+                    self.geometry,
+                    self.point,
+                    self.route[0],
+                    motion.id,
+                    "settle",
                 )
             elif self.point.elevation > 0:
-                support = next((s for s in self.geometry.supports
-                                if s.point == self.point), None)
+                support = next(
+                    (s for s in self.geometry.supports if s.point == self.point), None
+                )
                 if support is not None and not support.admitted:
                     motion = plan_legacy_hold_motion(
-                        self.geometry, self.point, self.route[0], motion.id, "escape",
+                        self.geometry,
+                        self.point,
+                        self.route[0],
+                        motion.id,
+                        "escape",
                     )
                 elif support is None:
-                    motion = replace(motion, recovery_mode="departure",
-                                     hold_pose="dead_2", hold_frame=4)
+                    motion = replace(
+                        motion,
+                        recovery_mode="departure",
+                        hold_pose="dead_2",
+                        hold_frame=4,
+                    )
         if not motion_is_admitted(self.geometry, motion):
             if self.migration is not None and self.migration["phase"] in (
-                "legacy_escape", "legacy_settle", "legacy_departure",
+                "legacy_escape",
+                "legacy_settle",
+                "legacy_departure",
             ):
                 self._require_recovery(self.migration)
                 return
             self._block("unsafe_transition")
             return
         self.motion = motion
+        self._motion_ready = self._motion_presented = False
+        self._motion_bypass = not self._presentation_visible
         self.facing = motion.facing
 
     def _advance_route(self, duration: float) -> bool:
@@ -577,10 +812,28 @@ class PortraitSession:
             motion = self.motion
             if motion is None:
                 return False
-            if (motion.kind == "walk" and motion.recovery_mode is None
-                    and not floor_segment_clear(
-                self.geometry, self.point, motion.target, self.obstacles(),
-            )):
+            if motion.recipe.startswith("box_"):
+                self._validate_box_motion(motion)
+            gated = (
+                self._presentation_generation is not None and not self._motion_bypass
+            )
+            if gated and not self._motion_ready:
+                return False
+            obstacles = self.obstacles()
+            if self.episode is not None:
+                contact = self.episode.args.get("contact_object")
+                if contact is not None:
+                    obstacles = tuple(o for o in obstacles if o.id != contact)
+            if (
+                motion.kind == "walk"
+                and motion.recovery_mode is None
+                and not floor_segment_clear(
+                    self.geometry,
+                    self.point,
+                    motion.target,
+                    obstacles,
+                )
+            ):
                 self._block("route_blocked")
                 return False
             spent = min(remaining, max(0, motion.total_duration - motion.elapsed))
@@ -589,6 +842,8 @@ class PortraitSession:
             self._locate(self.motion.position)
             remaining -= spent
             if self.motion.elapsed < motion.total_duration - 1e-8:
+                return False
+            if gated and not self._motion_presented:
                 return False
             # Arrival includes all six landing frames, never just a rendered
             # contact frame. The station effect is evaluated only afterwards.
@@ -602,10 +857,41 @@ class PortraitSession:
                     self.migration = {**self.migration, "phase": "legacy_departure"}
             self.route = self.route[1:]
             self.motion = None
+            if motion.recipe_version == 1 and self.route and self.migration is None:
+                self._replan_legacy_tail(self.route[-1])
             self._begin_leg()
             if remaining <= 1e-8:
                 break
         return not self.route
+
+    def _replan_legacy_tail(self, target: PortraitPoint) -> None:
+        """Finish the saved leg once, then replace old unsupported stacked links."""
+        episode = self.episode
+        if episode is None:
+            raise ValueError("An interrupted route needs its owning episode")
+        if episode.action == "call" and target.elevation == 0:
+            descent = self.geometry.return_to_floor(
+                self.point, dynamic_obstacles=self.obstacles()
+            )
+            if descent is None:
+                self._block("legacy_return_blocked")
+                return
+            floor = floor_route(
+                self.geometry, descent.points[-1], target, self.obstacles()
+            )
+            if floor is None:
+                self._block("legacy_return_blocked")
+                return
+            self.route = (*descent.points[1:], *floor[1:])
+            return
+        destination = episode.origin if episode.phase == "return" else episode.support
+        path = self.geometry.navigate(
+            self.point, destination, dynamic_obstacles=self.obstacles()
+        )
+        if path is None:
+            self._block("legacy_return_blocked")
+            return
+        self.route = path.points[1:]
 
     def physical_presentation(self) -> dict[str, Any] | None:
         episode = self.episode

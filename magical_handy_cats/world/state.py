@@ -32,6 +32,7 @@ class WorldFailure(StrEnum):
     PET_OCCUPIED = "pet_occupied"
     NOT_EDIBLE = "not_edible"
     READABLE_ALREADY_PRESENT = "readable_already_present"
+    SINGLETON_ALREADY_PRESENT = "singleton_already_present"
 
 
 class WorldOperationError(ValueError):
@@ -167,6 +168,13 @@ class WorldState:
                 or item.expires_at < 0
             ):
                 raise ValueError("Invalid restored book deadline")
+            if self._definitions[item.definition_id].singleton and any(
+                previous.definition_id == item.definition_id
+                and previous.state not in (ObjectState.REMOVED, ObjectState.CONSUMED)
+                and item.state not in (ObjectState.REMOVED, ObjectState.CONSUMED)
+                for previous in objects.values()
+            ):
+                raise ValueError("Duplicate restored singleton object")
             objects[item.instance_id] = item
         self._surface = snapshot.surface
         self._room = snapshot.room
@@ -202,7 +210,8 @@ class WorldState:
         definition = self._definitions.get(definition_id)
         if definition is None:
             return False
-        return ObjectInteraction.READ not in definition.interactions or not any(
+        return (not definition.singleton
+                and ObjectInteraction.READ not in definition.interactions) or not any(
             item.definition_id == definition_id
             and item.state not in (ObjectState.REMOVED, ObjectState.CONSUMED)
             for item in self._objects.values()
@@ -216,7 +225,10 @@ class WorldState:
         if definition_id not in self._definitions:
             raise WorldOperationError(WorldFailure.UNKNOWN_DEFINITION)
         if not self.can_place_definition(definition_id):
-            raise WorldOperationError(WorldFailure.READABLE_ALREADY_PRESENT)
+            definition = self._definitions[definition_id]
+            reason = (WorldFailure.SINGLETON_ALREADY_PRESENT if definition.singleton
+                      else WorldFailure.READABLE_ALREADY_PRESENT)
+            raise WorldOperationError(reason)
         self._validate_position(position, footprint)
         if state == ObjectState.RESTING:
             position = WorldPosition(self._surface.ground_x(position.x, footprint), 0)

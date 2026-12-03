@@ -11,6 +11,7 @@ from ..state import PetState
 from .object_decisions import ObjectUseContext, ObjectUseDecision, decide_object_use
 from .object_knowledge import ObjectKnowledge
 from .object_perception import ConsumableKind
+from .object_use import ObjectUseOutcome
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,6 +44,14 @@ class ObjectIntentions:
                 known.observed_at, "consume", ObjectUseContext.CONTINUING_WISH,
             )
         return decision
+
+    def completed_use(self, token: str, now: float, outcome: ObjectUseOutcome) -> None:
+        """Settle a toy intention without fabricating a consumed portion."""
+        self.complete(token, now, consumed=outcome == ObjectUseOutcome.CONSUMED)
+        if outcome == ObjectUseOutcome.PLAYED:
+            self._pause_until = now + BALANCE.number(
+                "stations", "play_cooldown_seconds"
+            )
 
     def cancel(self, now: float, *, consumed: bool = False) -> None:
         self.complete(self.goal.token if self.goal is not None else None,

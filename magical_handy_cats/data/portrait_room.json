@@ -402,18 +402,42 @@
             "dead_2"
           ],
           "approach": [
-            73,
-            89,
+            105,
+            95,
             0
           ],
           "occlusion": "tree_top_front",
           "foregroundRow": 23
+        },
+        {
+          "id": "tree_hub",
+          "station": "tree",
+          "point": [
+            105,
+            95,
+            0
+          ],
+          "halfWidth": 8,
+          "halfDepth": 3,
+          "clearance": 100,
+          "poses": [
+            "idle"
+          ],
+          "approach": [
+            105,
+            95,
+            0
+          ]
         }
       ],
       "edges": [
         [
-          "tree_entry",
+          "tree_hub",
           "tree_top"
+        ],
+        [
+          "tree_top",
+          "tree_hub"
         ]
       ],
       "legacyEdges": [
@@ -432,6 +456,21 @@
         [
           "tree_middle",
           "tree_top"
+        ],
+        [
+          "tree_entry",
+          "tree_top"
+        ]
+      ],
+      "posts": [
+        [
+          "perch_central_post",
+          30,
+          39.1,
+          78,
+          88,
+          3.7,
+          99
         ]
       ]
     },
@@ -537,8 +576,8 @@
             "transit"
           ],
           "approach": [
-            83,
-            91,
+            105,
+            95,
             0
           ],
           "occlusion": "stairs_step_front",
@@ -561,8 +600,8 @@
             "dead_2"
           ],
           "approach": [
-            83,
-            91,
+            82,
+            65,
             0
           ],
           "occlusion": "stairs_lower_front",
@@ -585,15 +624,81 @@
             "dead_2"
           ],
           "approach": [
-            83,
-            91,
+            105,
+            95,
             0
           ],
           "occlusion": "stairs_top_front",
           "foregroundRow": 23
+        },
+        {
+          "id": "tree_hub",
+          "station": "tree",
+          "point": [
+            105,
+            95,
+            0
+          ],
+          "halfWidth": 8,
+          "halfDepth": 3,
+          "clearance": 100,
+          "poses": [
+            "idle"
+          ],
+          "approach": [
+            105,
+            95,
+            0
+          ]
+        },
+        {
+          "id": "tree_lower_hub",
+          "station": "tree",
+          "point": [
+            82,
+            65,
+            0
+          ],
+          "halfWidth": 8,
+          "halfDepth": 3,
+          "clearance": 100,
+          "poses": [
+            "idle"
+          ],
+          "approach": [
+            82,
+            65,
+            0
+          ]
         }
       ],
       "edges": [
+        [
+          "tree_hub",
+          "tree_step"
+        ],
+        [
+          "tree_step",
+          "tree_hub"
+        ],
+        [
+          "tree_lower_hub",
+          "tree_lower"
+        ],
+        [
+          "tree_lower",
+          "tree_lower_hub"
+        ],
+        [
+          "tree_hub",
+          "tree_top"
+        ],
+        [
+          "tree_top",
+          "tree_hub"
+        ]
+      ],
+      "legacyEdges": [
         [
           "tree_entry",
           "tree_step"
@@ -606,11 +711,40 @@
           "tree_lower",
           "tree_top"
         ]
+      ],
+      "posts": [
+        [
+          "stairs_rear_left_post",
+          11,
+          18,
+          57,
+          61,
+          0.9,
+          72.5
+        ],
+        [
+          "stairs_front_post",
+          32,
+          39,
+          69,
+          73,
+          0.9,
+          72.5
+        ],
+        [
+          "stairs_rear_right_post",
+          48.1,
+          55.8,
+          57,
+          61,
+          22.1,
+          72.5
+        ]
       ]
     }
   },
   "motion": {
-    "version": 1,
+    "version": 2,
     "jumpSource": "RetroCatsPaid/RetroCatsPaid/Cats/Sprites/Jump.png",
     "sourceCell": [
       64,
@@ -631,10 +765,12 @@
     "contactFrame": 6,
     "landingFrames": [
       6,
-      11
+      9
     ],
     "exteriorCorridorMargin": 20.2,
     "clearanceOwner": "world/portrait_motion.py",
-    "proofBoundary": "Conservative measured platform volumes and original native alpha bounds; rendered transitions require separate visual acceptance."
-  }
+    "proofBoundary": "Conservative measured platform volumes and original native alpha bounds; rendered transitions require separate visual acceptance.",
+    "routePolicy": "Directed exterior hub arcs; unsafe stacked links route through the floor."
+  },
+  "postMeasurement": "X/height from original native post rectangles. Depth authored conservatively from front/rear platform topology, not uniquely measured from 2D pixels. Clearance and rendered occlusion are separate acceptance boundaries."
 }

@@ -57,7 +57,9 @@ def held_type_conflicts_with_memory(
     if definition is None:
         return True
     real_kind = (
-        "book"
+        "toy"
+        if ObjectInteraction.PLAY in definition.interactions
+        else "book"
         if ObjectInteraction.READ in definition.interactions
         else "drink"
         if ObjectInteraction.DRINK in definition.interactions
@@ -323,7 +325,8 @@ class ObjectAwareness:
         definition = next(row for row in world.definitions
                           if row.definition_id == item.definition_id)
         kind: ConsumableKind = (
-            "book" if ObjectInteraction.READ in definition.interactions
+            "toy" if ObjectInteraction.PLAY in definition.interactions
+            else "book" if ObjectInteraction.READ in definition.interactions
             else "drink" if ObjectInteraction.DRINK in definition.interactions
             else "food"
         )
@@ -390,11 +393,15 @@ class ObjectAwareness:
             if pose is None:
                 continue
             definition = definitions[item.definition_id]
+            if not definition.interactions:
+                continue  # Room furniture is not an unidentified food candidate.
             candidates.append(
                 ObjectCandidate(
                     item.instance_id,
                     definition.food_id or definition.definition_id,
-                    "book"
+                    "toy"
+                    if ObjectInteraction.PLAY in definition.interactions
+                    else "book"
                     if ObjectInteraction.READ in definition.interactions
                     else "drink"
                     if ObjectInteraction.DRINK in definition.interactions

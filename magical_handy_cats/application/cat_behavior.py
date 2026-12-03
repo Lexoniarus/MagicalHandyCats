@@ -94,7 +94,7 @@ class CatBehavior:
             set(blocked),
             str(data.get("last_play", "scratch_post")),
             str(data.get("last_chill", "")),
-            bool(data.get("presentation_paused", False)),
+            False,  # DOM coverage belongs to the new presentation session.
             bool(data.get("roaming", False)),
             **{name: float(value) for name, value in clocks.items()},
         )
@@ -149,7 +149,3 @@ class CatBehavior:
 
     def input(self, elapsed: float) -> None:
         self.last_input = elapsed
-        self.next_roam = max(
-            self.next_roam,
-            elapsed + BALANCE.number("cat_behavior", "roam_initial_seconds"),
-        )

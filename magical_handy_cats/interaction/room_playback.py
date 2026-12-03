@@ -49,6 +49,8 @@ class InteractionPlayback:
         self._text_id = 0
         self._receipt_offset = 0
         self._unshown = False
+        self._cue_started = 0.0
+        self._cue_duration = 0.0
         self._require_text_ack = True
         self._pending_event: str | None = None
         self._pending_wish: int | None = None
@@ -158,17 +160,31 @@ class InteractionPlayback:
                 return
         self._speech_now = speech_end
 
-    def _display_text(self, text: str, _milliseconds: int) -> None:
+    def _display_text(self, text: str, milliseconds: int) -> None:
         self._emote_id += 1
         self._text, self._emote = text, ""
         self._text_id += 1
         self._unshown = self._require_text_ack
+        self._cue_started = self._now
+        self._cue_duration = max(.5, milliseconds / 1000)
+        current = self._text_id
+
+        def expire_unread() -> None:
+            if current == self._text_id and self._unshown:
+                self.player.cancel()
+                self._hide()
+
+        # A dropped presentation receipt cannot pin a cue for the whole session.
+        # Expiration cancels the unread interaction without marking it as read.
+        self.schedule(max(30000, milliseconds * 3), expire_unread)
 
     def _display_emote(self, emote: str, milliseconds: int) -> None:
         self._text_id += 1
         self._unshown = False
         self._emote, self._text = emote, ""
         self._emote_id += 1
+        self._cue_started = self._now
+        self._cue_duration = max(.1, milliseconds / 1000)
         current = self._emote_id
 
         def clear() -> None:
@@ -190,6 +206,23 @@ class InteractionPlayback:
         self._unshown = False
         self._pending_event = None
         self._pending_wish = None
+        self.express(None)
+
+    def cue(self, actor_id: str, generation: str) -> dict[str, Any] | None:
+        """One bounded actor-bound speech or emoji surface, never a face fallback."""
+        if not self._text and not self._emote:
+            return None
+        return {
+            "id": f"{generation}:{self._text_id + self._receipt_offset}",
+            "actor_id": actor_id,
+            "generation": generation,
+            "kind": "text" if self._text else "emote",
+            "text": self._text,
+            "emote": self._emote,
+            "elapsed": max(0.0, self._now - self._cue_started),
+            "duration": self._cue_duration,
+            "requires_ack": self._unshown,
+        }
 
     def inspection_hint(self) -> None:
         """A short concurrent accent never replaces readable dialogue."""
@@ -293,10 +326,19 @@ class InteractionPlayback:
         """Restart repeated expressions without invalidating physical actions."""
         return -self._expression_id if self.expression is not None else self.action_id
 
-    def start_action(self, name: str, _duration: float) -> None:
-        """Publish semantic intent; a future renderer owns actual cat clips."""
+    def start_action(self, name: str, duration: float) -> None:
+        """Own one bounded body reaction independently of unread dialogue."""
         self.stop_animation()
         self.animation = name
+        identity = self.action_id
+
+        def finish() -> None:
+            if self.action_id == identity:
+                self.stop_animation()
+
+        self._action_timers.append(
+            self.schedule(round(max(.1, duration) * 1000), finish)
+        )
 
     def suspend(self) -> None:
         self.player.cancel()

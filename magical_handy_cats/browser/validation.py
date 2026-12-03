@@ -8,6 +8,8 @@ from typing import Any
 from ..pet.balance import BALANCE
 
 _FIELDS: dict[str, tuple[set[str], set[str]]] = {
+    "motion_ready": ({"motion_id", "episode_id", "generation"}, set()),
+    "motion_presented": ({"motion_id", "episode_id", "generation"}, set()),
     "snapshot": (set(), set()),
     "tick": (set(), set()),
     "suspend": (set(), set()),
@@ -50,7 +52,7 @@ _FIELDS: dict[str, tuple[set[str], set[str]]] = {
     "game_resume": (set(), set()),
     "frontend_activity": ({"kind"}, set()),
     "room_recover": (set(), set()),
-    "speech_ack": (set(), {"id", "text_id"}),
+    "speech_ack": (set(), {"id", "text_id", "cue_id", "actor_id", "generation"}),
     "speech_next": ({"after_speech_id"}, set()),
     "dialogue_ack": ({"receipt"}, set()),
     "wish_pin": ({"instance_id", "pinned"}, set()),

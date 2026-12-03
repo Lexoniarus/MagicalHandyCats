@@ -25,7 +25,9 @@ from .rows import boolean, read_rows, require_transaction, upsert_singleton
 
 def _identities(definitions: tuple[ObjectDefinition, ...]) -> dict[str, ConsumableKind]:
     return {
-        item.food_id or item.definition_id: "book"
+        item.food_id or item.definition_id: "toy"
+        if ObjectInteraction.PLAY in item.interactions
+        else "book"
         if ObjectInteraction.READ in item.interactions
         else "drink"
         if ObjectInteraction.DRINK in item.interactions

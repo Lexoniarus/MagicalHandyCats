@@ -22,6 +22,7 @@ from magical_handy_cats.infrastructure.sqlite.station_rows import (
 from magical_handy_cats.infrastructure.sqlite.store import SqliteStateStore
 from magical_handy_cats.pet.balance import BalanceCatalog, parse_balance
 from tests.fakes import FakeClock
+from tests.support.portrait import present_motion, present_toy_inspection
 from tests.support.social import ManualSocialWorker
 
 
@@ -59,6 +60,9 @@ class StationConfigurationTests(unittest.TestCase):
             "application.cat_stations",
             "browser.validation",
             "host.session",
+            "host.autonomy",
+            "host.toy_use",
+            "host.room_commands",
             "host.portrait_session",
             "infrastructure.sqlite.station_rows",
             "pet.state",
@@ -81,8 +85,11 @@ class StationConfigurationTests(unittest.TestCase):
 
     def advance(self, seconds: float) -> None:
         for _ in range(round(seconds * 4)):
+            present_motion(self.session, self.send)
             self.clock.advance(0.25)
             self.session.tick()
+            present_motion(self.session, self.send)
+            present_toy_inspection(self.session, self.send)
 
     def test_visible_units_share_configured_duration_and_maximum_with_the_owner(
         self,
@@ -137,7 +144,8 @@ class StationConfigurationTests(unittest.TestCase):
             )["ok"]
         )
         self.assertIsNone(self.session._stations.snapshot().play)
-        self.assertEqual(self.session.public_projection()["room"]["phase"], "return")
+        self.assertTrue(self.session._toy.pending_return)
+        self.assertIsNone(self.session._stations.snapshot().play)
 
     def test_capacity_above_four_is_exposed_validated_and_saved_without_loss(
         self,

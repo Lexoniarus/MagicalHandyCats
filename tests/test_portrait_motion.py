@@ -7,7 +7,7 @@ from dataclasses import replace
 from typing import Any
 
 from magical_handy_cats.host.offline_portrait import OfflinePortraitAccess
-from magical_handy_cats.host.portrait_session import PortraitSession
+from magical_handy_cats.host.portrait_session import PortraitSession, StationEpisode
 from magical_handy_cats.infrastructure.world_catalog import build_domain_definitions
 from magical_handy_cats.pet.food_catalog import DEFAULT_CATALOG
 from magical_handy_cats.pet.state import PetState
@@ -43,8 +43,8 @@ class PortraitMotionTests(unittest.TestCase):
         return True
 
     def start_jump(self, target: str = "tree_top") -> None:
-        self.actor._locate(self.actor.geometry.support("tree_entry").point)
-        self.actor.support_id = "tree_entry"
+        self.actor._locate(self.actor.geometry.support("tree_hub").point)
+        self.actor.support_id = "tree_hub"
         self.actor.start("tree", "probe", {}, support=target)
 
     def finish(self, actor: PortraitSession | None = None) -> None:
@@ -72,7 +72,7 @@ class PortraitMotionTests(unittest.TestCase):
         self.assertEqual(self.actor.point,
                          self.actor.geometry.support("tree_top").point)
         self.assertEqual(self.effects, [])
-        self.actor.advance(.53)
+        self.actor.advance(.35)
         self.assertEqual(self.effects, [])
         self.actor.advance(.01)
         self.assertEqual([name for name, _ in self.effects], ["probe"])
@@ -87,11 +87,19 @@ class PortraitMotionTests(unittest.TestCase):
         self.assertEqual(len(JUMP_BOUNDS), 12)
         self.assertAlmostEqual((64 - min(row[1] for row in JUMP_BOUNDS)) * .7, 36.4)
         self.assertEqual(JUMP_BOUNDS[6][3], 64)
-        # The root only changes height in the external vertical corridor.
-        for first, last in zip(motion.samples, motion.samples[1:]):
-            if first.point.elevation != last.point.elevation:
-                self.assertEqual(first.point.x, last.point.x)
-                self.assertGreater(first.point.x, 75)
+        # Root translation is a continuous directed arc, without an airborne
+        # horizontal reversal or a vertical-only corridor segment.
+        self.assertTrue(all(a.point.x > b.point.x
+                            for a, b in zip(motion.samples, motion.samples[1:])))
+        heights = [sample.point.elevation for sample in motion.samples]
+        apex = max(range(len(heights)), key=heights.__getitem__)
+        self.assertGreater(apex, 0)
+        self.assertLess(apex, len(heights) - 1)
+        self.assertTrue(all(
+            a <= b for a, b in zip(heights[:apex], heights[1:apex + 1])
+        ))
+        self.assertTrue(all(a >= b for a, b in zip(heights[apex:], heights[apex + 1:])))
+        self.assertEqual({motion.facing_at(i / 96) for i in range(97)}, {-1})
 
     def test_admitted_edges_clear_the_swept_silhouette_in_both_directions(self) -> None:
         for variant in ("perch", "stairs"):
@@ -272,6 +280,27 @@ class PortraitMotionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             PortraitMotion.restore(saved)
         self.assertEqual(FLIGHT_SECONDS, .54)
+
+    def test_committed_legacy_leg_finishes_then_replans_stacked_tail(self) -> None:
+        actor = self.actor
+        actor.change_variant("stairs")
+        entry = actor.geometry.support("tree_entry").point
+        actor._locate(entry)
+        actor.support_id = "tree_entry"
+        actor.episode = StationEpisode(
+            "legacy", "tree", "tree_top", "probe", {}, "tree_entry"
+        )
+        actor.route = tuple(actor.geometry.support(identity).point
+                            for identity in ("tree_step", "tree_lower", "tree_top"))
+        actor.motion = plan_motion(actor.geometry, entry, actor.route[0],
+                                    "legacy-leg", recipe_version=1)
+        actor.advance(.3)
+        saved = actor.export()
+        restored = PortraitSession(self.world, self.execute, saved)
+        self.finish(restored)
+        self.assertEqual([action for action, _args in self.effects], ["probe"])
+        self.assertEqual(restored.point.elevation, 0)
+        self.assertIsNone(restored.episode)
 
     def legacy_actor(self, point: PortraitPoint, support: str,
                      target: str | None = None) -> PortraitSession:

@@ -33,12 +33,14 @@ class ObjectUseDecision:
         "unrecognized",
         "unavailable",
         "read",
+        "play",
     ]
     read: bool = False
+    play: bool = False
 
     @property
     def use(self) -> bool:
-        return self.consume or self.read
+        return self.consume or self.read or self.play
 
 
 def decide_object_use(
@@ -52,6 +54,11 @@ def decide_object_use(
         return ObjectUseDecision(False, "unavailable")
     if known.kind == "book":
         return ObjectUseDecision(False, "not_needed")
+    if known.kind == "toy":
+        available = state.energy >= BALANCE.number("stations", "play_minimum_energy")
+        return ObjectUseDecision(
+            False, "play" if available else "not_needed", play=available
+        )
     drink = known.kind == "drink"
     if drink and state.sleep_episode.care_break:
         return ObjectUseDecision(False, "not_needed")

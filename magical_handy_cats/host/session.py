@@ -14,6 +14,7 @@ from uuid import uuid4
 from ..application.active_time import ActiveSessionClock, SessionInputs
 from ..application.care_requests import choose_care_request
 from ..application.cat_behavior import CatBehavior
+from ..application.cat_context import CatContext, RoomContext, restore_cat_id
 from ..application.cat_stations import CatStationCoordinator
 from ..application.commands import CareCommand
 from ..application.contact import (
@@ -22,6 +23,11 @@ from ..application.contact import (
     acknowledge_interaction_text,
 )
 from ..application.controller import CareController, CareOutcome
+from ..application.deferred_contact import (
+    ContactIntent,
+    ContactIntentPorts,
+    DeferredContactCoordinator,
+)
 from ..application.game_experience import GameExperienceCoordinator
 from ..application.horoscope_models import HoroscopeHistory, SkyCalculator
 from ..application.read_snapshot import snapshot_pet
@@ -58,8 +64,8 @@ from ..pet.food_catalog import DEFAULT_CATALOG
 from ..pet.interaction_events import SocialCompletion
 from ..pet.mind.catalog import render_wish_text
 from ..pet.mind.object_memory import ObjectMemory
+from ..pet.mind.reaction_sequence import Cue
 from ..pet.routine import context_at
-from ..pet.sleep import sleep_setting
 from ..pet.state import PetState
 from ..pet.wish_catalog import WISH_CATALOG
 from ..pet.wishes import WishContext, wish_to_express
@@ -75,6 +81,8 @@ from ..world.contracts import (
 from ..world.portrait import PortraitPoint
 from ..world.portrait_navigation import floor_point_clear
 from ..world.state import WorldState
+from .autonomy import CatBehaviorCoordinator
+from .cat_activity import CatActivityCoordinator
 from .clock import SessionClock, SystemClock
 from .content import CatContent
 from .contracts import CareReply, CatSnapshot, PendingSaveError, UncertainOperationError
@@ -82,6 +90,8 @@ from .items import CatItems
 from .offline_portrait import OfflinePortraitAccess, PreparedPortraitReader
 from .portrait_items import PortraitItems
 from .portrait_session import PortraitSession
+from .room_commands import ObjectCommandHandler, RoomCommandHandler, parse_room_command
+from .toy_use import ToyUseExecutor
 
 
 class CatSession:
@@ -104,6 +114,8 @@ class CatSession:
         self._owner_thread = get_ident()
         self._store, self._profile, self._clock = store, profile, clock
         self._runtime = store.load_runtime()
+        self._actor_id = restore_cat_id(self._runtime.get("actor_id"))
+        self._presentation_generation = uuid4().hex
         self._behavior = CatBehavior.restore(self._runtime.get("behavior", {}), 0)
         saved_spatial = self._runtime.setdefault("spatial", {})
         offline_access = self._offline_access = OfflinePortraitAccess(
@@ -206,6 +218,20 @@ class CatSession:
             started_at=clock.monotonic_time(),
             rng=rng,
         )
+        self.cat = CatContext(
+            self._actor_id, self._state, self._mind, self._memory, self._behavior
+        )
+        self.room = RoomContext(self._world, self._stations)
+        self._toy = ToyUseExecutor(
+            self._world, self._state, self._spatial, self._stations,
+            saved=self._runtime.get("toy"),
+            memory=self._memory, now=clock.monotonic_time,
+        )
+        self._activity = CatActivityCoordinator(
+            self.cat, self.room, self._spatial, saved=self._runtime.get("activity")
+        )
+        self._toy.react = self._body_reaction
+        self._toy.body_busy = lambda: self._activity.episode is not None
         self._router = ApplicationRouter(
             CareController(
                 self._state,
@@ -294,14 +320,35 @@ class CatSession:
             self._spatial,
             inputs=self._inputs,
             saved=self._runtime.get("items"),
+            toy=self._toy,
             busy=lambda: (
                 self._games.game_id is not None and not self._games.care_pause
             )
+            or self._behavior.presentation_paused
             or (
                 self._spatial.episode is not None
                 and self._spatial.episode.action != "call"
             ),
         )
+        self._room_commands = RoomCommandHandler(
+            self.cat, self.room, self._spatial,
+            ObjectCommandHandler(self._portrait_items), self._toy,
+            game_active=lambda: self._games.game_id is not None,
+        )
+        self._autonomy = CatBehaviorCoordinator(
+            self.cat, self.room, settings=self._settings, spatial=self._spatial,
+            items=self._portrait_items, games=self._games, playback=self._playback,
+            floor_point=self._book_floor_point,
+            activity=self._activity,
+        )
+        self._deferred_contact = DeferredContactCoordinator(ContactIntentPorts(
+            supported_idle=self._contact_supported_idle,
+            sleeping=lambda: self._state.sleeping,
+            critical_care=self._contact_care_priority,
+            visible=lambda: not self._behavior.presentation_paused,
+            prepare_stop=self._prepare_contact_stop,
+            deliver=self._deliver_contact,
+        ))
         self._content = CatContent(
             state=self._state,
             settings=self._settings,
@@ -489,6 +536,7 @@ class CatSession:
             self._operation["revision"] = self._revision.value + 1
         return {
             "version": 1,
+            "actor_id": self._actor_id,
             "spatial": self._spatial.export(),
             "game": self._games.export_checkpoint(),
             "behavior": self._behavior.export(),
@@ -496,6 +544,8 @@ class CatSession:
             "journal": self._journal,
             "last_result": json_value(self._last_result),
             "items": self._portrait_items.export(),
+            "toy": self._toy.export(),
+            "activity": self._activity.export(),
         }
 
     def begin_operation(
@@ -614,6 +664,8 @@ class CatSession:
             "behavior": self._behavior.export(),
             "care_pause": self._games.care_pause,
             "adaptive": json_value(self._adaptive.memory),
+            "toy": self._toy.export(),
+            "activity": self._activity.export(),
             "social": json_value(self._content.social.history)
             if self._content
             else None,
@@ -658,6 +710,15 @@ class CatSession:
         """Finite command application; neither names nor payloads evaluate code."""
         result: Any
 
+        command = parse_room_command(name, args)
+        if command is not None:
+            self._require_ready()
+            result = self._room_commands.execute(command)
+            if name in ("call", "station_cancel", "play_start", "room_variant"):
+                self._deferred_contact.cancel()
+            self._commit()
+            return result
+
         if name == "frontend_activity":
             self._router.advance_time(self._inputs())
             if args["kind"] == "input":
@@ -665,8 +726,13 @@ class CatSession:
 
             elif args["kind"] == "presentation_resume":
                 self._behavior.presentation_paused = False
+                self._spatial.presentation_visibility(True)
             else:
+                self._deferred_contact.cancel()
                 self._behavior.presentation_paused = True
+                self._spatial.presentation_visibility(False)
+                self._portrait_items.suspend()
+                self._activity.interrupt()
                 if (
                     self._spatial.episode is not None
                     and self._spatial.episode.action == "physical_play"
@@ -679,10 +745,6 @@ class CatSession:
 
         if name == "game_resume":
             return self.resume_game()
-        if name == "room_recover":
-            self._spatial.recover_legacy()
-            self._commit()
-            return None
         if name == "snapshot":
             return None
         if name == "forecast":
@@ -692,6 +754,13 @@ class CatSession:
             return self._forecast_rows
         if name == "care":
             action = str(args["action"])
+            if action == "talk" and not self._contact_supported_idle():
+                self._require_ready()
+                self._behavior.input(self._state.lived_seconds)
+                self._deferred_contact.request("talk", self._state.lived_seconds)
+                self._commit()
+                return {"queued": True, "text": "Pochi kommt erst sicher zur Ruhe."}
+            self._deferred_contact.cancel()
             if action == "sleep" and self._state.sleeping:
                 return self.perform_care("sleep")
             if action in ("feed", "sleep", "groom"):
@@ -712,129 +781,10 @@ class CatSession:
             return self.perform_care(action, food_id=args.get("food_id"))
         if name == "station_start":
             return self.station_start(args)
-        if name == "station_cancel":
-            self._require_ready()
-            station_episode = self._spatial.episode
-            if station_episode is None or station_episode.id != args["episode_id"]:
-                raise ValueError("Diese Aktion gehört zu einem älteren Ablauf.")
-            self._spatial.cancel()
-            self._commit()
-            return True
-        if name == "play_start":
-            self._require_ready()
-            station = str(args.get("station_id", "play_mouse"))
-            if self._state.sleeping or self._games.game_id is not None:
-                raise ValueError("Spielen ist gerade nicht möglich.")
-            if station not in ("mouse", "play_mouse", "toy", "play_tree", "tree"):
-                raise ValueError("An diesem Platz ist kein physisches Spiel verfügbar.")
-            stocks = self._stations.snapshot()
-            if (
-                stocks.play is not None
-                or self._state.lived_seconds < stocks.play_available_at
-                or self._state.energy
-                < BALANCE.number("stations", "play_minimum_energy")
-            ):
-                raise ValueError("Pochi braucht erst eine kleine Spielpause.")
-            activity = (
-                "mouse_play"
-                if station in ("mouse", "play_mouse", "toy")
-                else "scratch_post"
-            )
-            result = self._spatial.start(
-                station,
-                "physical_play",
-                {
-                    "joint": True,
-                    "activity": activity,
-                },
-            )
-            self._commit()
-            return result
-        if name == "play_unit_complete":
-            self._require_ready()
-            result = self._spatial.complete_play_unit(args["episode_id"], args["unit"])
-            self._commit()
-            return result
-        if name == "bowl_stock":
-            self._require_ready()
-            result = self._stations.stock_food(
-                str(args["food_id"]), int(args.get("count", 1))
-            )
-            self._commit()
-            return result
-        if name == "bowl_water":
-            self._require_ready()
-            result = self._stations.refill_water()
-            self._commit()
-            return result
-        if name == "absence_ack":
-            self._require_ready()
-            self._stations.clear_summary()
-            self._commit()
-            return True
-        if name == "room_variant":
-            self._require_ready()
-            self._spatial.change_variant(str(args["variant"]))
-            self._commit()
-            return True
-        if name == "call":
-            self._require_ready()
-            if self._state.sleeping or self._games.game_id is not None:
-                raise ValueError("Die Katze kann gerade nicht herkommen.")
-            result = self._spatial.call(float(args["x"]), float(args["depth"]))
-            self._commit()
-            return result
-        if name in (
-            "place",
-            "move",
-            "offer",
-            "object_drag_start",
-            "object_drag_move",
-            "object_drag_drop",
-            "object_drag_cancel",
-            "item_inspected",
-            "object_feedback_ack",
-            "item_consume",
-            "item_put_down",
-        ):
-            self._require_ready()
-            items = self._portrait_items
-            instance = str(args.get("instance_id", ""))
-            revision = int(args.get("revision", 0))
-            x, depth = float(args.get("x", 84)), float(args.get("depth", 50))
-            gesture = str(args.get("gesture_id", args.get("drag_id", "")))
-            if name == "place":
-                result = items.place(str(args["definition_id"]), x, depth)
-            elif name == "move":
-                result = items.move(instance, revision, x, depth)
-            elif name == "offer":
-                if not instance:
-                    placed = items.place(str(args["definition_id"]), x, depth)
-                    instance, revision = placed.instance_id, placed.revision
-                result = items.offer(instance, revision)
-            elif name == "object_drag_start":
-                result = items.drag_start(instance, revision, gesture, x, depth)
-            elif name == "object_drag_move":
-                result = items.drag_move(gesture, x, depth)
-            elif name == "object_drag_drop":
-                result = items.drag_drop(
-                    gesture, x, depth, offer=bool(args.get("offer", False))
-                )
-            elif name == "object_drag_cancel":
-                items.drag_cancel(gesture)
-                result = None
-            elif name == "item_inspected":
-                result = items.complete_inspection(str(args["inspection_id"]))
-            elif name == "object_feedback_ack":
-                result = items.acknowledge_feedback(str(args["feedback_id"]))
-            elif name == "item_consume":
-                self.consume_item(instance, interaction_id=str(args["interaction_id"]))
-                return self._last_result
-            else:
-                items.put_down(instance, revision, x, depth)
-                result = None
-            self._commit()
-            return result
+        if name == "item_consume":
+            self.consume_item(str(args["instance_id"]),
+                              interaction_id=str(args["interaction_id"]))
+            return self._last_result
         if name == "game_open":
             if self._state.sleeping:
                 raise ValueError("Bitte die Katze zuerst aufwecken.")
@@ -857,6 +807,14 @@ class CatSession:
                 raise ValueError("Diese Spielaktion gehört zu einer älteren Partie.")
             return self.close_game()
         if name == "speech_ack":
+            cue = self._playback.cue(self._actor_id, self._presentation_generation)
+            if any(key in args for key in ("cue_id", "actor_id", "generation")):
+                if cue is None or any(
+                    args.get(key) != cue[field]
+                    for key, field in (("cue_id", "id"), ("actor_id", "actor_id"),
+                                       ("generation", "generation"))
+                ):
+                    return False
             return self.acknowledge_speech(int(args.get("text_id", args.get("id", 0))))
         if name == "speech_next":
             if args["after_speech_id"] != self.speech_snapshot().id:
@@ -888,10 +846,47 @@ class CatSession:
             return self.close()
         raise ValueError("Unbekannte Katzen-Aktion.")
 
+    def configure_presentation(self) -> None:
+        """Activate foreground receipts only at the browser adapter boundary."""
+        self._spatial.configure_presentation(self._presentation_generation)
+
+    def _body_reaction(self, purpose: str) -> bool:
+        profiles = {
+            "notice_moving_toy": ("surprised",),
+            "play_anticipation": ("excited",),
+            "missed_toy_catch": ("crying",),
+            "play_brake": ("hurt",),
+            "completed_play": ("dance",),
+        }
+        return self._activity.trigger(purpose, *profiles.get(purpose, ()))
+
     def _interrupt_contact(self) -> None:
+        self._activity.interrupt()
         self._spatial.cancel()
 
         self._behavior.input(self._state.lived_seconds)
+
+    def _contact_supported_idle(self) -> bool:
+        return (self._spatial.idle_ready and self._spatial.resting_support is not None
+                and not self._activity.active)
+
+    def _contact_care_priority(self) -> bool:
+        critical = BALANCE.number("cat_behavior", "critical_need")
+        return (self._autonomy.nap_due() or any(
+            getattr(self._state, need) <= critical
+            for need in ("satiety", "hydration", "energy")
+        ))
+
+    def _prepare_contact_stop(self) -> None:
+        self._activity.interrupt()
+        if self._activity.box_phase == "idle":
+            self._spatial.cancel()
+
+    def _deliver_contact(self, intent: ContactIntent) -> None:
+        if intent == "contact":
+            self._contact.click("left")
+        else:
+            self.perform_care("talk")
 
     def _update_game_pause(self) -> None:
         readiness = self._behavior.readiness(self._state)
@@ -936,190 +931,6 @@ class CatSession:
         self._commit()
 
         return dict(self._last_result)
-
-    def _nap_due(self) -> bool:
-        if not self._settings.auto_routine:
-            return False
-
-        if self._state.lived_seconds < self._state.sleep_episode.protect_until:
-            return False
-
-        return self._state.energy <= sleep_setting("exhaustion_energy") or (
-            self._state.energy <= sleep_setting("nap_energy")
-            and (
-                self._state.lived_seconds - self._behavior.last_input
-                >= sleep_setting("quiet_seconds")
-                or self._games.care_pause
-            )
-        )
-
-    def _autonomous_station(self) -> None:
-        if self._state.sleeping:
-            return
-
-        stocks = self._stations.snapshot()
-
-        elapsed = self._state.lived_seconds
-
-        nap = self._nap_due()
-
-        candidates: list[tuple[float, str, str]] = []
-
-        for available, value, threshold, cooldown, station, action in (
-            (
-                stocks.water,
-                self._state.hydration,
-                BALANCE.number("stations", "seek_hydration"),
-                self._state.water_intake_available_at,
-                "water_bowl",
-                "autodrink",
-            ),
-            (
-                stocks.food,
-                self._state.satiety,
-                BALANCE.number("object_behavior", "seek_food_satiety"),
-                self._state.food_intake_available_at,
-                "food_bowl",
-                "autofeed",
-            ),
-        ):
-            if available and value <= threshold and elapsed >= cooldown:
-                if self._spatial.accessible(station):
-                    candidates.append((value / max(threshold, 1), station, action))
-
-        candidates.sort()
-        critical = any(
-            getattr(self._state, key) <= BALANCE.number("cat_behavior", "critical_need")
-            for key in ("satiety", "hydration")
-        )
-
-        episode = self._spatial.episode
-
-        if episode is not None:
-            if episode.action in ("physical_play", "chill", "call") and (
-                nap
-                or (
-                    critical
-                    and (
-                        candidates
-                        or episode.action == "physical_play"
-                        or self._behavior.roaming
-                    )
-                )
-            ):
-                self._spatial.cancel()
-            return
-
-        if self._spatial.route:
-            return
-
-        if self._behavior.roaming:
-            self._behavior.roaming = False
-
-            self._behavior.next_roam = elapsed + self._mind.rng.uniform(
-                BALANCE.number("cat_behavior", "roam_minimum_seconds"),
-                BALANCE.number("cat_behavior", "roam_maximum_seconds"),
-            )
-        if self._portrait_items.interaction.active:
-            if not (nap or (critical and candidates)):
-                return
-            self._portrait_items.suspend()
-        held = [
-            item
-            for item in self._world.snapshot().objects
-            if item.state == ObjectState.PET_HELD
-        ]
-        if held:
-            if not (nap or (critical and candidates)):
-                return
-            for item in held:
-                point = self._book_floor_point(item.instance_id)
-                self._portrait_items.put_down(
-                    item.instance_id, item.revision, point.x, point.depth
-                )
-
-        # Urgent exhaustion gets safe rest; other needs precede an ordinary nap.
-
-        if candidates and not (
-            nap and self._state.energy <= sleep_setting("exhaustion_energy")
-        ):
-            _, station, action = candidates[0]
-
-            self._spatial.start(station, action, {})
-
-            return
-
-        if nap:
-            target = "bed" if self._spatial.accessible("rest_bed") else "floor"
-
-            self._spatial.start("rest_bed", "auto_sleep", {}, support=target)
-
-            return
-
-        if self._games.care_pause or self._behavior.presentation_paused or critical:
-            return
-
-        activity = self._stations.autoplay_candidate(self._behavior.last_play)
-        if activity is not None and self._settings.auto_walk:
-            station = "play_mouse" if activity == "mouse_play" else "play_tree"
-            self._spatial.start(
-                station, "physical_play", {"joint": False, "activity": activity}
-            )
-
-            return
-
-        if (
-            not self._settings.auto_walk
-            or elapsed < self._behavior.next_roam
-            or self._playback.player.story_active
-        ):
-            return
-
-        geometry = self._spatial.geometry
-
-        # Alternate elevated quiet places and small floor outings.
-
-        targets = [
-            support
-            for support in geometry.supports
-            if support.id.startswith("tree_")
-            and support.point.elevation > 0
-            and set(support.poses) & {"chilling", "lying", "dead_2"}
-            and support.id != self._behavior.last_chill
-        ]
-
-        if self._behavior.last_chill == "floor":
-            for support in reversed(targets):
-                try:
-                    self._spatial.start("tree", "chill", {}, support=support.id)
-
-                except ValueError:
-                    continue
-
-                self._behavior.last_chill = support.id
-
-                self._behavior.roaming = True
-
-                return
-
-        for _ in range(12):
-            x, depth = self._mind.rng.uniform(20, 160), self._mind.rng.uniform(25, 110)
-
-            try:
-                self._spatial.call(x, depth)
-
-            except ValueError:
-                continue
-
-            self._behavior.last_chill = "floor"
-
-            self._behavior.roaming = True
-
-            return
-
-        self._behavior.next_roam = elapsed + BALANCE.number(
-            "cat_behavior", "roam_minimum_seconds"
-        )
 
     def _station_effect(self, action: str, args: dict[str, Any]) -> Any:
         result: Any
@@ -1291,7 +1102,7 @@ class CatSession:
             and spatial["accepted"]
             and spatial["activity"] in ("feed", "drink", "autofeed", "autodrink")
         ):
-            clip, frame = "happy", 5
+            clip, frame = "happy", None
         elif (
             spatial["phase"] == "active"
             and spatial["accepted"]
@@ -1351,7 +1162,16 @@ class CatSession:
             and self._clock.monotonic_time() < self._care_pose[1]
         ):
             clip = self._care_pose[0]
+        if not spatial["moving"] and self._toy.phase in ("paw", "autoplay"):
+            clip, frame = "attack", None
+        activity = self._activity.presentation()
+        if (not spatial["moving"] and spatial["activity"] is None
+                and activity["profile"] is not None):
+            clip, frame = activity["clip"], None
+            if clip in ("box_reveal", "box_hide"):
+                clip = "box_1"
         return {
+            "actor_id": self._actor_id,
             "revision": self._revision.value,
             "pet": pet,
             "readiness": self._behavior.readiness(self._state, update=False),
@@ -1360,12 +1180,22 @@ class CatSession:
             "catalog": catalog,
             "speech": json_value(self.speech_snapshot()),
             "presentation": {
+                "generation": self._presentation_generation,
+                "profile": activity["profile"],
+                "profile_id": activity["profile_id"],
+                "profile_elapsed": activity["profile_elapsed"],
+                "box": activity["box"],
+                "cue": self._playback.cue(
+                    self._actor_id, self._presentation_generation
+                ),
                 "clip": clip,
                 "motion": motion,
                 "frame": frame,
                 "serial": self._spatial.generation + self._playback.action_id,
                 "timings": self._playback.action_timings,
                 "mirror": (self._spatial.facing < 0 and clip in ("running", "jump"))
+                or (clip == "attack" and self._toy.phase in ("paw", "autoplay")
+                    and self._spatial.facing < 0)
                 or (
                     clip == "attack"
                     and (
@@ -1376,7 +1206,9 @@ class CatSession:
                 "station_id": station,
                 "expression": json_value(self._playback.expression),
                 "expression_id": self._playback.expression_id,
-                "physical_play": self._spatial.physical_presentation(),
+                "physical_play": (self._toy.physical_presentation()
+                                  or self._spatial.physical_presentation()),
+                "toy": self._toy.presentation(),
                 "inspection": item_presentation["inspection"],
                 "feedback": item_presentation["feedback"],
                 "object_phase": item_presentation["phase"],
@@ -1419,6 +1251,8 @@ class CatSession:
         food_id: FoodId | None = None,
     ) -> CareReply:
         self._require_ready()
+        if action == "talk" and not self._contact_supported_idle():
+            raise ValueError("Pochi braucht zum Reden zuerst einen sicheren Stand.")
         if action == "play":
             raise ValueError("Choose a minigame with open_game")
 
@@ -1452,8 +1286,21 @@ class CatSession:
 
             if self._games.game_id is None or self._games.care_pause:
                 self._spatial.advance(step)
-                self._autonomous_station()
+                delivered_contact = self._deferred_contact.advance(
+                    self._state.lived_seconds
+                )
+                optional = not self._deferred_contact.pending and not delivered_contact
+                self._autonomy.advance(optional_allowed=optional)
                 self._portrait_items.advance(step)
+                self._activity.advance(
+                    step,
+                    available=not self._behavior.presentation_paused
+                    and (not self._portrait_items.interaction.active
+                         or self._portrait_items.interaction.phase == "play"),
+                    idle_allowed=not self._toy.active
+                    and not self._portrait_items.interaction.active
+                    and not self._deferred_contact.pending,
+                )
                 consumed = self._portrait_items.last_consumption
                 consumed_id = self._portrait_items.consumption_id
                 if consumed is not None and consumed_id != self._item_consumption_id:
@@ -1468,7 +1315,12 @@ class CatSession:
                         if consumed.care
                         else "",
                     }
-                self._autonomous_station()
+                delivered_contact = (
+                    self._deferred_contact.advance(self._state.lived_seconds)
+                    or delivered_contact
+                )
+                optional = not self._deferred_contact.pending and not delivered_contact
+                self._autonomy.advance(optional_allowed=optional)
             self._content.update()
         except StorageError:
             if not self._save_pending:
@@ -1576,13 +1428,18 @@ class CatSession:
         )
 
     def _cancel_conversation(self) -> None:
+        self._deferred_contact.cancel()
         if self._content is not None:
             self._content.suspend()
         self._playback.player.cancel()
         self._dialogue_receipts.clear()
         for item in self._world.snapshot().objects:
             if item.state == ObjectState.PET_HELD:
-                self._items.put_down(item.instance_id, 0, item.revision)
+                point = self._book_floor_point(item.instance_id)
+                self._portrait_items.put_down(
+                    item.instance_id, item.revision, point.x, point.depth,
+                    origin="safety",
+                )
 
     def _wake_from_clicks(self) -> None:
         outcome = self._router.dispatch(
@@ -1595,7 +1452,10 @@ class CatSession:
         self._require_ready()
 
         self._behavior.input(self._state.lived_seconds)
-        self._contact.click("left")
+        if not self._contact_supported_idle():
+            self._deferred_contact.request("contact", self._state.lived_seconds)
+        else:
+            self._contact.click("left")
         self._commit()
 
     def _mark_spoken(self) -> None:
@@ -1943,6 +1803,7 @@ class CatSession:
         if self._suspended:
             return
         self._require_ready()
+        self._deferred_contact.cancel()
         self.tick()
         self._cancel_conversation()
         self._stations.cancel_play()
@@ -1950,7 +1811,11 @@ class CatSession:
         self._portrait_items.suspend()
         for item in self._world.snapshot().objects:
             if item.state == ObjectState.PET_HELD:
-                self._items.put_down(item.instance_id, 0, item.revision)
+                point = self._book_floor_point(item.instance_id)
+                self._portrait_items.put_down(
+                    item.instance_id, item.revision, point.x, point.depth,
+                    origin="safety",
+                )
         if self._games.game_id is None:
             self._playback.suspend()
         else:
@@ -2003,6 +1868,10 @@ class CatSession:
 
     def _present(self, outcome: CareOutcome) -> CareReply:
         result, reaction = outcome.result, outcome.reaction
+        if result.affection_accepted and reaction is not None:
+            reaction = replace(
+                reaction, beats=(Cue("emote", "heart", 1000), *reaction.beats)
+            )
         text = reaction.text if reaction is not None else format_care_response(result)
         intent: CatIntent | None = None
         if self._state.sleeping:

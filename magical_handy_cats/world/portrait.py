@@ -75,6 +75,17 @@ class PortraitRoute:
 
 
 @dataclass(frozen=True, slots=True)
+class PortraitVolume:
+    id: str
+    left: float
+    right: float
+    back: float
+    front: float
+    bottom: float
+    top: float
+
+
+@dataclass(frozen=True, slots=True)
 class PortraitRoom:
     """Immutable measured layout; callers retain ownership of movement/time."""
 
@@ -83,6 +94,7 @@ class PortraitRoom:
     obstacles: tuple[PortraitObstacle, ...]
     edges: tuple[tuple[str, str], ...]
     legacy_edges: tuple[tuple[str, str], ...] = ()
+    posts: tuple[PortraitVolume, ...] = ()
     width: float = 180.0
     depth: float = 132.0
     floor_top: float = 188.0
@@ -110,7 +122,9 @@ class PortraitRoom:
         edges = tuple((row[0], row[1]) for row in selected["edges"])
         legacy_edges = tuple((row[0], row[1])
                              for row in selected.get("legacyEdges", []))
-        room = cls(variant, supports, obstacles, edges, legacy_edges)
+        posts = tuple(PortraitVolume(row[0], *row[1:])
+                      for row in selected.get("posts", []))
+        room = cls(variant, supports, obstacles, edges, legacy_edges, posts)
         if len({s.id for s in supports}) != len(supports):
             raise ValueError("Duplicate portrait support")
         for first, second in edges:

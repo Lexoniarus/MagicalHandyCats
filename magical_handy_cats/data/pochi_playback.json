@@ -472,6 +472,17 @@
       "loop": false,
       "holdMs": 0,
       "support": "reserved_box"
+    },
+    "rest_hold": {
+      "clip": "dead_2",
+      "sequence": [
+        4
+      ],
+      "durationMs": 3000,
+      "maxCycles": 1,
+      "loop": false,
+      "holdMs": 0,
+      "support": "floor"
     }
   }
 }

@@ -166,9 +166,9 @@ class PortraitItemTests(unittest.TestCase):
         top = self.spatial.geometry.support("tree_top").point
         self.spatial._locate(top)
         self.spatial.support_id = "tree_top"
-        self.spatial.start("floor", "chill", {}, support="tree_entry")
+        self.spatial.start("floor", "chill", {}, support="tree_hub")
         self.spatial.advance(.3)
-        landing = self.spatial.geometry.support("tree_entry").point
+        landing = self.spatial.geometry.support("tree_hub").point
         before = self.world.snapshot()
         with self.assertRaises(ValueError):
             self.owner.move(item.instance_id, item.revision, landing.x, landing.depth)
