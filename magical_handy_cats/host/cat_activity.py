@@ -191,13 +191,17 @@ class CatActivityCoordinator:
         if self.box_phase == "exit":
             self._exit_box()
             return
-        if not available or not idle_allowed or urgent or not self._floor_pose_fits():
+        if not available or not idle_allowed or urgent or not self.spatial.idle_ready:
             return
         elapsed = self.cat.state.lived_seconds
         if elapsed >= self.next_box:
             self.next_box = elapsed + self.cat.mind.rng.uniform(100, 160)
             self.enter_box()
         elif elapsed >= self.next_rest:
+            # A walk to the box needs a valid route, not enough room to perform
+            # a wide floor pose at the departure point beside the bed.
+            if not self._floor_pose_fits():
+                return
             self.next_rest = elapsed + self.cat.mind.rng.uniform(45, 80)
             if self.cat.state.affection < 65 and self.cat.state.energy > 45:
                 self.trigger("belly_invitation", "dead", "tickle")

@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 from magical_handy_cats.application.cat_behavior import CatBehavior
 from magical_handy_cats.browser.endpoint import BrowserEndpoint
@@ -18,10 +19,12 @@ from magical_handy_cats.infrastructure.sqlite.schema import SCHEMA_VERSION
 from magical_handy_cats.infrastructure.world_catalog import build_domain_definitions
 from magical_handy_cats.pet.food_catalog import DEFAULT_CATALOG
 from magical_handy_cats.world.contracts import (
+    ObjectFootprint,
     ObjectState,
     WorldSurface,
 )
 from magical_handy_cats.world.portrait import PortraitPoint
+from magical_handy_cats.world.room import RoomPoint
 from magical_handy_cats.world.state import WorldState
 from tests.fakes import FakeClock
 from tests.support.social import ManualSocialWorker
@@ -384,3 +387,104 @@ class CatLifeRefactorTests(unittest.TestCase):
         )
         assert moved.position is not None
         self.assertEqual(moved.position.x, 140)
+
+    def test_due_box_visit_from_default_position_finishes_without_wide_floor_pose(
+        self,
+    ) -> None:
+        owner = self.session._activity
+        self.assertEqual(self.session._spatial.point, PortraitPoint(84, 50))
+        self.assertFalse(owner._floor_pose_fits())
+        owner.next_box = self.session._state.lived_seconds + 2
+        owner.next_rest = self.session._state.lived_seconds + 10000
+        self.session.save()
+        # Match the CI fixture's wait before startup without changing its actor
+        # position or bypassing the foreground motion receipts.
+        self.clock.advance(183)
+        self.session = self.open()
+        endpoint = BrowserEndpoint(self.session)
+        serial = 0
+
+        def send(name: str, args: dict[str, Any]) -> dict[str, Any]:
+            nonlocal serial
+            serial += 1
+            reply = json.loads(
+                endpoint.dispatch_json(
+                    json.dumps({
+                        "protocol": "cat-room/v1",
+                        "installationId": "box-regression",
+                        "requestId": str(serial),
+                        "name": name,
+                        "args": args,
+                    })
+                )
+            )
+            self.assertTrue(reply["ok"], reply)
+            return reply
+
+        profiles: set[str] = set()
+        recipes: set[str] = set()
+        box_ids: set[str] = set()
+        for _ in range(160):
+            motion = self.session._spatial.motion_snapshot()
+            if motion is not None:
+                if motion["lifecycle"] in ("planned", "awaiting_settle"):
+                    name = (
+                        "motion_ready"
+                        if motion["lifecycle"] == "planned"
+                        else "motion_presented"
+                    )
+                    self.assertTrue(
+                        send(
+                            name,
+                            {
+                                "motion_id": motion["id"],
+                                "episode_id": motion["episode_id"],
+                                "generation": motion["generation"],
+                            },
+                        )["result"]
+                    )
+            self.clock.advance(0.25)
+            view = send("tick", {})["snapshot"]
+            profile = view["presentation"]["profile"]
+            if profile is not None:
+                profiles.add(profile)
+            motion = view["presentation"]["motion"]
+            if motion is not None:
+                recipes.add(motion["recipe"])
+            boxes = [
+                item for item in view["objects"] if item["definition_id"] == "cat_box"
+            ]
+            self.assertEqual(len(boxes), 1)
+            box_ids.add(boxes[0]["instance_id"])
+            if (
+                "box_exit" in recipes
+                and not self.session._activity.active
+                and self.session._spatial.idle_ready
+            ):
+                break
+        self.assertTrue({"box_enter", "box_exit"} <= recipes)
+        self.assertTrue(
+            {"box_reveal", "box_1", "box_2", "box_3", "box_hide"} <= profiles
+        )
+        self.assertEqual(len(box_ids), 1)
+        self.assertEqual(self.session._spatial.point, PortraitPoint(78, 48))
+        self.assertFalse(self.session._activity.active)
+
+    def test_box_visit_keeps_target_clearance_and_floor_rest_envelope(self) -> None:
+        owner = self.session._activity
+        owner.next_box = 10000
+        owner.next_rest = 0
+        owner.advance(0.25, available=True)
+        self.assertIsNone(owner.episode)
+        self.assertTrue(self.session._spatial.idle_ready)
+        self.assertFalse(owner._floor_pose_fits())
+        item = self.session._world.place_resting("dry_food", 78, ObjectFootprint(3, 3))
+        self.session._world.move_in_room(
+            item.instance_id, RoomPoint(78, 48), 0, expected_revision=item.revision
+        )
+        owner.next_box = 0
+        before = self.session.world_snapshot()
+        owner.advance(0.25, available=True)
+        self.assertEqual(owner.box_phase, "idle")
+        self.assertTrue(self.session._spatial.idle_ready)
+        self.assertEqual(self.session.world_snapshot(), before)
