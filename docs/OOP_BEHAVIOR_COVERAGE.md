@@ -32,11 +32,11 @@ require the real browser scenarios. The local report is ignored test output.
 
 ## Required native acceptance
 
-The seven real-worker behavior scenarios observe the named production worker; they
+The eight real-worker behavior scenarios observe the named production worker; they
 do not replace its replies or inject a fake frontend snapshot. They cover actual
 mouse drag ordering, actor bubble behavior, source-cell landing evidence, same-box
 activity, same-instance carrying/return and a finite heart followed by text in the
-same CatUI frame, plus native pointer-capture cancellation. Their screenshots remain mandatory for canvas/occlusion review.
+same CatUI frame, plus native pointer-capture cancellation and a complete non-consuming solo mouse lifecycle. Their screenshots remain mandatory for canvas/occlusion review.
 Other retained scenarios cover seven needs, all six games and full game recovery,
 care pause, touch/focus/layout, actual IDB failure and old-to-new multiwindow updates.
 

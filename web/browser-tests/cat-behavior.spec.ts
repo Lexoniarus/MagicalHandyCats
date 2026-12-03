@@ -3,17 +3,32 @@ import type {
   CatView,
   JsonObject,
   CommandReply,
+  JsonValue,
 } from "../src/bridge/contracts.ts";
 
 interface WireRequest {
   name: string;
   args: JsonObject;
   requestId: string;
+  observedAt?: number;
 }
 interface GameProbe {
   sent: WireRequest[];
   latest: CatView | null;
   pointer: number | null;
+  completed: {
+    name: string;
+    args: JsonObject;
+    result?: JsonValue;
+    saved: boolean;
+    ok: boolean;
+  }[];
+  inspections: {
+    id: string;
+    instance_id: string;
+    seenAt: number;
+    duration: number;
+  }[];
 }
 declare global {
   interface Window {
@@ -25,7 +40,13 @@ declare global {
 async function observeGame(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const NativeWorker = window.Worker;
-    const probe: GameProbe = { sent: [], latest: null, pointer: null };
+    const probe: GameProbe = {
+      sent: [],
+      latest: null,
+      pointer: null,
+      completed: [],
+      inspections: [],
+    };
     window.__catBehaviorProbe = probe;
     document.addEventListener(
       "pointerdown",
@@ -43,8 +64,34 @@ async function observeGame(page: Page): Promise<void> {
           this.addEventListener(
             "message",
             (event: MessageEvent<CommandReply>) => {
-              if (event.data?.protocol === "cat-room/v1" && event.data.snapshot)
+              if (event.data?.protocol !== "cat-room/v1") return;
+              if (event.data.snapshot) {
                 probe.latest = event.data.snapshot;
+                const inspection = probe.latest.presentation.inspection;
+                if (
+                  inspection &&
+                  typeof inspection.id === "string" &&
+                  typeof inspection.instance_id === "string" &&
+                  !probe.inspections.some((item) => item.id === inspection.id)
+                )
+                  probe.inspections.push({
+                    id: inspection.id,
+                    instance_id: inspection.instance_id,
+                    seenAt: performance.now(),
+                    duration: Number(inspection.duration),
+                  });
+              }
+              const request = probe.sent.find(
+                (item) => item.requestId === event.data.requestId,
+              );
+              if (request)
+                probe.completed.push({
+                  name: request.name,
+                  args: request.args,
+                  result: event.data.result,
+                  saved: event.data.saved === true,
+                  ok: event.data.ok,
+                });
             },
           );
       }
@@ -54,7 +101,7 @@ async function observeGame(page: Page): Promise<void> {
       ): void {
         const request = message as WireRequest & { protocol?: string };
         if (this.game && request?.protocol === "cat-room/v1")
-          probe.sent.push(request);
+          probe.sent.push({ ...request, observedAt: performance.now() });
         if (Array.isArray(options)) super.postMessage(message, options);
         else super.postMessage(message, options);
       }
@@ -539,5 +586,136 @@ test("accepted petting shows a bounded heart and following text in the same CatU
   expect(staleHeartAck).toBe(false);
   await page.screenshot({
     path: info.outputPath("same-catui-frame-after-heart.png"),
+  });
+});
+
+test("menu mouse play visibly inspects, completes both saved non-consuming units and returns the same mouse", async ({
+  page,
+}, info) => {
+  await isolatedRoom(page);
+  const before = await page.evaluate(() => {
+    const view = window.__catBehaviorProbe.latest!;
+    return {
+      mouse: view.objects.find((item) => item.definition_id === "toy_mouse")
+        ?.instance_id,
+      satiety: view.pet.satiety,
+      hydration: view.pet.hydration,
+      food: JSON.stringify(view.bowls.food),
+      water: JSON.stringify(view.bowls.water),
+    };
+  });
+  expect(before.mouse).toBeTruthy();
+  await page.getByRole("button", { name: "Spielen", exact: true }).click();
+  await page.getByRole("button", { name: "Spielmaus", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Mit der Maus spielen", exact: true })
+    .click();
+  const canvas = page.locator('canvas[aria-label="Katzenzimmer"]');
+  await expect(canvas).toHaveAttribute("data-cat-clip", "chilling");
+  await expect(canvas).toHaveAttribute("data-held-mouse-mode", "floor");
+  await expect(canvas).toHaveAttribute(
+    "data-held-mouse-instance",
+    String(before.mouse),
+  );
+  await page.screenshot({
+    path: info.outputPath("real-solo-mouse-visible-investigation.png"),
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        window.__catBehaviorProbe.completed.some(
+          (reply) =>
+            reply.name === "item_inspected" &&
+            reply.ok &&
+            reply.saved &&
+            reply.result === true,
+        ),
+      ),
+    )
+    .toBe(true);
+  const inspection = await page.evaluate(() => {
+    const probe = window.__catBehaviorProbe;
+    const receipt = probe.sent.find(
+      (request) => request.name === "item_inspected",
+    );
+    const seen = probe.inspections.find(
+      (item) => item.id === receipt?.args.inspection_id,
+    );
+    if (!receipt || !seen || receipt.observedAt === undefined)
+      throw new Error("Missing actual inspection visibility evidence");
+    return {
+      instance: seen.instance_id,
+      shownMs: receipt.observedAt - seen.seenAt,
+      requiredMs: seen.duration * 1000,
+    };
+  });
+  expect(inspection.instance).toBe(before.mouse);
+  expect(inspection.shownMs).toBeGreaterThanOrEqual(inspection.requiredMs);
+  await expect(canvas).toHaveAttribute("data-cat-clip", "attack");
+  await expect(canvas).toHaveAttribute("data-held-mouse-mode", "paw");
+  await expect(canvas).toHaveAttribute(
+    "data-held-mouse-instance",
+    String(before.mouse),
+  );
+  await page.screenshot({
+    path: info.outputPath("real-solo-mouse-under-intact-paws.png"),
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        window.__catBehaviorProbe.completed
+          .filter(
+            (reply) =>
+              reply.name === "play_unit_complete" &&
+              reply.ok &&
+              reply.saved &&
+              typeof reply.result === "object" &&
+              reply.result !== null &&
+              !Array.isArray(reply.result) &&
+              reply.result.outcome === "played",
+          )
+          .map((reply) => reply.args.unit),
+      ),
+    )
+    .toEqual([1, 2]);
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const view = window.__catBehaviorProbe.latest;
+        const mouse = view?.objects.find(
+          (item) => item.definition_id === "toy_mouse",
+        );
+        return (
+          view?.presentation.toy?.phase === "idle" &&
+          mouse?.state === "resting" &&
+          Number((mouse.position as JsonObject)?.x) === 23.4 &&
+          Number((mouse.position as JsonObject)?.depth) === 125.2
+        );
+      }),
+    )
+    .toBe(true);
+  const after = await page.evaluate(() => window.__catBehaviorProbe.latest!);
+  const mice = after.objects.filter(
+    (item) => item.definition_id === "toy_mouse",
+  );
+  expect(mice).toHaveLength(1);
+  expect(mice[0]?.instance_id).toBe(before.mouse);
+  expect(after.pet.satiety).toBeLessThanOrEqual(before.satiety);
+  expect(after.pet.hydration).toBeLessThanOrEqual(before.hydration);
+  expect(JSON.stringify(after.bowls.food)).toBe(before.food);
+  expect(JSON.stringify(after.bowls.water)).toBe(before.water);
+  await page.screenshot({
+    path: info.outputPath("same-solo-mouse-home-after-both-units.png"),
+  });
+  await info.attach("real-solo-mouse-qualified-results", {
+    body: JSON.stringify(
+      await page.evaluate(() => ({
+        inspections: window.__catBehaviorProbe.inspections,
+        results: window.__catBehaviorProbe.completed.filter((reply) =>
+          ["item_inspected", "play_unit_complete"].includes(reply.name),
+        ),
+      })),
+    ),
+    contentType: "application/json",
   });
 });

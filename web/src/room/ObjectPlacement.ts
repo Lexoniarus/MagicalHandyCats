@@ -1,5 +1,7 @@
 import type { MotionView, PresentationView } from "../bridge/contracts.ts";
 
+export const MOUSE_FLOOR_SCALE = 0.4;
+
 /** Minimal sprite port keeps custody display restoration independently testable. */
 export interface ObjectSpriteDisplay {
   scale: { set(x: number, y?: number): unknown };
@@ -11,7 +13,7 @@ export function restoreRestingObject(
   sprite: ObjectSpriteDisplay,
   definition: string,
 ): void {
-  sprite.scale.set(definition === "toy_mouse" ? 0.4 : 0.7);
+  sprite.scale.set(definition === "toy_mouse" ? MOUSE_FLOOR_SCALE : 0.7);
   sprite.visible = true;
 }
 

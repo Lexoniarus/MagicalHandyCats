@@ -2,9 +2,10 @@ import {
   restoreRestingObject,
   boxTransitionForeground,
   BOX_FRONT,
+  MOUSE_FLOOR_SCALE,
 } from "./ObjectPlacement.ts";
 import { poseDirection } from "./PoseDirection.ts";
-import { carryAttachment } from "./CarryAttachment.ts";
+import { heldMousePose } from "./HeldMousePose.ts";
 import { playbackDefinition, playbackFrame } from "./AnimationPlayback.ts";
 import { MotionPresenter } from "./MotionPresenter.ts";
 import {
@@ -320,7 +321,7 @@ export class PortraitRoom {
                 : "ui.button";
         sprite = new Sprite(this.texture(key));
         sprite.anchor.set(0.5, 1);
-        sprite.scale.set(definition === "toy_mouse" ? 0.4 : 0.7);
+        sprite.scale.set(definition === "toy_mouse" ? MOUSE_FLOOR_SCALE : 0.7);
         if (
           !illustrated &&
           !["toy_mouse", "cat_box", "cardboard_box"].includes(definition)
@@ -663,29 +664,45 @@ export class PortraitRoom {
       );
       this.brush.zIndex = this.cat.zIndex + 0.5;
     }
+    this.app.canvas.dataset.heldMouseMode = "";
+    this.app.canvas.dataset.heldMouseInstance = "";
     for (const id of this.heldObjects) {
       const sprite = this.objects.get(id);
       if (sprite) {
         const item = view.objects.find((entry) => entry.instance_id === id);
         const attachment =
           item?.definition_id === "toy_mouse"
-            ? carryAttachment(
+            ? heldMousePose({
+                instanceId: id,
+                floorSupported:
+                  !room.moving &&
+                  room.elevation === 0 &&
+                  this.cat.anchor.x === 0.5,
+                toy: view.presentation.toy,
+                clipId: this.clip,
                 clip,
-                this.assets.manifest.toyCarry ?? {},
-                selected,
-                this.cat.scale.x < 0,
-                this.cat.position,
-                {
+                carry: this.assets.manifest.toyCarry ?? {},
+                playContact: record(
+                  values(record(this.assets.manifest.room.geometry).supports)
+                    .map(record)
+                    .find((support) => support.id === "toy")?.playContact,
+                ),
+                frame: selected,
+                mirror: this.cat.scale.x < 0,
+                actor: this.cat.position,
+                itemAnchor: {
                   x: sprite.texture.width * sprite.anchor.x,
                   y: sprite.texture.height * sprite.anchor.y,
                 },
-              )
+              })
             : null;
         if (item?.definition_id === "toy_mouse") {
           sprite.visible = attachment !== null;
           if (attachment) {
             sprite.position.set(attachment.x, attachment.y);
             sprite.scale.set(attachment.scaleX, attachment.scaleY);
+            this.app.canvas.dataset.heldMouseMode = attachment.mode;
+            this.app.canvas.dataset.heldMouseInstance = id;
           }
         } else {
           sprite.position.set(
@@ -694,7 +711,7 @@ export class PortraitRoom {
           );
           sprite.scale.set(0.4);
         }
-        sprite.zIndex = this.cat.zIndex + 0.3;
+        sprite.zIndex = this.cat.zIndex + (attachment?.layerOffset ?? 0.3);
       }
     }
     this.cat.hitArea = {
