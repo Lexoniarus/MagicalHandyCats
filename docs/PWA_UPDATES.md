@@ -1,7 +1,8 @@
 # Browser updates and startup readiness
 
-This increment connects visible updates to the complete sealed Cat PWA. It does
-not implement the planned mouse, everyday-animation or jump revisions.
+Visible updates belong to the complete sealed Cat PWA. Their lifecycle remains
+independent of room rendering, autonomous mouse play and everyday animation;
+the corresponding owners are documented in ARCHITECTURE.md.
 
 ## Player flow
 

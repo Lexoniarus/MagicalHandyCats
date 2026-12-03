@@ -92,8 +92,9 @@ an uncertain request. The last confirmed feedback remains available after reopen
 ## Device acceptance
 
 Automated CI uses Chromium phone and WebKit iPad profiles, including 320 by 640,
-tablet landscape and offline reopening. Screenshots and traces are retained in
-the `cat-browser-evidence` artifact. These profiles are not physical devices.
+tablet landscape and offline reopening. Screenshots, traces and continuous
+behavior videos are retained in the four `cat-browser-evidence-<profile>-<suite>`
+artifacts. These profiles are not physical devices.
 
 On an actual iPad and smartphone:
 
@@ -101,8 +102,13 @@ On an actual iPad and smartphone:
    then add it to the home screen. Try portrait, landscape and iPad Split View.
 2. Feed wet food, refill both bowls, inspect paw/rim contact and wait for an
    autonomous visit. Reopen later and inspect the finite-consumption summary.
-3. Visit every tree chill support and return; switch variants while occupied.
-   Play with the mouse and tree, including interruptions by a menu or app switch.
+3. Wait without tapping and observe independent room activity. Tap Pochi and open
+   Plaudern; check that text and finite emoji cues follow the same cat. Visit
+   every tree chill support and return; switch variants while occupied. Inspect
+   takeoff, arc, landing and the cardboard front during entry and exit.
+   Drag the mouse back and forth for a chase, then interrupt touch and verify it
+   is released. Offer it for solo play and check that the same mouse returns home.
+   Include interruptions by a menu or app switch.
 4. Open all six games. Make progress, switch apps or close Safari, then reopen.
    Check full Mastermind history, concealed cards and one-time settlement.
    Verify care refusal and a saved care pause, then resume the same game after
