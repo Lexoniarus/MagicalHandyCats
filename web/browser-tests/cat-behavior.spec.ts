@@ -6,6 +6,9 @@ import type {
   JsonValue,
 } from "../src/bridge/contracts.ts";
 
+// Preserve continuous portrait pixels for independent jump and box-arc review.
+test.use({ video: { mode: "on", size: { width: 540, height: 720 } } });
+
 interface WireRequest {
   name: string;
   args: JsonObject;

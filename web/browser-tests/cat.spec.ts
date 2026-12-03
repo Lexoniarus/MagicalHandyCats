@@ -277,7 +277,7 @@ test("actual food contact and both occupied tree variants render at safe support
     await expect(canvas).toHaveAttribute("data-motion-phase", "flight");
     await expect(canvas).toHaveAttribute("data-cat-clip", "jump");
     await page.screenshot({
-      path: info.outputPath(`tree-flight-${Date.now()}.png`),
+      path: info.outputPath(`tree-motion-sample-${Date.now()}.png`),
     });
     await expect(canvas).toHaveAttribute("data-support-id", "tree_top");
     await expect(canvas).toHaveAttribute("data-moving", "false");
