@@ -1407,11 +1407,12 @@ small {
 }
 .pet-bubble.emote-only {
   width: auto;
-  border: 0;
-  padding: 0;
+  min-width: 64px;
+  padding: 6px 10px;
 }
-.pet-bubble.emote-only::after {
-  display: none;
+.pet-bubble.emote-only .speech-emote {
+  width: 48px;
+  height: 48px;
 }
 .speech-accent {
   font-size: 24px;
@@ -1434,6 +1435,9 @@ small {
   width: min(100%, 360px);
 }
 .game-comment {
+  border: 6px solid transparent;
+  border-image: var(--cat-speech-body) 4 fill stretch;
+  image-rendering: pixelated;
   display: flex;
   align-items: center;
   gap: 6px;

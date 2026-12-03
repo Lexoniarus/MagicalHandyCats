@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { UpdateControls } from "../src/ui/UpdateControls.ts";
+import { UpdateControls } from "../.test-build/src/ui/UpdateControls.js";
 
 class Node {
   children = [];

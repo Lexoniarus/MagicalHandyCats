@@ -1,15 +1,17 @@
-import type { CatView, CommandReply, JsonObject } from "../bridge/contracts";
-import { CatRoomClient } from "../bridge/CatRoomClient";
-import { AssetCatalog } from "../room/AssetCatalog";
-import { PortraitRoom } from "../room/PortraitRoom";
-import { GamePanel } from "../games/GamePanel";
-import { button, element, paragraph } from "./dom";
+import { ActorCue } from "./ActorCue.ts";
+import { ObjectDragController } from "./ObjectDragController.ts";
+import { InformationMenus } from "./InformationMenus.ts";
+import { ObjectMenus } from "./ObjectMenus.ts";
+import { CareMenus } from "./CareMenus.ts";
+import type { CatView, CommandReply, JsonObject } from "../bridge/contracts.ts";
+import { CatRoomClient } from "../bridge/CatRoomClient.ts";
+import { AssetCatalog } from "../room/AssetCatalog.ts";
+import { PortraitRoom } from "../room/PortraitRoom.ts";
+import { GamePanel } from "../games/GamePanel.ts";
+import { button, element, paragraph } from "./dom.ts";
 import {
-  GAME_LABELS,
   durabilityRecovery,
-  foodRefillCapacity,
-  itemDisplayName,
-  itemMarkerText,
+  commandSucceeded,
   numeric,
   pageItems,
   panelViewSignature,
@@ -17,31 +19,15 @@ import {
   record,
   roomActivityLabel,
   ResultNotices,
-  socialStatusLabel,
   textPages,
-  values,
   wording,
   type Data,
-} from "./model";
-import { VisibleReceipts } from "./VisibleReceipts";
-import { SpeechBubble } from "./SpeechBubble";
-import { InputActivity } from "./InputActivity";
-import { UpdateControls, type UpdateSource } from "./UpdateControls";
+} from "./model.ts";
+import { VisibleReceipts } from "./VisibleReceipts.ts";
+import { SpeechBubble } from "./SpeechBubble.ts";
+import { InputActivity } from "./InputActivity.ts";
+import { UpdateControls, type UpdateSource } from "./UpdateControls.ts";
 
-const FOOD_NAMES: Record<string, string> = {
-  dry_food: "Trockenfutter",
-  wet_food: "Nassfutter",
-  cat_treat: "Katzenleckerli",
-};
-const NEEDS: [string, string][] = [
-  ["satiety", "Sättigung"],
-  ["energy", "Energie"],
-  ["fun", "Spaß"],
-  ["social", "Gesellschaft"],
-  ["affection", "Zuneigung"],
-  ["hygiene", "Hygiene"],
-  ["hydration", "Wasser"],
-];
 const STATIONS: Record<string, string> = {
   food: "food",
   water: "water",
@@ -52,6 +38,9 @@ const STATIONS: Record<string, string> = {
 
 /** DOM composition root: only navigation, focus and input drafts are local state. */
 export class CatFrontend {
+  private informationMenus = new InformationMenus();
+  private objectMenus = new ObjectMenus();
+  private careMenus = new CareMenus();
   private shell = element("div", "cat-app");
   private header = element("header", "app-header");
   private wish = button(
@@ -63,6 +52,7 @@ export class CatFrontend {
   private dock = element("nav", "main-dock");
   private stateLabel = element("small", "pet-state", "Wird geladen …");
   private speech: SpeechBubble;
+  private actorCue = new ActorCue();
   private activity = element("div", "activity-cue");
   private feedbackCue = element("div", "object-feedback-cue");
   private recoveryCue = element("aside", "room-recovery");
@@ -96,7 +86,7 @@ export class CatFrontend {
   private durabilitySignature = "";
   private unsubscribe?: () => void;
   private noticeTimer?: ReturnType<typeof setTimeout>;
-  private drag: { cancel(): void } | null = null;
+  private drag: ObjectDragController | null = null;
   private visibleReceipts = new VisibleReceipts();
   private nativeBoundary = new AbortController();
   private presentationModal: boolean | null = null;
@@ -153,7 +143,12 @@ export class CatFrontend {
       button("Schließen", () => this.close()),
     );
     this.dialog.append(dialogHeader, this.body);
-    this.speech = new SpeechBubble(this.stage, assets, this.command);
+    this.speech = new SpeechBubble(
+      this.stage,
+      assets,
+      this.command,
+      this.actorCue,
+    );
     this.activity.hidden = true;
     this.notice.hidden = true;
     this.notice.setAttribute("role", "status");
@@ -174,7 +169,12 @@ export class CatFrontend {
         signal: this.nativeBoundary.signal,
       });
     }
-    this.game = new GamePanel(assets, this.command, () => this.open("care"));
+    this.game = new GamePanel(
+      assets,
+      this.command,
+      () => this.open("care"),
+      this.actorCue,
+    );
     this.shell.append(
       this.header,
       this.wish,
@@ -199,6 +199,10 @@ export class CatFrontend {
       visible: (view, targetVisible, renderedClip) =>
         this.presentationVisible(view, targetVisible, renderedClip),
       bounds: (bounds) => this.speech.position(bounds),
+      motion: async (kind, args) => {
+        const reply = await this.command(kind, { ...args });
+        return commandSucceeded(reply);
+      },
     });
     this.stage.addEventListener(
       "contextmenu",
@@ -257,6 +261,8 @@ export class CatFrontend {
       "object_feedback_ack",
       "play_unit_complete",
       "frontend_activity",
+      "motion_ready",
+      "motion_presented",
     ];
     // The client serializes requests. Never discard an intentional click while
     // a visible-text receipt or another durable request is being flushed.
@@ -293,9 +299,10 @@ export class CatFrontend {
   private update(view: CatView): void {
     const gameWasOpen = !this.game.element.hidden;
     this.snapshot = view;
+    this.actorCue.update(view, performance.now());
     this.scene.update(view);
     this.game.updateSpeech(
-      view.speech,
+      this.actorCue.value ?? view.speech,
       view.presentation.expression,
       view.presentation.expression_id,
     );
@@ -316,7 +323,7 @@ export class CatFrontend {
       : "Gerade kein neuer Wunsch";
     this.wish.disabled = !wishes.length;
     this.speech.update(
-      view.speech,
+      this.actorCue.value ?? view.speech,
       view.presentation.expression,
       view.presentation.expression_id,
     );
@@ -539,7 +546,11 @@ export class CatFrontend {
       ],
       [
         physicalPlay,
-        physicalPlayIsShown(view, renderedClip),
+        physicalPlayIsShown(view, renderedClip) &&
+          (physicalPlay.kind !== "toy" ||
+            targetVisible(wording(view.presentation.toy?.instance_id)) ||
+            this.drag?.visibleInstanceId ===
+              view.presentation.toy?.instance_id),
         "play_unit_complete",
         { episode_id: physicalPlay.episode_id, unit: physicalPlay.unit },
       ],
@@ -559,10 +570,7 @@ export class CatFrontend {
       )
         continue;
       void this.command(command, args).then((reply) => {
-        this.visibleReceipts.complete(
-          id,
-          Boolean(reply && reply.result !== false),
-        );
+        this.visibleReceipts.complete(id, commandSucceeded(reply));
       });
     }
     this.visibleReceipts.retain(current);
@@ -570,9 +578,13 @@ export class CatFrontend {
 
   private visibility = (): void => {
     this.visibleReceipts.reset();
+    this.scene.resetPresentationClock();
+    this.game.resetSpeechVisibility();
+    this.speech.resetVisibility();
     if (!document.hidden) {
       this.presentationModal = null;
       this.syncModal();
+      if (this.panel) this.renderPanel();
     }
   };
 
@@ -677,16 +689,16 @@ export class CatFrontend {
     this.title.textContent = titles[this.panel] ?? "Pochi";
     switch (this.panel) {
       case "status":
-        this.statusPanel(view);
+        this.careMenus.statusPanel(this.menuSurface(), view);
         break;
       case "wishes":
-        this.wishesPanel(view);
+        this.careMenus.wishesPanel(this.menuSurface(), view);
         break;
       case "moodlets":
-        this.moodletsPanel(view);
+        this.careMenus.moodletsPanel(this.menuSurface(), view);
         break;
       case "care":
-        this.carePanel();
+        this.careMenus.carePanel(this.menuSurface());
         break;
       case "cat":
         this.body.append(
@@ -699,10 +711,10 @@ export class CatFrontend {
         );
         break;
       case "food":
-        this.foodPanel(view);
+        this.careMenus.foodPanel(this.menuSurface(), view);
         break;
       case "water":
-        this.waterPanel(view);
+        this.careMenus.waterPanel(this.menuSurface(), view);
         break;
       case "bed":
         this.body.append(
@@ -721,10 +733,10 @@ export class CatFrontend {
         );
         break;
       case "play":
-        this.playPanel(view);
+        this.careMenus.playPanel(this.menuSurface(), view);
         break;
       case "tree":
-        this.treePanel(view);
+        this.careMenus.treePanel(this.menuSurface(), view);
         break;
       case "mouse":
         this.body.append(
@@ -735,7 +747,7 @@ export class CatFrontend {
         );
         break;
       case "social":
-        this.socialPanel(view);
+        this.careMenus.socialPanel(this.menuSurface(), view);
         break;
       case "more": {
         const entries = [
@@ -756,25 +768,26 @@ export class CatFrontend {
         break;
       }
       case "settings":
-        this.settingsPanel(view);
+        this.careMenus.settingsPanel(this.menuSurface(), view);
         break;
       case "updates":
         if (this.updateControls) this.body.append(this.updateControls.element);
         break;
       case "items":
-        this.itemsPanel(view);
+        this.objectMenus.itemsPanel(this.menuSurface(), view);
         break;
       case "item":
-        this.itemPanel(view);
+        this.objectMenus.itemPanel(this.menuSurface(), view);
         break;
       case "speech":
-        this.speechPanel(view);
+        this.informationMenus.speechPanel(this.menuSurface(), view);
         break;
       case "horoscope":
-        this.horoscopePanel(view);
+        this.informationMenus.horoscopePanel(this.menuSurface(), view);
         break;
       case "forecast":
-        this.listText(
+        this.informationMenus.listText(
+          this.menuSurface(),
           view.forecast.map(
             (value) => wording(value.text) || wording(value.message),
           ),
@@ -794,7 +807,7 @@ export class CatFrontend {
         );
         break;
       case "absence":
-        this.absencePanel(view);
+        this.informationMenus.absencePanel(this.menuSurface(), view);
         break;
       case "result": {
         const result = record(view.last_result);
@@ -822,640 +835,51 @@ export class CatFrontend {
         ?.focus({ preventScroll: true });
   }
 
-  private statusPanel(view: CatView): void {
-    const grid = element("div", "needs-grid");
-    for (const [key, label] of NEEDS) {
-      const value = numeric(view.pet[key]);
-      const entry = element("div", "need");
-      const meter = element("meter");
-      meter.min = 0;
-      meter.max = 100;
-      meter.value = value;
-      meter.setAttribute("aria-label", label);
-      const gauge = element("div", "need-meter");
-      gauge.append(meter);
-      entry.append(
-        element("span", "", label),
-        gauge,
-        element("strong", "", `${Math.round(value)} / 100`),
-      );
-      grid.append(entry);
-    }
-    this.body.append(
-      grid,
-      paragraph(
-        `Stimmung: ${Math.round(view.pet.mood)} · Freundschaft: ${Math.round(view.pet.friendship)}`,
-      ),
-      this.menu("Wünsche", "wishes"),
-      this.menu("Stimmungseinflüsse ansehen", "moodlets"),
-    );
-    const moodlets = values(view.pet.moodlets);
-    if (moodlets.length)
-      this.body.append(
-        paragraph(
-          moodlets
-            .slice(0, 2)
-            .map((v) => wording(record(v).text) || wording(record(v).label))
-            .filter(Boolean)
-            .join(" · "),
-        ),
-      );
-  }
-
-  private moodletsPanel(view: CatView): void {
-    const moodlets = values(view.pet.moodlets);
-    if (!moodlets.length) {
-      this.body.append(
-        paragraph(
-          "Pochis Stimmung wird gerade von nichts Besonderem beeinflusst.",
-        ),
-      );
-      return;
-    }
-    for (const value of pageItems(moodlets, this.page, 2)) {
-      const moodlet = record(value);
-      const entry = element("article", "wish-detail");
-      entry.append(
-        element(
-          "h3",
-          "",
-          wording(moodlet.label) ||
-            wording(moodlet.title) ||
-            "Stimmungseinfluss",
-        ),
-      );
-      const pages = textPages(
-        wording(moodlet.description) || wording(moodlet.text),
-        180,
-      );
-      entry.append(
-        paragraph(pages[Math.min(this.textPage, pages.length - 1)] ?? ""),
-      );
-      if (pages.length > 1)
-        entry.append(
-          button("Beschreibung weiter", () => {
-            this.textPage = (this.textPage + 1) % pages.length;
-            this.renderPanel();
-          }),
-        );
-      const points = numeric(moodlet.mood_points);
-      entry.append(
-        paragraph(
-          `Stufe ${numeric(moodlet.level, 1)} · Stimmung ${points >= 0 ? "+" : ""}${points}`,
-          "secondary",
-        ),
-      );
-      entry.append(
-        paragraph(
-          moodlet.decay_paused
-            ? "Dieser Einfluss klingt gerade nicht weiter ab."
-            : `Noch etwa ${Math.ceil(numeric(moodlet.remaining_stage_seconds) / 60)} Minuten in dieser Stufe.`,
-          "secondary",
-        ),
-      );
-      this.body.append(entry);
-    }
-    this.body.append(this.paginate(moodlets.length, 2));
-  }
-
-  private wishesPanel(view: CatView): void {
-    if (!view.pet.wishes.length) {
-      this.body.append(paragraph("Pochi hat gerade keinen neuen Wunsch."));
-      return;
-    }
-    for (const wish of pageItems(view.pet.wishes, this.page, 2)) {
-      const entry = element("article", "wish-detail");
-      entry.append(element("h3", "", this.wishTitle(wish)));
-      const detail = wording(wish.description) || wording(wish.detail);
-      if (detail) entry.append(paragraph(detail));
-      if (wish.restriction_text)
-        entry.append(paragraph(wording(wish.restriction_text), "secondary"));
-      const progress = record(wish.game);
-      if (Object.keys(progress).length)
-        entry.append(
-          paragraph(
-            `Runden: ${numeric(progress.completed_rounds)} / ${numeric(progress.required_count)} · Siege: ${numeric(progress.wins)}`,
-            "secondary",
-          ),
-        );
-      if (wish.remaining_seconds > 0)
-        entry.append(
-          paragraph(
-            `Noch etwa ${Math.ceil(wish.remaining_seconds / 60)} Minuten`,
-            "secondary",
-          ),
-        );
-      const row = element("div", "action-row");
-      row.append(
-        this.action(
-          wish.pinned ? "Lösen" : "Merken",
-          "wish_pin",
-          { instance_id: wish.instance_id, pinned: !wish.pinned },
-          true,
-        ),
-        this.action(
-          "Verwerfen",
-          "wish_dismiss",
-          { instance_id: wish.instance_id },
-          true,
-        ),
-      );
-      entry.append(row);
-      this.body.append(entry);
-    }
-    this.body.append(this.paginate(view.pet.wishes.length, 2));
-  }
-
-  private foodPanel(view: CatView): void {
-    const stock = values(view.bowls.food);
-    this.body.append(
-      paragraph(
-        `Im Napf: ${stock.length} / ${numeric(view.bowls.capacity, 4)} Portionen`,
-      ),
-    );
-    const foods = view.catalog.filter((item) =>
-      Object.hasOwn(
-        FOOD_NAMES,
-        wording(item.food_id) || wording(item.definition_id),
-      ),
-    );
-    const entries = foods.length
-      ? foods
-      : Object.keys(FOOD_NAMES).map((food_id) => ({ food_id }));
-    for (const entry of pageItems(entries, this.page, 2)) {
-      const id = wording(entry.food_id) || wording(entry.definition_id);
-      const row = element("article", "food-choice");
-      if (this.assets.has(`items.${id}`))
-        row.append(this.assets.image(`items.${id}`, "", "item-thumb"));
-      const refillCount = foodRefillCapacity(view.bowls);
-      const refill = this.action(
-        "Napf auffüllen",
-        "bowl_stock",
-        { food_id: id, count: refillCount },
-        true,
-      );
-      refill.disabled = refillCount === 0;
-      row.append(
-        element("h3", "", FOOD_NAMES[id] ?? id),
-        this.action("Direkt füttern", "station_start", {
-          station_id: "food_bowl",
-          action: "feed",
-          food_id: id,
-        }),
-        refill,
-      );
-      this.body.append(row);
-    }
-    this.body.append(this.paginate(entries.length, 2));
-  }
-
-  private waterPanel(view: CatView): void {
-    const stock = values(view.bowls.water);
-    this.body.append(
-      this.assets.image("room.water", "", "station-illustration"),
-      paragraph(
-        `Wasservorrat: ${stock.length} / ${numeric(view.bowls.capacity, 4)}`,
-      ),
-      paragraph(`Wasserversorgung: ${Math.round(view.pet.hydration)} / 100`),
-      this.action("Wasser auffüllen", "bowl_water", {}, true),
-      this.action("Zum Wasser gehen", "station_start", {
-        station_id: "water_bowl",
-        action: "drink",
-      }),
-    );
-  }
-
-  private playPanel(view: CatView): void {
-    if (view.game) {
-      this.body.append(
-        paragraph("Deine Partie wartet weiter auf dich."),
-        button("Zur gespeicherten Partie", () => this.close()),
-      );
-      return;
-    }
-    const physical = element("div", "action-row");
-    physical.append(
-      this.menu("Spielmaus", "mouse"),
-      this.menu("Katzenbaum & Ebenen", "tree"),
-    );
-    this.body.append(physical);
-    if (view.pet.sleeping) {
-      this.body.append(
-        paragraph("Pochi schläft. Wecke sie zuerst bewusst auf."),
-        this.action("Aufwecken", "care", { action: "sleep" }),
-      );
-      return;
-    }
-    const readiness = record(record(view).readiness);
-    const ready = readiness.ready !== false;
-    if (!ready) {
-      const needs = element("div", "readiness-reasons");
-      needs.append(
-        paragraph(
-          "Pochi braucht erst etwas Pflege, bevor ihr ein Minispiel beginnt.",
-        ),
-      );
-      for (const reason of values(readiness.reasons))
-        needs.append(paragraph(wording(record(reason).text)));
-      needs.append(this.menu("Pochi versorgen", "care"));
-      this.body.append(
-        needs,
-        paragraph(GAME_LABELS[this.chosenGame] ?? "Spielen", "selected-game"),
-        this.gameStartButton(),
-      );
-      return;
-    }
-    const grid = element("div", "game-menu");
-    for (const [id, label] of Object.entries(GAME_LABELS)) {
-      const select = button(
-        label,
-        () => {
-          this.chosenGame = id;
-          this.renderPanel();
-        },
-        "cat-button game-select",
-      );
-      select.setAttribute("aria-pressed", String(this.chosenGame === id));
-      grid.append(select);
-    }
-    this.body.append(
-      grid,
-      paragraph(GAME_LABELS[this.chosenGame] ?? "Spielen", "selected-game"),
-      this.gameStartButton(),
-    );
-  }
-
-  private gameStartButton(): HTMLButtonElement {
-    const play = button(
-      "",
-      () => {
-        void this.command("game_open", { game_id: this.chosenGame }).then(
-          (reply) => {
-            if (reply) this.close();
-          },
-        );
+  private menuSurface(): import("./MenuSurface.ts").MenuSurface {
+    const owner = this;
+    return {
+      assets: this.assets,
+      cue: this.actorCue,
+      body: this.body,
+      title: this.title,
+      get page() {
+        return owner.page;
       },
-      "cat-play-button",
-    );
-    play.setAttribute("aria-label", "Spielen starten");
-    play.append(this.assets.image("ui.cat_play", "", "cat-play-art"));
-    return play;
-  }
-
-  private carePanel(): void {
-    const grid = element("div", "care-menu");
-    for (const [label, page, art] of [
-      ["Futter auswählen", "food", "room.food"],
-      ["Wasser", "water", "room.water"],
-      ["Bett", "bed", "room.bed"],
-    ]) {
-      const action = this.menu(label ?? "", page ?? "care");
-      action.prepend(this.assets.image(art ?? "room.food", "", "care-icon"));
-      grid.append(action);
-    }
-    const pet = this.action("Streicheln", "care", { action: "pet" });
-    pet.prepend(this.assets.image("ui.paw", "", "care-icon"));
-    const brush = this.action("Bürsten", "care", { action: "groom" });
-    brush.prepend(this.assets.image("room.brush", "", "care-icon"));
-    const cat = this.menu("Bei Pochi", "cat");
-    cat.prepend(this.assets.image("ui.speech", "", "care-icon"));
-    grid.append(pet, brush, cat);
-    this.body.append(grid);
-  }
-
-  private treePanel(view: CatView): void {
-    const variantRow = element("div", "action-row");
-    for (const [id, label] of [
-      ["perch", "Mehrstöckig"],
-      ["stairs", "Treppenbaum"],
-    ]) {
-      const select = this.action(
-        label ?? "",
-        "room_variant",
-        { variant: id },
-        true,
-      );
-      select.classList.toggle("chosen", view.room.variant === id);
-      variantRow.append(select);
-    }
-    this.body.append(
-      variantRow,
-      this.action("Am Katzenbaum spielen", "play_start", {
-        station_id: "play_tree",
-      }),
-    );
-    const supports = view.room.supports.filter(
-      (item) =>
-        item.id.startsWith("tree_") &&
-        !["tree_entry", "tree_step", "tree_play"].includes(item.id),
-    );
-    const visibleSupports = pageItems(supports, this.page, 3);
-    for (const support of visibleSupports) {
-      const go = this.action(
-        support.label || "Auf eine Ebene gehen",
-        "station_start",
-        { station_id: "play_tree", action: "chill", support_id: support.id },
-      );
-      go.disabled = !support.available;
-      this.body.append(go);
-    }
-    if (
-      visibleSupports.some(
-        (support) => support.unavailable_reason === "native_jump_clearance",
-      )
-    )
-      this.body.append(
-        paragraph(
-          "Die ausgegrauten Ebenen haben zu wenig Platz für Pochis vollständige Sprungpose.",
-          "support-unavailable",
-        ),
-      );
-    this.body.append(this.paginate(supports.length, 3));
-    if (view.room.support_id.startsWith("tree_"))
-      this.body.append(
-        this.action("Wieder herunterkommen", "call", { x: 84, depth: 50 }),
-      );
-  }
-
-  private socialPanel(view: CatView): void {
-    this.body.append(
-      this.action("Mit Pochi reden", "care", { action: "talk" }),
-      this.action("Kurzer Witz", "social", { category: "single" }, true),
-      this.action("Witz mit Pointe", "social", { category: "twopart" }, true),
-      this.action("Etwas Wissenswertes", "social", { category: "fact" }, true),
-      this.menu("Horoskopbuch", "horoscope"),
-    );
-    const status = socialStatusLabel(view.social.status);
-    if (status) this.body.append(paragraph(status, "secondary"));
-    const prepared = record(view.social.prepared);
-    if (prepared.source)
-      this.body.append(
-        this.link(
-          wording(prepared.source),
-          wording(prepared.permalink) || wording(prepared.source_url),
-        ),
-      );
-    if (view.speech.active)
-      this.body.append(this.menu("Pochi zuhören", "speech"));
-  }
-
-  private settingsPanel(view: CatView): void {
-    if (this.updateControls)
-      this.body.append(this.menu("App-Version und Updates", "updates"));
-    for (const [key, label] of [
-      ["auto_walk", "Selbstständig herumlaufen"],
-      ["auto_routine", "Eigene Routinen"],
-      ["spontaneous_talk", "Von selbst erzählen"],
-      ["online_social", "Online-Witze und Fakten erlauben"],
-    ]) {
-      const row = element("label", "setting");
-      const input = element("input");
-      input.type = "checkbox";
-      input.checked = view.settings[key ?? ""] === true;
-      input.dataset.focus = key;
-      input.addEventListener("change", () => {
-        void this.command("settings", { [key ?? ""]: input.checked });
-      });
-      row.append(input, element("span", "", label));
-      this.body.append(row);
-    }
-    const label = element("label", "setting");
-    label.append(element("span", "", "Sternzeichen"));
-    const signs = element("select");
-    signs.dataset.focus = "zodiac";
-    for (const [id, name] of [
-      ["", "Bitte wählen"],
-      ["aries", "Widder"],
-      ["taurus", "Stier"],
-      ["gemini", "Zwillinge"],
-      ["cancer", "Krebs"],
-      ["leo", "Löwe"],
-      ["virgo", "Jungfrau"],
-      ["libra", "Waage"],
-      ["scorpio", "Skorpion"],
-      ["sagittarius", "Schütze"],
-      ["capricorn", "Steinbock"],
-      ["aquarius", "Wassermann"],
-      ["pisces", "Fische"],
-    ]) {
-      const option = element("option", "", name);
-      option.value = id ?? "";
-      signs.append(option);
-    }
-    signs.value = wording(view.settings.zodiac_sign);
-    signs.addEventListener("change", () => {
-      void this.command("settings", { zodiac_sign: signs.value || null });
-    });
-    label.append(signs);
-    this.body.append(label);
-  }
-
-  private itemsPanel(view: CatView): void {
-    const live = view.objects.filter(
-      (item) => !["consumed", "removed"].includes(wording(item.state)),
-    );
-    for (const item of pageItems(live, this.page, 3)) {
-      const label = itemDisplayName(
-        item.definition_id,
-        wording(item.label, "Gegenstand"),
-      );
-      this.body.append(
-        button(`${label} · ${this.itemState(wording(item.state))}`, () => {
-          this.chosenItem = wording(item.instance_id);
-          this.open("item");
-        }),
-      );
-    }
-    this.body.append(this.paginate(live.length, 3));
-    const row = element("div", "action-row");
-    for (const id of Object.keys(FOOD_NAMES))
-      row.append(
-        this.action(
-          `${FOOD_NAMES[id]} hinlegen`,
-          "place",
-          { definition_id: id, x: 84, depth: 50 },
-          true,
-        ),
-      );
-    this.body.append(
-      row,
-      paragraph(
-        "Du kannst einen Gegenstand im Zimmer ziehen oder antippen.",
-        "secondary",
-      ),
-    );
-  }
-
-  private itemState(state: string): string {
-    return (
-      (
-        {
-          resting: "im Zimmer",
-          user_held: "bei dir",
-          pet_held: "bei Pochi",
-          falling: "fällt",
-          bouncing: "in Bewegung",
-        } as Record<string, string>
-      )[state] ?? "Gegenstand"
-    );
-  }
-
-  private itemPanel(view: CatView): void {
-    const item = view.objects.find(
-      (value) => value.instance_id === this.chosenItem,
-    );
-    if (!item) {
-      this.body.append(
-        paragraph("Dieser Gegenstand ist nicht mehr verfügbar."),
-      );
-      return;
-    }
-    const instance_id = wording(item.instance_id);
-    const revision = numeric(item.revision);
-    this.title.textContent = itemDisplayName(item.definition_id);
-    this.body.append(
-      paragraph(this.itemState(wording(item.state))),
-      this.action("Pochi anbieten", "offer", { instance_id, revision }, true),
-      this.action(
-        "In die Zimmermitte legen",
-        "move",
-        { instance_id, revision, x: 84, depth: 50 },
-        true,
-      ),
-    );
-    if (item.state === "pet_held") {
-      const interaction =
-        wording(item.interaction_id) ||
-        wording(record(view.last_result).interaction_id) ||
-        wording(this.lastResult.interaction_id);
-      const consume = this.action(
-        "Verwenden lassen",
-        "item_consume",
-        { instance_id, interaction_id: interaction },
-        true,
-      );
-      consume.disabled = !interaction;
-      this.body.append(
-        consume,
-        this.action(
-          "Wieder ablegen",
-          "item_put_down",
-          { instance_id, revision, x: 84, depth: 50 },
-          true,
-        ),
-      );
-    }
-  }
-
-  private speechPanel(view: CatView): void {
-    if (!view.speech.text) {
-      this.body.append(paragraph("Pochi hat gerade nichts Neues zu erzählen."));
-      return;
-    }
-    const pages = textPages(view.speech.text, 320);
-    this.textPage = Math.min(this.textPage, pages.length - 1);
-    this.body.append(paragraph(pages[this.textPage] ?? "", "spoken-text"));
-    if (this.textPage > 0)
-      this.body.append(
-        button("Vorherige Seite", () => {
-          this.textPage--;
-          this.renderPanel();
-        }),
-      );
-    if (this.textPage < pages.length - 1)
-      this.body.append(
-        button("Weiterlesen", () => {
-          this.textPage++;
-          this.renderPanel();
-        }),
-      );
-    else {
-      this.body.append(
-        button(
-          this.acknowledgedSpeech.has(view.speech.id) ? "Weiter" : "Gelesen",
-          () => {
-            void (async () => {
-              if (!this.acknowledgedSpeech.has(view.speech.id)) {
-                const reply = await this.command("speech_ack", {
-                  id: view.speech.id,
-                });
-                if (!reply) return;
-                this.acknowledgedSpeech.add(view.speech.id);
-              }
-              if (view.speech.story || view.speech.active)
-                await this.command("speech_next", {
-                  after_speech_id: view.speech.id,
-                });
-              else this.close();
-            })();
-          },
-        ),
-      );
-    }
-    this.body.append(
-      paragraph(`${this.textPage + 1} / ${pages.length}`, "secondary"),
-    );
-  }
-
-  private horoscopePanel(view: CatView): void {
-    this.body.append(
-      this.action("Horoskop vorlesen lassen", "horoscope", {}, true),
-    );
-    if (!view.settings.zodiac_sign)
-      this.body.append(
-        paragraph("Für das Horoskop braucht Pochi dein Sternzeichen."),
-        this.menu("Sternzeichen wählen", "settings"),
-      );
-    if (view.speech.active)
-      this.body.append(this.menu("Pochi zuhören", "speech"));
-    const days = values(view.horoscope.days);
-    for (const value of days) {
-      const day = record(value);
-      this.body.append(
-        paragraph(
-          `${wording(day.date)}${day.completed ? " · schon gelesen" : ""}`,
-          "secondary",
-        ),
-      );
-    }
-  }
-
-  private listText(entries: string[], empty: string): void {
-    const items = entries.filter(Boolean);
-    if (!items.length) {
-      this.body.append(paragraph(empty));
-      return;
-    }
-    for (const text of pageItems(items, this.page, 3))
-      this.body.append(paragraph(text));
-    this.body.append(this.paginate(items.length, 3));
-  }
-
-  private absencePanel(view: CatView): void {
-    const absence = record(view.absence);
-    const lines: string[] = [];
-    for (const [key, label] of [
-      ["food", "Futter verbraucht"],
-      ["water", "Wasser verbraucht"],
-      ["food_consumed", "Futter verbraucht"],
-      ["water_consumed", "Wasser verbraucht"],
-      ["food_remaining", "Futter übrig"],
-      ["water_remaining", "Wasser übrig"],
-    ]) {
-      const value = absence[key ?? ""];
-      if (typeof value === "number") lines.push(`${label}: ${value}`);
-    }
-    this.listText(
-      lines,
-      "Pochi hat ihren Futter- und Wasservorrat während deiner Abwesenheit genutzt.",
-    );
-    this.body.append(
-      paragraph(
-        `Noch im Vorrat: ${values(view.bowls.food).length} Futter · ${values(view.bowls.water).length} Wasser.`,
-        "secondary",
-      ),
-      this.action("Weiter zu Pochi", "absence_ack"),
-    );
+      set page(value) {
+        owner.page = value;
+      },
+      get textPage() {
+        return owner.textPage;
+      },
+      set textPage(value) {
+        owner.textPage = value;
+      },
+      get chosenGame() {
+        return owner.chosenGame;
+      },
+      set chosenGame(value) {
+        owner.chosenGame = value;
+      },
+      get chosenItem() {
+        return owner.chosenItem;
+      },
+      set chosenItem(value) {
+        owner.chosenItem = value;
+      },
+      lastResult: this.lastResult,
+      updateControls: this.updateControls,
+      acknowledgedSpeech: this.acknowledgedSpeech,
+      action: (label, command, args, stay) =>
+        this.action(label, command, args, stay),
+      command: this.command,
+      menu: (label, panel) => this.menu(label, panel),
+      paginate: (count, size) => this.paginate(count, size),
+      open: (panel) => this.open(panel),
+      close: (resume) => this.close(resume),
+      renderPanel: () => this.renderPanel(),
+      wishTitle: (wish) => this.wishTitle(wish),
+      link: (label, url) => this.link(label, url),
+    };
   }
 
   private link(label: string, url: string): HTMLElement {
@@ -1469,135 +893,35 @@ export class CatFrontend {
 
   private objectPointer(item: JsonObject, start: PointerEvent): void {
     if (this.drag || start.button !== 0 || !start.isPrimary) return;
-    const owner = document.documentElement;
-    try {
-      owner.setPointerCapture(start.pointerId);
-    } catch {
-      return;
-    }
-    let dragging = false;
-    let finishing = false;
-    const dragId = crypto.randomUUID();
-    let latest = { x: start.clientX, y: start.clientY };
-    let started: Promise<CommandReply | undefined> | null = null;
-    let moving = false;
-    const definition = wording(item.definition_id);
-    const key = `items.${definition}`;
-    const ghost = this.assets.has(key)
-      ? this.assets.image(key, "", "item-drag-ghost")
-      : element(
-          "span",
-          "item-drag-ghost item-drag-marker",
-          itemMarkerText(definition),
-        );
-    ghost.setAttribute("aria-hidden", "true");
-    const pointArgs = (): Data | null => {
-      const view = this.snapshot;
-      if (
-        view &&
-        this.scene.petContains(latest.x, latest.y) &&
-        !view.room.elevation
-      ) {
-        return {
-          x: view.room.x,
-          depth: view.room.depth,
-          height: 0,
-          offer: true,
-        };
-      }
-      const point = this.scene.floorAt(latest.x, latest.y);
-      return point ? { ...point, height: 0 } : null;
-    };
-    const sendMove = async (): Promise<void> => {
-      if (moving || !dragId || finishing) return;
-      const args = pointArgs();
-      if (!args) return;
-      moving = true;
-      await this.command("object_drag_move", { gesture_id: dragId, ...args });
-      moving = false;
-    };
-    const move = (event: PointerEvent): void => {
-      if (event.pointerId !== start.pointerId) return;
-      latest = { x: event.clientX, y: event.clientY };
-      if (
-        !dragging &&
-        Math.hypot(latest.x - start.clientX, latest.y - start.clientY) >= 8
-      ) {
-        dragging = true;
-        this.host.append(ghost);
-        const initial = pointArgs() ?? {
-          x: numeric(record(item.position).x, 84),
-          depth: numeric(record(item.position).depth, 50),
-        };
-        started = this.command("object_drag_start", {
-          instance_id: item.instance_id,
-          revision: item.revision,
-          gesture_id: dragId,
-          ...initial,
-        });
-        void started.then((reply) => {
-          if (reply) void sendMove();
-        });
-      }
-      if (dragging) {
-        event.preventDefault();
-        ghost.style.transform = `translate(${latest.x}px,${latest.y}px) translate(-50%,-50%)`;
-        void sendMove();
-      }
-    };
-    const finish = async (cancelled: boolean): Promise<void> => {
-      if (finishing) return;
-      finishing = true;
-      this.drag = null;
-      ghost.remove();
-      document.removeEventListener("pointermove", move, true);
-      document.removeEventListener("pointerup", up, true);
-      document.removeEventListener("pointercancel", cancel, true);
-      document.removeEventListener("visibilitychange", hidden);
-      owner.removeEventListener("lostpointercapture", lost);
-      window.removeEventListener("blur", cancel);
-      if (owner.hasPointerCapture(start.pointerId))
-        owner.releasePointerCapture(start.pointerId);
-      if (!dragging) {
-        if (!cancelled) {
-          this.chosenItem = wording(item.instance_id);
+    const controller = new ObjectDragController(
+      {
+        host: this.host,
+        assets: this.assets,
+        command: this.command,
+        point: (x, y) => {
+          const view = this.snapshot;
+          if (view && this.scene.petContains(x, y) && !view.room.elevation)
+            return {
+              x: view.room.x,
+              depth: view.room.depth,
+              height: 0,
+              offer: true,
+            };
+          const point = this.scene.floorAt(x, y);
+          return point ? { ...point, height: 0 } : null;
+        },
+        inspect: (current) => {
+          this.chosenItem = wording(current.instance_id);
           this.open("item");
-        }
-        return;
-      }
-      const begun = started ? await started : undefined;
-      const args = pointArgs();
-      if (begun)
-        await this.command(
-          cancelled || !args ? "object_drag_cancel" : "object_drag_drop",
-          { gesture_id: dragId, ...(args ?? {}) },
-        );
-    };
-    const up = (event: PointerEvent): void => {
-      if (event.pointerId === start.pointerId) {
-        latest = { x: event.clientX, y: event.clientY };
-        void finish(false);
-      }
-    };
-    const cancel = (): void => {
-      void finish(true);
-    };
-    const lost = (event: PointerEvent): void => {
-      if (event.pointerId === start.pointerId) cancel();
-    };
-    const hidden = (): void => {
-      if (document.hidden) cancel();
-    };
-    document.addEventListener("pointermove", move, {
-      capture: true,
-      passive: false,
-    });
-    document.addEventListener("pointerup", up, true);
-    document.addEventListener("pointercancel", cancel, true);
-    document.addEventListener("visibilitychange", hidden);
-    owner.addEventListener("lostpointercapture", lost);
-    window.addEventListener("blur", cancel);
-    this.drag = { cancel };
+        },
+        done: () => {
+          this.drag = null;
+        },
+      },
+      item,
+      start,
+    );
+    this.drag = controller.active ? controller : null;
   }
 
   private key = (event: KeyboardEvent): void => {
@@ -1662,6 +986,7 @@ export class CatFrontend {
     this.drag?.cancel();
     if (this.sceneInitialized) this.scene.destroy();
     this.game.destroy();
+    this.informationMenus.destroy();
     document.removeEventListener("keydown", this.key);
     this.nativeBoundary.abort();
     document.removeEventListener("visibilitychange", this.visibility);

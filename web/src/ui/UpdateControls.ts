@@ -1,7 +1,7 @@
 import type {
   BrowserUpdates,
   UpdateState,
-} from "../platforms/browser/BrowserUpdates";
+} from "../platforms/browser/BrowserUpdates.ts";
 import { button, element, paragraph } from "./dom.ts";
 
 export type UpdateSource = Pick<

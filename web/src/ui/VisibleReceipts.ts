@@ -40,6 +40,10 @@ export class VisibleReceipts {
     if (entry) entry.pending = false;
     if (accepted) {
       this.acknowledged.add(id);
+      if (this.acknowledged.size > 256) {
+        const oldest = this.acknowledged.values().next().value;
+        if (oldest !== undefined) this.acknowledged.delete(oldest);
+      }
       this.visible.delete(id);
     }
   }

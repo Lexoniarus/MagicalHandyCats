@@ -1,4 +1,4 @@
-import { record, values, wording, type Data } from "../ui/model";
+import { record, values, wording, type Data } from "../ui/model.ts";
 
 export interface RuntimeAsset {
   url: string;
@@ -10,6 +10,8 @@ export interface RuntimeManifest {
   version: number;
   assets: Record<string, RuntimeAsset>;
   clips: Record<string, Data>;
+  playbackProfiles?: Record<string, Data>;
+  toyCarry?: Data;
   room: Data;
   scene: { width: number; height: number; floorTop: number };
   games: Record<string, Data>;

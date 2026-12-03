@@ -1,4 +1,4 @@
-import type { MotionView, RoomPoint } from "../bridge/contracts";
+import type { MotionView, RoomPoint } from "../bridge/contracts.ts";
 
 /** Sample only the current Python-admitted phase, never predict a landing. */
 export function sampleMotion(

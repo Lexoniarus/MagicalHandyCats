@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { startupDeadline } from "../src/ui/StartupDeadline.ts";
+import { startupDeadline } from "../.test-build/src/ui/StartupDeadline.js";
 
 test("asset and renderer stalls fail at their own bounded deadline", async (context) => {
   context.mock.timers.enable({ apis: ["setTimeout"] });

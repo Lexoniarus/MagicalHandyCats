@@ -5,7 +5,7 @@ import {
   SpeechEvidence,
   SpeechPagesEvidence,
   speechEmote,
-} from "../src/ui/SpeechPresentation.ts";
+} from "../.test-build/src/ui/SpeechPresentation.js";
 
 test("authored original emotes outrank the six semantic expression fallbacks", () => {
   assert.equal(speechEmote("heart", "firm"), "heart");

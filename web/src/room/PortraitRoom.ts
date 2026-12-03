@@ -1,3 +1,7 @@
+import { poseDirection } from "./PoseDirection.ts";
+import { carryAttachment } from "./CarryAttachment.ts";
+import { playbackDefinition, playbackFrame } from "./AnimationPlayback.ts";
+import { MotionPresenter } from "./MotionPresenter.ts";
 import {
   Application,
   Assets,
@@ -8,7 +12,11 @@ import {
   Texture,
 } from "pixi.js";
 import type { FederatedPointerEvent } from "pixi.js";
-import type { CatView, JsonObject } from "../bridge/contracts";
+import type {
+  CatView,
+  JsonObject,
+  MotionReceipt,
+} from "../bridge/contracts.ts";
 import {
   containRoom,
   floorPoint,
@@ -20,10 +28,9 @@ import {
   record,
   values,
   wording,
-  type Data,
-} from "../ui/model";
-import { AssetCatalog } from "./AssetCatalog";
-import { alphaBounds, sampleMotion } from "./motion";
+} from "../ui/model.ts";
+import { AssetCatalog } from "./AssetCatalog.ts";
+import { alphaBounds } from "./motion.ts";
 
 export interface RoomBounds {
   x: number;
@@ -40,6 +47,10 @@ export interface RoomEvents {
   object(item: JsonObject, event: PointerEvent): void;
   error(message: string): void;
   bounds?(bounds: RoomBounds): void;
+  motion?(
+    kind: "motion_ready" | "motion_presented",
+    args: MotionReceipt,
+  ): Promise<boolean>;
   visible(
     view: CatView,
     targetVisible: (id: string) => boolean,
@@ -64,7 +75,11 @@ export class PortraitRoom {
   private heldObjects = new Set<string>();
   private staticObjects = new Map<string, Sprite>();
   private snapshot: CatView | null = null;
+  private motion = new MotionPresenter();
   private clip = "idle";
+  private profile = "";
+  private profileIdentity = "";
+  private profileSince = 0;
   private serial = -1;
   private since = 0;
   private received = 0;
@@ -217,6 +232,12 @@ export class PortraitRoom {
     this.from = { ...this.display };
     this.received = performance.now();
     this.snapshot = view;
+    if ((view.presentation.profile_id ?? "") !== this.profileIdentity) {
+      this.profileIdentity = view.presentation.profile_id ?? "";
+      this.profileSince =
+        this.received - (view.presentation.profile_elapsed ?? 0) * 1000;
+    }
+    this.motion.update(view.presentation.motion, this.received);
     if (this.variant !== view.room.variant) {
       this.variant = view.room.variant;
       const variant = record(
@@ -235,6 +256,11 @@ export class PortraitRoom {
 
   private updateObjects(view: CatView): void {
     const live = new Set<string>();
+    const staticMouse = this.staticObjects.get("mouse");
+    if (staticMouse)
+      staticMouse.visible = !view.objects.some(
+        (item) => item.definition_id === "toy_mouse",
+      );
     this.heldObjects.clear();
     for (const item of view.objects) {
       const id = wording(item.instance_id);
@@ -252,11 +278,21 @@ export class PortraitRoom {
       let sprite = this.objects.get(id);
       if (!sprite) {
         const illustrated = this.textures.has(`items.${definition}`);
-        const key = illustrated ? `items.${definition}` : "ui.button";
+        const key =
+          definition === "toy_mouse"
+            ? "room.mouse"
+            : ["cat_box", "cardboard_box"].includes(definition)
+              ? "room.box-empty"
+              : illustrated
+                ? `items.${definition}`
+                : "ui.button";
         sprite = new Sprite(this.texture(key));
         sprite.anchor.set(0.5, 1);
-        sprite.scale.set(0.7);
-        if (!illustrated) {
+        sprite.scale.set(definition === "toy_mouse" ? 0.4 : 0.7);
+        if (
+          !illustrated &&
+          !["toy_mouse", "cat_box", "cardboard_box"].includes(definition)
+        ) {
           const marker = new Text({
             text:
               definition === "horoscope_book"
@@ -301,6 +337,8 @@ export class PortraitRoom {
         numeric(position.height),
       );
       sprite.position.set(x, y);
+      if (["cat_box", "cardboard_box"].includes(definition))
+        sprite.anchor.set(0.5, 61 / 64);
       sprite.zIndex = 188 + depth + 0.1;
     }
     for (const [id, sprite] of this.objects)
@@ -310,11 +348,17 @@ export class PortraitRoom {
       }
   }
 
-  private clipFrames(id: string): Texture[] {
+  private clipFrames(
+    id: string,
+    definition?: Record<string, unknown>,
+  ): Texture[] {
     const cached = this.frames.get(id);
     if (cached) return cached;
     const clip =
-      this.assets.manifest.clips[id] ?? this.assets.manifest.clips.idle ?? {};
+      definition ??
+      this.assets.manifest.clips[id] ??
+      this.assets.manifest.clips.idle ??
+      {};
     const sheet = this.texture(wording(clip.asset, "pochi.idle"));
     const frames = values(clip.frames).map((value) => {
       const r = values(value);
@@ -337,15 +381,32 @@ export class PortraitRoom {
     if (!view) return;
     const now = performance.now();
     const room = view.room;
-    const motion = view.presentation.motion;
-    const sampled = motion
-      ? sampleMotion(
-          motion,
-          view.durability.phase === "ready" && !document.hidden
-            ? now - this.received
-            : 0,
-        )
-      : null;
+    const display = this.motion.sample(
+      now,
+      this.enabled && !document.hidden && view.durability.phase === "ready",
+    );
+    const motion = display?.motion;
+    const sampled = display;
+    const receipt = this.motion.receipt(now, this.enabled && !document.hidden);
+    if (receipt && this.events.motion)
+      void this.events
+        .motion(receipt.kind, receipt.args)
+        .then((accepted) => {
+          this.motion.complete(
+            receipt.kind,
+            receipt.args.motion_id,
+            accepted,
+            receipt.args.generation,
+          );
+        })
+        .catch(() =>
+          this.motion.complete(
+            receipt.kind,
+            receipt.args.motion_id,
+            false,
+            receipt.args.generation,
+          ),
+        );
     const fraction =
       this.reduced.matches || !room.moving
         ? 1
@@ -356,51 +417,65 @@ export class PortraitRoom {
       elevation:
         this.from.elevation + (room.elevation - this.from.elevation) * fraction,
     };
-    const requested = view.presentation.clip;
+    const heldMotionPose =
+      motion?.kind === "jump" &&
+      (motion.phase === "prepare" || motion.pose_locked);
+    const requested = heldMotionPose
+      ? (motion?.hold_pose ?? "idle")
+      : motion?.kind === "jump"
+        ? "jump"
+        : motion?.kind === "walk"
+          ? "running"
+          : view.presentation.clip;
     const clipId = this.assets.manifest.clips[requested]
       ? requested
       : view.pet.sleeping
         ? "sleeping"
         : "idle";
-    if (this.clip !== clipId || this.serial !== view.presentation.serial) {
+    const profileId = motion
+      ? ""
+      : (view.presentation.profile ?? view.presentation.playback_profile ?? "");
+    if (
+      this.clip !== clipId ||
+      this.profile !== profileId ||
+      this.serial !== view.presentation.serial
+    ) {
       this.clip = clipId;
+      this.profile = profileId;
       this.serial = view.presentation.serial;
       this.since = now;
     }
-    const clip = this.assets.manifest.clips[this.clip] ?? {};
-    const frames = this.clipFrames(this.clip);
-    const sequence = values(clip.sequence).length
-      ? values(clip.sequence).map((v) => numeric(v))
-      : frames.map((_, i) => i);
-    const suppliedTimings = view.presentation.timings;
-    const durations =
-      suppliedTimings?.length === sequence.length &&
-      suppliedTimings.every((ms) => ms > 0)
-        ? suppliedTimings
-        : sequence.map(() => numeric(clip.durationMs, 180));
-    const total = durations.reduce((a, b) => a + b, 0) || 180;
+    const clip = playbackDefinition(
+      this.assets.manifest.clips,
+      this.assets.manifest.playbackProfiles ?? {},
+      this.clip,
+      this.profile,
+    );
+    const frames = this.clipFrames(`${this.clip}:${this.profile}`, clip);
     const physicalPlay = physicalPlayIsShown(view, this.clip);
-    let elapsed =
-      clip.loop || physicalPlay
-        ? (now - this.since) % total
-        : Math.min(total - 1, now - this.since);
-    let phase = 0;
-    while (phase < sequence.length - 1 && elapsed >= (durations[phase] ?? 180))
-      elapsed -= durations[phase++] ?? 180;
+    const phaseFrame = playbackFrame(
+      clip,
+      frames.length,
+      now - (this.profileIdentity ? this.profileSince : this.since),
+      view.presentation.timings,
+      physicalPlay,
+    );
     const selected =
       motion?.kind === "jump" &&
+      !heldMotionPose &&
       sampled?.frame !== null &&
       sampled?.frame !== undefined
         ? sampled.frame
-        : room.activity === "groom" && this.clip === "chilling"
-          ? 0
-          : physicalPlay
-            ? ((this.reduced.matches
-                ? sequence[sequence.length - 1]
-                : sequence[phase]) ?? 0)
-            : (view.presentation.frame ??
-              (this.reduced.matches ? sequence[0] : sequence[phase]) ??
-              0);
+        : heldMotionPose
+          ? (motion?.hold_frame ?? (this.clip === "dead_2" ? 4 : 0))
+          : room.activity === "groom" && this.clip === "chilling"
+            ? 0
+            : physicalPlay
+              ? this.reduced.matches
+                ? 0
+                : phaseFrame
+              : (view.presentation.frame ??
+                (this.reduced.matches ? 0 : phaseFrame));
     this.cat.texture =
       frames[Math.max(0, Math.min(frames.length - 1, selected))] ??
       Texture.EMPTY;
@@ -410,10 +485,18 @@ export class PortraitRoom {
     this.app.canvas.dataset.motionId = motion?.id ?? "";
     this.app.canvas.dataset.motionPhase = motion?.phase ?? "";
     this.app.canvas.dataset.catFrame = String(selected);
-    const baseline = numeric(clip.baselineY, 64);
+    const baseline = numeric(
+      values(clip.pivot)[1],
+      numeric(clip.baselineY, 64),
+    );
     this.cat.anchor.set(0.5, baseline / 64);
     this.cat.scale.set(
-      (motion ? motion.facing < 0 : view.presentation.mirror) ? -0.7 : 0.7,
+      motion
+        ? poseDirection(this.clip, motion.facing, numeric(clip.nativeFacing)) *
+            0.7
+        : view.presentation.mirror
+          ? -0.7
+          : 0.7,
       0.7,
     );
     const [x, y] = projectPoint(
@@ -490,6 +573,19 @@ export class PortraitRoom {
       ["mouse", "play_mouse", "toy"].includes(station ?? "")
     )
       this.cat.zIndex = 315.5;
+    const boxOccupied =
+      ["box_1", "box_2", "box_3"].includes(this.clip) ||
+      this.profile.startsWith("box_");
+    for (const item of view.objects) {
+      if (["cat_box", "cardboard_box"].includes(wording(item.definition_id))) {
+        const sprite = this.objects.get(wording(item.instance_id));
+        if (sprite)
+          sprite.visible = !(view.presentation.box
+            ? view.presentation.box.occupied &&
+              view.presentation.box.instance_id === item.instance_id
+            : boxOccupied);
+      }
+    }
     const groomTime = now - this.since;
     this.brush.visible =
       groomingIsShown(view, this.clip) &&
@@ -513,8 +609,34 @@ export class PortraitRoom {
     for (const id of this.heldObjects) {
       const sprite = this.objects.get(id);
       if (sprite) {
-        sprite.position.set(this.cat.x + 11, this.cat.y - 6);
-        sprite.scale.set(0.4);
+        const item = view.objects.find((entry) => entry.instance_id === id);
+        const attachment =
+          item?.definition_id === "toy_mouse"
+            ? carryAttachment(
+                clip,
+                this.assets.manifest.toyCarry ?? {},
+                selected,
+                this.cat.scale.x < 0,
+                this.cat.position,
+                {
+                  x: sprite.texture.width * sprite.anchor.x,
+                  y: sprite.texture.height * sprite.anchor.y,
+                },
+              )
+            : null;
+        if (item?.definition_id === "toy_mouse") {
+          sprite.visible = attachment !== null;
+          if (attachment) {
+            sprite.position.set(attachment.x, attachment.y);
+            sprite.scale.set(attachment.scaleX, attachment.scaleY);
+          }
+        } else {
+          sprite.position.set(
+            this.cat.x + (this.cat.scale.x < 0 ? -11 : 11),
+            this.cat.y - 6,
+          );
+          sprite.scale.set(0.4);
+        }
         sprite.zIndex = this.cat.zIndex + 0.3;
       }
     }
@@ -536,7 +658,11 @@ export class PortraitRoom {
     };
     this.reportBounds(wording(clip.asset));
     if (this.enabled && !document.hidden)
-      this.events.visible(view, (id) => this.objects.has(id), this.clip);
+      this.events.visible(
+        view,
+        (id) => this.objects.get(id)?.visible === true,
+        this.clip,
+      );
   };
 
   private reportBounds(asset: string): void {
@@ -573,7 +699,12 @@ export class PortraitRoom {
     });
   }
 
+  resetPresentationClock(): void {
+    this.motion.resetClock(performance.now());
+  }
+
   setEnabled(enabled: boolean): void {
+    if (enabled !== this.enabled) this.resetPresentationClock();
     this.enabled = enabled;
     this.world.eventMode = enabled ? "passive" : "none";
   }

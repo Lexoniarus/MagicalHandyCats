@@ -312,12 +312,26 @@ export function physicalPlayIsShown(
   const cue = record(record(view.presentation).physical_play);
   const unit = numeric(cue.unit);
   const maximum = numeric(cue.maximum_units, 2);
+  const toy = record(record(view.presentation).toy);
+  const toyShown =
+    cue.kind === "toy" &&
+    Boolean(wording(toy.instance_id)) &&
+    ((toy.phase === "chase" &&
+      renderedClip === "running" &&
+      room.moving === true) ||
+      (["paw", "autoplay"].includes(wording(toy.phase)) &&
+        renderedClip === "attack" &&
+        room.moving === false));
   return (
-    renderedClip === "attack" &&
-    room.activity === "physical_play" &&
-    room.moving === false &&
+    (cue.kind === "toy"
+      ? toyShown
+      : renderedClip === "attack" &&
+        room.activity === "physical_play" &&
+        room.moving === false) &&
     Boolean(wording(cue.id)) &&
-    cue.episode_id === room.episode_id &&
+    (cue.kind === "toy"
+      ? Boolean(wording(cue.episode_id))
+      : cue.episode_id === room.episode_id) &&
     Number.isInteger(unit) &&
     Number.isInteger(maximum) &&
     unit >= 1 &&
@@ -346,6 +360,9 @@ export function itemDisplayName(
     cat_treat: "Katzenleckerli",
     horoscope_book: "Horoskopbuch",
     water: "Wasser",
+    toy_mouse: "Spielmaus",
+    cardboard_box: "Karton",
+    cat_box: "Karton",
   };
   return names[wording(definition)] ?? fallback;
 }
@@ -416,4 +433,14 @@ export function durabilityRecovery(
   if (["python_save_pending", "browser_flush_pending"].includes(phase))
     return "retry";
   return ["ready", "loading"].includes(phase) ? null : "reload";
+}
+
+/** A transport reply is not a successful domain receipt merely by existing. */
+export function commandSucceeded(value: unknown): boolean {
+  const reply = record(value);
+  return (
+    reply.ok === true &&
+    reply.result !== false &&
+    record(reply.result).accepted !== false
+  );
 }

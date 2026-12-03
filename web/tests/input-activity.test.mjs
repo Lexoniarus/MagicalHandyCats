@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { InputActivity } from "../src/ui/InputActivity.ts";
+import { InputActivity } from "../.test-build/src/ui/InputActivity.js";
 
 test("Tab, vertical navigation, typing and committed menu input count as real activity", () => {
   for (const event of [
@@ -8,7 +8,7 @@ test("Tab, vertical navigation, typing and committed menu input count as real ac
     { type: "keydown", key: "ArrowUp" },
     { type: "keydown", key: "ArrowDown" },
     { type: "keydown", key: "a" },
-    { type: "keydown", key: "ß" },
+    { type: "keydown", key: "ÃŸ" },
     { type: "keydown", key: "Dead" },
     { type: "input" },
     { type: "change" },

@@ -1,14 +1,15 @@
-import type { SpeechView } from "../bridge/contracts";
-import { AssetCatalog } from "../room/AssetCatalog";
-import { button, element } from "./dom";
-import { textPages } from "./model";
+import type { ActorCue } from "./ActorCue.ts";
+import type { SpeechView } from "../bridge/contracts.ts";
+import { AssetCatalog } from "../room/AssetCatalog.ts";
+import { button, element } from "./dom.ts";
+import { commandSucceeded, textPages } from "./model.ts";
 import {
   bubblePosition,
   SpeechEvidence,
   SpeechPagesEvidence,
   speechEmote,
   type SpeechBounds,
-} from "./SpeechPresentation";
+} from "./SpeechPresentation.ts";
 
 type SpeechCommand = (
   name: string,
@@ -22,11 +23,11 @@ export class SpeechBubble {
   private artwork = element("div", "bubble-artwork");
   private controls = element("div", "bubble-controls");
   private speech?: SpeechView;
-  private expression: string | null = null;
   private enabled = true;
   private page = 0;
   private pages: string[] = [];
   private signature = "";
+  private cueIdentity = "";
   private evidence = new SpeechEvidence();
   private pageEvidence = new SpeechPagesEvidence();
 
@@ -34,6 +35,7 @@ export class SpeechBubble {
     private host: HTMLElement,
     private assets: AssetCatalog,
     private command: SpeechCommand,
+    private cue?: ActorCue,
   ) {
     this.element.hidden = true;
     this.element.setAttribute("aria-live", "polite");
@@ -47,9 +49,15 @@ export class SpeechBubble {
     expression: string | null,
     expressionId?: number,
   ): void {
+    if (this.cueIdentity !== this.cue?.identity) {
+      this.cueIdentity = this.cue?.identity ?? "";
+      this.evidence = new SpeechEvidence();
+      this.pageEvidence = new SpeechPagesEvidence();
+      this.page = 0;
+    }
     if (speech.id !== this.speech?.id) this.page = 0;
     this.speech = speech;
-    this.expression = expression;
+    this.element.dataset.cue = this.cue?.identity ?? String(speech.id);
     const signature = JSON.stringify([
       speech.id,
       speech.text,
@@ -68,7 +76,9 @@ export class SpeechBubble {
     this.text.textContent = this.pages[this.page] ?? "";
     this.text.hidden = !speech.text;
     this.artwork.replaceChildren();
-    const emote = this.assets.emote(speechEmote(speech.emote, expression));
+    const emote = this.assets.emote(
+      speechEmote(speech.emote, speech.text ? expression : null),
+    );
     if (emote) this.artwork.append(emote);
     if (speech.accent)
       this.artwork.append(
@@ -104,25 +114,37 @@ export class SpeechBubble {
     this.controls.hidden = !this.controls.childElementCount;
   }
 
+  resetVisibility(): void {
+    this.evidence.sample(-1, false, performance.now());
+    if (this.speech)
+      this.pageEvidence.sample(
+        this.speech.id,
+        this.page,
+        this.pages.length,
+        false,
+        performance.now(),
+      );
+  }
+
   setEnabled(enabled: boolean): void {
     this.enabled = enabled;
-    if (!enabled) this.element.hidden = true;
+    if (!enabled) {
+      this.element.hidden = true;
+      this.resetVisibility();
+    }
   }
 
   position(bounds: SpeechBounds): void {
     const speech = this.speech;
     const hasContent = Boolean(
-      speech &&
-      (speech.text ||
-        speech.emote ||
-        speech.accent ||
-        speechEmote("", this.expression)),
+      speech && (speech.text || speech.emote || speech.accent),
     );
     const shown =
       this.enabled &&
       !document.hidden &&
       bounds.visible !== false &&
-      hasContent;
+      hasContent &&
+      (this.cue?.active(performance.now()) ?? true);
     this.element.hidden = !shown;
     if (!shown || !speech) {
       this.evidence.sample(-1, false, performance.now());
@@ -168,10 +190,11 @@ export class SpeechBubble {
         performance.now(),
       )
     ) {
-      void this.command("speech_ack", { id: speech.id })
+      void this.command("speech_ack", { id: speech.id, ...this.cue?.receipt() })
         .then((reply) => {
-          this.evidence.complete(speech.id, Boolean(reply));
-          if (reply && this.speech?.id === speech.id)
+          const accepted = commandSucceeded(reply);
+          this.evidence.complete(speech.id, accepted);
+          if (accepted && this.speech?.id === speech.id)
             this.controls.querySelectorAll("button").forEach((node) => {
               node.disabled = false;
             });

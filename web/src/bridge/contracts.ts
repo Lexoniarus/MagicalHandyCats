@@ -33,9 +33,44 @@ export interface RoomPoint {
 export interface MotionSample extends RoomPoint {
   progress: number;
 }
+export interface MotionPhase {
+  name: "walk" | "prepare" | "flight" | "landing";
+  start: number;
+  duration: number;
+  frame_start: number | null;
+  frame_end: number | null;
+}
+export interface MotionTimeline {
+  version: 2;
+  elapsed: number;
+  total_duration: number;
+  phases: MotionPhase[];
+  flight_samples: MotionSample[];
+  facing: number;
+}
+export interface MotionReceipt {
+  motion_id: string;
+  episode_id: string;
+  generation: string;
+}
+export interface PresentationCue {
+  id: string;
+  actor_id: string;
+  generation: string;
+  kind: "text" | "emote";
+  text: string;
+  emote: string;
+  elapsed: number;
+  duration: number;
+  requires_ack: boolean;
+}
 export interface MotionView {
   version: 1;
   id: string;
+  episode_id?: string;
+  generation?: string;
+  lifecycle?: "planned" | "running" | "awaiting_settle";
+  timeline?: MotionTimeline;
   kind: "walk" | "jump";
   phase: "walk" | "prepare" | "flight" | "landing";
   phase_elapsed: number;
@@ -103,6 +138,20 @@ export interface RoomView {
   } | null;
 }
 export interface PresentationView {
+  profile?: string | null;
+  profile_elapsed?: number;
+  profile_id?: string | null;
+  box?: { instance_id: string; occupied: boolean } | null;
+  playback_profile?: string | null;
+  generation?: string;
+  cue?: PresentationCue | null;
+  toy?: {
+    instance_id: string;
+    phase: string;
+    home: { x: number; depth: number };
+    joint: boolean;
+    elapsed: number;
+  } | null;
   clip: string;
   serial: number;
   frame: number | null;
@@ -139,6 +188,7 @@ export interface DurabilityView {
   pendingRequestId: string | null;
 }
 export interface CatView {
+  actor_id?: string;
   revision: number;
   pet: PetView;
   room: RoomView;

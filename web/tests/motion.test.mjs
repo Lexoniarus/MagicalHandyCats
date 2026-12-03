@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { alphaBounds, sampleMotion } from "../src/room/motion.ts";
+import { alphaBounds, sampleMotion } from "../.test-build/src/room/motion.js";
 
 const flight = {
   version: 1,
