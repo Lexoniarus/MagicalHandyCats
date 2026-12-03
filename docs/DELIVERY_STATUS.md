@@ -8,7 +8,7 @@ is requested; this record does not yet claim the new code is live. Main is not m
 The final source/package/CI and actual HTTPS identities will be recorded here and
 in the complete-game release notes after verification.
 
-## Complete candidate identity
+## Previous candidate stopped before browser acceptance
 
 - Source: `c24e28f38bfef0ed967686d54c3880fb80a451e2`.
 - [Complete game archive](https://github.com/Lexoniarus/MagicalHandyCats/releases/tag/cat-test-c24e28f38bfe).
@@ -17,7 +17,7 @@ in the complete-game release notes after verification.
 - Runtime inputs: `3c5845f1fac0c0ebe2ba74b32b6b8f1fc51e54d5ca3b160533d02c127a578d9e`.
 - 247 sealed files plus manifest and service worker; 183 runtime PNGs.
 - Independent archive/source/asset/license/privacy admission passed before upload.
-- Native CI/actual HTTPS comparison: pending the explicitly requested run.
+- Required run 47089886949 stopped before browser acceptance on one old hygiene fixture; investigation found and corrected a real floor-contact guard and menu-talk timing edge. This candidate was not deployed. A corrected complete runtime package is being prepared.
 
 Implementation commits separate fixture preservation, existing-art derivatives,
 typed service-worker owners, CatUI/game presenters, durable startup/command fencing,

@@ -218,6 +218,12 @@ class HygieneSessionTests(unittest.TestCase):
         self,
     ) -> None:
         session = self.open_session()
+        # Isolate elapsed-time ownership from optional trips and body episodes.
+        # Settings and deadlines are durable so reopening preserves the fixture.
+        session.update_settings(
+            auto_walk=False, auto_routine=False, spontaneous_talk=False,
+        )
+        session._activity.next_rest = session._activity.next_box = 100000
         session.save()
         self.clock.advance(3600)
         reopened = self.open_session()

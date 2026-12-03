@@ -754,12 +754,19 @@ class CatSession:
             return self._forecast_rows
         if name == "care":
             action = str(args["action"])
-            if action == "talk" and not self._contact_supported_idle():
+            if action == "talk" and (
+                not self._contact_supported_idle() or self._behavior.presentation_paused
+            ):
                 self._require_ready()
                 self._behavior.input(self._state.lived_seconds)
                 self._deferred_contact.request("talk", self._state.lived_seconds)
                 self._commit()
-                return {"queued": True, "text": "Pochi kommt erst sicher zur Ruhe."}
+                return {
+                    "queued": True,
+                    "text": "Pochi wartet, bis der Raum wieder sichtbar ist."
+                    if self._behavior.presentation_paused
+                    else "Pochi kommt erst sicher zur Ruhe.",
+                }
             self._deferred_contact.cancel()
             if action == "sleep" and self._state.sleeping:
                 return self.perform_care("sleep")
@@ -867,8 +874,21 @@ class CatSession:
         self._behavior.input(self._state.lived_seconds)
 
     def _contact_supported_idle(self) -> bool:
-        return (self._spatial.idle_ready and self._spatial.resting_support is not None
-                and not self._activity.active)
+        spatial = self._spatial
+        if not spatial.idle_ready or self._activity.active:
+            return False
+        if spatial.elevation == 0:
+            # A completed floor station remains real walkable ground even when
+            # its contact-pose whitelist contains only Happy or Attack.
+            return floor_point_clear(spatial.geometry, spatial.point,
+                                      spatial.obstacles())
+        # Elevated coordinates still need a native-pose/clearance-admitted
+        # support. A free floor point is never permission to stand in midair.
+        resting = spatial.resting_support
+        if resting is None:
+            return False
+        support = spatial.geometry.support(resting)
+        return support.admitted and support.point == spatial.point
 
     def _contact_care_priority(self) -> bool:
         critical = BALANCE.number("cat_behavior", "critical_need")

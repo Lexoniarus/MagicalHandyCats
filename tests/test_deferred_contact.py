@@ -15,7 +15,9 @@ from magical_handy_cats.application.deferred_contact import (
     DeferredContactCoordinator,
 )
 from magical_handy_cats.host.session import CatSession
+from magical_handy_cats.world.contracts import ObjectFootprint
 from magical_handy_cats.world.portrait import PortraitPoint
+from magical_handy_cats.world.room import RoomPoint
 from tests.fakes import FakeClock
 from tests.support.social import ManualSocialWorker
 
@@ -227,3 +229,97 @@ class DeferredContactTests(unittest.TestCase):
         self.assertTrue(owner.advance(41))
         self.assertFalse(owner.advance(42))
         self.assertEqual(delivered, ["contact"])
+
+    def test_completed_offline_food_contact_allows_talk_on_checked_ground(self) -> None:
+        self.session.save()
+        self.clock.advance(3600)
+        self.session = self.open()
+        self.session.tick()
+        self.assertEqual(self.session._spatial.support_id, "food")
+        self.assertEqual(self.session._spatial.point.elevation, 0)
+        self.assertTrue(self.session._contact_supported_idle())
+        with patch.object(
+            self.session._router, "dispatch", wraps=self.session._router.dispatch
+        ) as dispatch:
+            reply = self.session.perform_care("talk")
+        self.assertEqual(reply.result.action, "talk")
+        self.assertEqual(dispatch.call_count, 1)
+
+    def test_floor_contact_does_not_ignore_obstacles_or_unsupported_heights(
+        self,
+    ) -> None:
+        spatial, world = self.session._spatial, self.session._world
+        spatial._locate(PortraitPoint(130, 30))
+        item = world.place_resting("dry_food", 130, ObjectFootprint(3, 3))
+        world.move_in_room(
+            item.instance_id, RoomPoint(130, 30), 0, expected_revision=item.revision
+        )
+        self.assertFalse(self.session._contact_supported_idle())
+        with self.assertRaises(ValueError):
+            self.session.perform_care("talk")
+        spatial._locate(spatial.geometry.support("tree_top").point)
+        spatial.support_id = "tree_top"
+        self.assertTrue(self.session._contact_supported_idle())
+        spatial._locate(spatial.geometry.support("tree_lower").point)
+        spatial.support_id = "tree_lower"
+        self.assertFalse(self.session._contact_supported_idle())
+
+    def test_new_menu_talk_waits_through_hidden_ticks_until_resume(self) -> None:
+        self.start_flight()
+        self.session.execute_browser(
+            "frontend_activity", {"kind": "presentation_pause"}
+        )
+        with patch.object(
+            self.session, "perform_care", wraps=self.session.perform_care
+        ) as care:
+            self.assertTrue(
+                self.session.execute_browser("care", {"action": "talk"})["queued"]
+            )
+            self.step(16)
+            self.assertTrue(self.session._deferred_contact.pending)
+            self.assertEqual(care.call_count, 0)
+            self.session.execute_browser(
+                "frontend_activity", {"kind": "presentation_resume"}
+            )
+            self.step(2)
+            care.assert_called_once_with("talk")
+        self.assertFalse(self.session._deferred_contact.pending)
+
+    def test_later_pause_cancels_a_new_hidden_menu_talk(self) -> None:
+        self.start_flight()
+        self.session.execute_browser(
+            "frontend_activity", {"kind": "presentation_pause"}
+        )
+        self.session.execute_browser("care", {"action": "talk"})
+        self.step()
+        self.assertTrue(self.session._deferred_contact.pending)
+        with patch.object(
+            self.session, "perform_care", wraps=self.session.perform_care
+        ) as care:
+            self.session.execute_browser(
+                "frontend_activity", {"kind": "presentation_pause"}
+            )
+            self.session.execute_browser(
+                "frontend_activity", {"kind": "presentation_resume"}
+            )
+            self.step(24)
+            self.assertEqual(care.call_count, 0)
+        self.assertFalse(self.session._deferred_contact.pending)
+
+    def test_hidden_menu_talk_expires_before_resume(self) -> None:
+        self.start_flight()
+        self.session.execute_browser(
+            "frontend_activity", {"kind": "presentation_pause"}
+        )
+        self.session.execute_browser("care", {"action": "talk"})
+        self.clock.advance(31)
+        with patch.object(
+            self.session, "perform_care", wraps=self.session.perform_care
+        ) as care:
+            self.session.tick()
+            self.session.execute_browser(
+                "frontend_activity", {"kind": "presentation_resume"}
+            )
+            self.step(24)
+            self.assertEqual(care.call_count, 0)
+        self.assertFalse(self.session._deferred_contact.pending)

@@ -53,10 +53,15 @@ class DeferredContactCoordinator:
             return False
         if (
             self.ports.sleeping()
-            or not self.ports.visible()
             or elapsed >= pending.expires_at
         ):
             self.cancel()
+            return False
+        if not self.ports.visible():
+            # A new explicit menu talk can arrive after the pause command.
+            # Later pause/suspend commands still cancel it at the host boundary.
+            if pending.intent != "talk":
+                self.cancel()
             return False
         if self.ports.critical_care() or not self.ports.supported_idle():
             return False
