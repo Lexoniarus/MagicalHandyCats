@@ -58,3 +58,11 @@ Earlier stopped candidates remain immutable in their release archives and Git
 history. The 108f482 archive is retained as the actual old-version migration
 fixture. A source push, package upload or passing unit suite is not deployment
 or physical-device evidence.
+
+The subsequent run47099585311 stopped before native execution on one existing
+emote-persistence fixture: after its large time advance, the newly reachable box
+visit correctly took priority over an idle emote. The isolated test now persists
+separate optional activity deadlines. A new countercase proves a real box
+approach suppresses the due emote without spending its deadline. All original
+persistence assertions remain. The 46 focused attention/box/contact cases and
+quality gates pass; runtime inputs and the complete archive above are unchanged.
