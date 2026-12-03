@@ -151,3 +151,48 @@ select Pochi; the separate Cat Mega Bundle archive is not present locally.
 - Retain Aiko's core and adapt behavior through its existing owners.
 - Preserve originals and source mappings; do not place purchased source sheets
   or ZIP archives in the public planning repository.
+
+## Authorized native-pixel derivatives (December 3, 2026)
+
+The export tool now admits all 19 brown Pochi source strips. This records asset
+availability, not proof that every associated behavior has been played in game.
+The 126 source cells remain identified separately from selected runtime cells:
+Attack exports source 0--4, omitting impact marks; Hurt exports source
+0--5 and 7, omitting the red flash in source cell 6. Every retained cell stays
+64 by 64 with one fixed clip pivot. No per-frame recentering or resampling occurs.
+
+The user authorized manual edits to existing art with its native palette. No AI
+image generation, new character, source-pack modification or additional download
+was used. `web/assets/pochi-derivatives.json` pins the resulting PNG hashes and
+derivation metadata; raster outputs remain in ignored runtime staging and ship
+only inside the complete game. The existing paid-source hashes still gate all
+private inputs.
+
+| Runtime key | Original source and operation | Intended use and limitation |
+|---|---|---|
+| `pochi.dead_1` | Dead1.png; exactly 109 dark red pixels changed. The 53 pixels touching transparency are distinguished from interior pixels. Native dark-brown outline and cream fill replace the neck effect; five external trail pixels become transparent. Every pixel outside that red mask is unchanged. | Playful side flop, short hold, reverse cells 4--0. The reversed source is a recovery candidate ending in the original low pose, not a vendor-authored stand-up animation. |
+| `room.box-empty` | Box3.png cell 0; unchanged original front/base and flap fragments, with a small manually filled rear rim/interior using that box's original ink and brown palette. Rows 44--60 remain exact original pixels. | One placeable cardboard box. This is a derivative reconstruction of an occluded interior, not a discovered empty-box source. |
+| `pochi.box-reveal` | The same cell's existing head pixels translated down by 16, 12, 8, 4 and 0 native pixels behind its unchanged front fragments. Last cell is the original composite exactly. | Reversible head reveal/hide inside the box. It does not depict a floor-to-box jump or prove a physical entry/exit. That requires the backend's admitted motion and complete in-room review. |
+
+The manifest includes version 1 `playbackProfiles`, each with explicit asset,
+64-pixel frames, fixed pivot, sequence, frame duration and cycle bound. Recovery
+profiles are `flop_recovery` and `rest_recovery`; `box_reveal` and `box_hide` use
+the five-cell derivative in opposite directions. `jump_flight` selects 0--5 and
+`jump_landing` selects 6--9. Ordinary Jump excludes rebound cells 10--11.
+Happy uses all ten original cells at 120 ms each for the existing intake period.
+Optional reactions use one cycle; quiet Box2 dwell is bounded to three cycles.
+These are game-authored presentation choices, not timing supplied by the artist.
+
+Measured alpha unions are stored as `nativePoseUnion`, independently of support
+or collision admission. The combined box union is `[9,14,63,61]`, or 37.8 by
+32.9 logical units at scale 0.7 with pivot `[32,61]`. An occupied box replaces
+both the ordinary cat and empty-box drawing with one composite; no duplicate
+cat or box is intended. Geometry, safe approach, carrying, interruption and
+effect ownership remain backend responsibilities.
+
+Complete private forward/hold/reverse flop and empty/reveal/all-three-box-clips/
+hide/empty sheets and GIFs are retained outside Git under
+`E:/MagicalHandyCats/lokale-daten/pochi-animation-implementation-2026-12-03/`.
+Local pixel checks and sheet inspection are separate from CI/browser rendering
+and actual mobile-device visual acceptance. No Game Development Studio sealed
+harness run is claimed: its CLI remains unavailable and was not installed.

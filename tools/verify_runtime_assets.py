@@ -25,6 +25,11 @@ def verify(directory: Path) -> int:
     speech_body = json.loads(
         (root / "web/assets/cat-ui-composition.json").read_text(encoding="utf-8")
     )
+    derivatives = json.loads(
+        (root / "web/assets/pochi-derivatives.json").read_text(encoding="utf-8")
+    )["assets"]
+    if not derivatives.keys() <= manifest["assets"].keys():
+        raise ValueError("Missing approved Pochi derivative")
     for identity, row in manifest["assets"].items():
         relative = PurePosixPath(row["url"])
         if (
@@ -49,6 +54,13 @@ def verify(directory: Path) -> int:
             or row.get("sourceComposition") != speech_body["sourceComposition"]
         ):
             raise ValueError("Speech outline differs from original pixel assembly")
+        if identity in derivatives and any(
+            row.get(field) != expected
+            for field, expected in derivatives[identity].items()
+        ):
+            raise ValueError(
+                f"Pochi derivative differs from reviewed receipt: {identity}"
+            )
         if identity.startswith(("games.", "cards.")):
             source = row.get("sourceRelativePath", "")
             expected = (
@@ -99,6 +111,34 @@ def verify(directory: Path) -> int:
                 raise ValueError("Pochi frame lies outside its admitted strip")
     if len(clips["attack"]["frames"]) != 5:
         raise ValueError("Attack must exclude its two swipe-effect frames")
+    if any(row["asset"] is None for row in clips.values()):
+        raise ValueError("Every planned Pochi strip needs an admitted presentation")
+    if clips["hurt"].get("sourceFrameIndices") != [0, 1, 2, 3, 4, 5, 7]:
+        raise ValueError("Play brake must omit the red injury-flash source frame")
+    if len(clips["hurt"]["frames"]) != 7 or clips["happy"]["durationMs"] != 120:
+        raise ValueError("Reviewed play-brake or intake presentation changed")
+    if manifest.get("playbackProfileVersion") != 1:
+        raise ValueError("Missing versioned Pochi presentation profiles")
+    for identity, profile in manifest["playbackProfiles"].items():
+        clip = clips.get(profile.get("clip"))
+        frames = clip["frames"] if clip is not None else profile.get("frames", [])
+        sequence = profile["sequence"]
+        if (
+            not frames
+            or not sequence
+            or profile["durationMs"] <= 0
+            or profile["maxCycles"] < 0
+            or (profile["maxCycles"] == 0 and not profile["loop"])
+            or any(
+                type(index) is not int or not 0 <= index < len(frames)
+                for index in sequence
+            )
+        ):
+            raise ValueError(f"Invalid bounded Pochi playback profile: {identity}")
+    if manifest["playbackProfiles"]["jump_landing"]["sequence"] != [6, 7, 8, 9]:
+        raise ValueError("Ordinary landing must not contain rebound frames")
+    if manifest["box"]["nativePoseUnion"] != [9, 14, 63, 61]:
+        raise ValueError("Measured shared-box silhouette changed")
     if sum(key.startswith("cards.") for key in manifest["assets"]) != 53:
         raise ValueError("Blackjack deck is incomplete")
     if sum(key.startswith("emotes.") for key in manifest["assets"]) != 15:

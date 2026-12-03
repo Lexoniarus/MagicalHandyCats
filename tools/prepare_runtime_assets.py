@@ -86,8 +86,8 @@ CLIPS = {
     "running": ("Running", 6, 90, 58, "movement"),
     "jump": ("Jump", 12, 90, 64, "support_transition"),
     "sleeping": ("Sleeping", 4, 350, 64, "confirmed_sleep"),
-    "happy": ("Happy", 10, 150, 62, "care_composition"),
-    "crying": ("Crying", 4, 240, 64, "reserve"),
+    "happy": ("Happy", 10, 120, 62, "care_composition"),
+    "crying": ("Crying", 4, 240, 64, "missed_toy_catch"),
     "tickle": ("Tickle", 4, 160, 64, "accepted_affection"),
     "chilling": ("Chilling", 8, 260, 64, "quiet_company"),
     "dance": ("Dance", 4, 140, 64, "confirmed_celebration"),
@@ -97,11 +97,154 @@ CLIPS = {
     "box_2": ("Box2", 10, 180, 61, "whole_box_activity"),
     "box_3": ("Box3", 12, 160, 61, "whole_box_activity"),
     "attack": ("Attack", 7, 100, 58, "optional_toy_reach_0_4"),
-    "hurt": ("Hurt", 8, 0, 64, "excluded_injury"),
-    "dead_1": ("Dead1", 6, 0, 64, "excluded_injury"),
+    "hurt": ("Hurt", 8, 90, 64, "clean_play_brake"),
+    "dead_1": ("Dead1", 6, 100, 64, "clean_playful_flop"),
     "dead_2": ("Dead2", 5, 160, 58, "neutral_rest_settle"),
-    "dead": ("Dead", 1, 0, 64, "excluded_no_needed_use"),
+    "dead": ("Dead", 1, 3000, 64, "belly_invitation"),
 }
+
+# Only these exact source colors belong to the unwanted neck/trail effect.
+# Ear pink, blush, dark-brown outline and every other source pixel are locked.
+FLOP_RED = frozenset({
+    (90, 17, 17, 255),
+    (123, 24, 24, 255),
+    (147, 32, 32, 255),
+    (135, 24, 24, 255),
+})
+FLOP_TRAIL = frozenset({
+    (4, 41, 58),
+    (5, 40, 58),
+    (5, 41, 58),
+    (5, 41, 59),
+    (5, 41, 60),
+})
+
+
+def clean_playful_flop(source: Any) -> tuple[Any, dict[str, Any]]:
+    """Repair the approved red mask with native cream/outline or transparency."""
+    result = source.copy()
+    changes: list[list[int]] = []
+    boundary_count = 0
+    for y in range(source.height):
+        for x in range(source.width):
+            if source.getpixel((x, y)) not in FLOP_RED:
+                continue
+            edge = any(
+                source.getpixel((x + dx, y + dy))[3] == 0
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+            )
+            boundary_count += int(edge)
+            replacement = (54, 32, 16, 255) if edge else (255, 255, 227, 255)
+            if (x // 64, x % 64, y) in FLOP_TRAIL:
+                replacement = (0, 0, 0, 0)
+            result.putpixel((x, y), replacement)
+            changes.append([x // 64, x % 64, y])
+    if len(changes) != 109 or boundary_count != 53:
+        raise ValueError("Playful flop source mask differs from reviewed 109 pixels")
+    return result, {
+        "operation": "manual_native_palette_mask_cleanup_v1",
+        "changedPixels": changes,
+        "changedPixelCount": len(changes),
+        "sourceTransparencyBoundaryPixels": boundary_count,
+        "removedTrailPixels": [list(point) for point in sorted(FLOP_TRAIL)],
+        "palette": [[54, 32, 16, 255], [255, 255, 227, 255], [0, 0, 0, 0]],
+        "preserveOutsideMask": True,
+        "purpose": "Playful side flop and reversed existing-frame recovery",
+    }
+
+
+def assemble_empty_box(source: Any, image_module: Any) -> tuple[Any, Any]:
+    """Keep exact cardboard fragments; fill only the hidden rear rim/interior."""
+    # Cat colors are distinct from the original cardboard and its ink outline.
+    cat_colors = {
+        (54, 32, 16, 255),
+        (201, 172, 153, 255),
+        (192, 161, 141, 255),
+        (255, 255, 227, 255),
+        (219, 127, 127, 255),
+        (225, 151, 146, 255),
+        (255, 255, 255, 255),
+        (234, 234, 211, 255),
+        (33, 33, 33, 255),
+    }
+    result = image_module.new("RGBA", (64, 64))
+    fragments = image_module.new("RGBA", (64, 64))
+    # One manual native-pixel diamond behind the unchanged front/flap fragments.
+    # Each tuple is (row, left inclusive, right exclusive); no resampling occurs.
+    rear_rows = (
+        (32, 30, 35),
+        (33, 26, 39),
+        (34, 22, 43),
+        (35, 18, 46),
+        (36, 16, 48),
+        (37, 17, 47),
+        (38, 20, 44),
+        (39, 23, 41),
+        (40, 26, 38),
+        (41, 29, 35),
+        (42, 31, 33),
+    )
+    for y, left, right in rear_rows:
+        for x in range(left, right):
+            color = (
+                (1, 1, 14, 255)
+                if x in (left, right - 1) or y == 32
+                else (153, 79, 57, 255)
+            )
+            result.putpixel((x, y), color)
+    for y in range(35, 61):
+        for x in range(9, 54):
+            pixel = source.getpixel((x, y))
+            if pixel[3] and pixel not in cat_colors:
+                fragments.putpixel((x, y), pixel)
+                result.putpixel((x, y), pixel)
+    return result, fragments
+
+
+def assemble_box_reveal(source: Any, empty: Any, front: Any, image_module: Any) -> Any:
+    """Lower existing head pixels behind the fixed box for a reversible reveal."""
+    cat = image_module.new("RGBA", (64, 64))
+    for y in range(44):
+        for x in range(64):
+            pixel = source.getpixel((x, y))
+            if pixel[3] and not front.getpixel((x, y))[3]:
+                cat.putpixel((x, y), pixel)
+    result = image_module.new("RGBA", (5 * 64, 64))
+    for index, shift in enumerate((16, 12, 8, 4, 0)):
+        frame = empty.copy()
+        frame.alpha_composite(cat, (0, shift))
+        frame.alpha_composite(front)
+        # The final frame is the exact original composite, with no derivative rim.
+        if shift == 0:
+            frame = source.copy()
+        result.alpha_composite(frame, (index * 64, 0))
+    return result
+
+
+def pose_bounds(strip: Any, count: int) -> list[int]:
+    """Measure the native alpha union; this is not support/collision admission."""
+    bounds = [strip.crop((i * 64, 0, (i + 1) * 64, 64)).getbbox() for i in range(count)]
+    occupied = [bound for bound in bounds if bound is not None]
+    return [
+        min(b[0] for b in occupied),
+        min(b[1] for b in occupied),
+        max(b[2] for b in occupied),
+        max(b[3] for b in occupied),
+    ]
+
+
+def playback_profiles() -> dict[str, Any]:
+    """Share exact finite profiles with the backend's bounded action owner."""
+    data = json.loads(
+        (ROOT / "magical_handy_cats/data/pochi_playback.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    if data.get("version") != 1 or not isinstance(data.get("profiles"), dict):
+        raise ValueError("Unsupported Pochi playback profiles")
+    profiles: dict[str, Any] = data["profiles"]
+    return profiles
+
 
 SPEECH_BODY_COMPOSITION: dict[str, Any] = {
     "operation": "tile_original_strip",
@@ -246,33 +389,45 @@ class RuntimeAssetBuilder:
             )
         self.export("room.background", background, "room/background.png", "background")
         clips: dict[str, Any] = {}
+        profiles = playback_profiles()
         for key, (name, count, timing, baseline, disposition) in CLIPS.items():
             relative = f"RetroCatsPaid/RetroCatsPaid/Cats/Sprites/{name}.png"
             strip = self.original(f"pochi.{key}", relative)
             if strip.size != (count * 64, 64):
                 raise ValueError(f"Unexpected native Pochi strip: {name}")
-            admitted = not disposition.startswith("excluded") and key != "crying"
-            exported_count = 5 if key == "attack" else count
-            if admitted:
-                self.export(
-                    f"pochi.{key}",
-                    strip.crop((0, 0, exported_count * 64, 64)),
-                    f"pochi/{key}.png",
-                    f"pochi.{key}",
+            source_sequence = (
+                list(range(5))
+                if key == "attack"
+                else [0, 1, 2, 3, 4, 5, 7]
+                if key == "hurt"
+                else list(range(count))
+            )
+            composition = None
+            if key == "dead_1":
+                strip, composition = clean_playful_flop(strip)
+            exported_count = len(source_sequence)
+            selected = self.image.new("RGBA", (exported_count * 64, 64))
+            for index, original_index in enumerate(source_sequence):
+                selected.paste(
+                    strip.crop((original_index * 64, 0, (original_index + 1) * 64, 64)),
+                    (index * 64, 0),
                 )
-                self.assets[f"pochi.{key}"]["anchor"] = [32, baseline]
+            self.export(f"pochi.{key}", selected, f"pochi/{key}.png", f"pochi.{key}")
+            self.assets[f"pochi.{key}"]["anchor"] = [32, baseline]
+            self.assets[f"pochi.{key}"]["sourceFrameIndices"] = source_sequence
+            if composition is not None:
+                self.assets[f"pochi.{key}"]["sourceComposition"] = composition
             clips[key] = {
-                "asset": f"pochi.{key}" if admitted else None,
+                "asset": f"pochi.{key}",
                 "sourceFrames": count,
                 "disposition": disposition,
-                "frames": [[i * 64, 0, 64, 64] for i in range(exported_count)]
-                if admitted
-                else [],
-                "sequence": list(range(exported_count)) if admitted else [],
+                "frames": [[i * 64, 0, 64, 64] for i in range(exported_count)],
+                "sequence": list(range(exported_count)),
+                "sourceFrameIndices": source_sequence,
                 "durationMs": timing,
                 "timingStatus": "provisional",
                 "loop": key in ("idle", "running", "sleeping", "chilling"),
-                "maxCycles": 2 if key in ("dance", "excited", "tickle") else 1,
+                "maxCycles": profiles[key]["maxCycles"],
                 "baselineY": baseline,
                 "pivot": [32, baseline],
                 "facing": "right"
@@ -280,7 +435,60 @@ class RuntimeAssetBuilder:
                 else "front_three_quarter",
                 "mirrorSockets": True,
                 "preserveSourceBob": True,
+                "nativePoseUnion": pose_bounds(selected, exported_count),
+                "footprintStatus": (
+                    "Alpha union only; support admission is backend-owned"
+                ),
             }
+            if key == "running":
+                clips[key]["sockets"] = {
+                    "mouth": [[43, y] for y in (36, 38, 39, 40, 41, 39)]
+                }
+            if key == "idle":
+                clips[key]["sockets"] = {
+                    "mouth": [[13, y] for y in (33, 33, 34, 34, 34, 33)]
+                }
+            if key == "box_3":
+                original_frame = strip.crop((0, 0, 64, 64))
+                empty_box, box_front = assemble_empty_box(original_frame, self.image)
+                self.export(
+                    "room.box-empty", empty_box, "room/box-empty.png", "pochi.box_3"
+                )
+                self.assets["room.box-empty"]["anchor"] = [32, 61]
+                self.assets["room.box-empty"]["sourceComposition"] = {
+                    "operation": (
+                        "original_cardboard_fragments_manual_native_palette_rim_v1"
+                    ),
+                    "sourceFrame": 0,
+                    "preserveRows": [44, 61],
+                    "reviewStatus": (
+                        "Private complete transition preview; gameplay review pending"
+                    ),
+                }
+                reveal = assemble_box_reveal(
+                    original_frame, empty_box, box_front, self.image
+                )
+                self.export(
+                    "pochi.box-reveal", reveal, "pochi/box-reveal.png", "pochi.box_3"
+                )
+                self.assets["pochi.box-reveal"]["anchor"] = [32, 61]
+                self.assets["pochi.box-reveal"]["sourceComposition"] = {
+                    "operation": (
+                        "original_head_vertical_reveal_behind_original_flaps_v1"
+                    ),
+                    "sourceFrame": 0,
+                    "headOffsets": [16, 12, 8, 4, 0],
+                    "finalFrameVerbatim": True,
+                    "reviewStatus": "Reveal only; not an authored floor-to-box jump",
+                }
+        for profile in profiles.values():
+            if "clip" in profile:
+                clip = clips[profile["clip"]]
+                profile.update({
+                    "asset": clip["asset"],
+                    "frames": clip["frames"],
+                    "pivot": clip["pivot"],
+                })
         generated = ROOT / "web/assets/generated"
         imported = json.loads(
             (ROOT / "web/assets/provenance.json").read_text(encoding="utf-8")
@@ -374,6 +582,33 @@ class RuntimeAssetBuilder:
             "scene": {"width": 180, "height": 320, "floorTop": 188},
             "assets": self.assets,
             "clips": clips,
+            "playbackProfileVersion": 1,
+            "playbackProfiles": profiles,
+            "box": {
+                "emptyAsset": "room.box-empty",
+                "compositeClips": ["box_1", "box_2", "box_3"],
+                "pivot": [32, 61],
+                "scale": 0.7,
+                "nativePoseUnion": [9, 14, 63, 61],
+                "entryProfile": "box_reveal",
+                "exitProfile": "box_hide",
+                "composition": "Replace empty box and regular cat with one composite",
+                "transitionStatus": (
+                    "Reveal/hide is derived; floor approach needs motion admission"
+                ),
+            },
+            "toyCarry": {
+                "asset": "room.mouse",
+                "scale": 0.28,
+                "gripNative": [12, 3],
+                "actorSocket": "mouth",
+                "actorClip": "running",
+                "mirrorWithActor": True,
+                "layerOrder": ["cat", "toy"],
+                "reviewStatus": (
+                    "Measured six-cell source composition; runtime review pending"
+                ),
+            },
             "room": {
                 "background": "room.background",
                 "objects": [
