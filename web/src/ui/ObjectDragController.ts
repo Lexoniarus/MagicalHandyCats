@@ -39,7 +39,11 @@ export class ObjectDragController {
     );
     const definition = wording(item.definition_id);
     const key =
-      definition === "toy_mouse" ? "room.mouse" : `items.${definition}`;
+      definition === "toy_mouse"
+        ? "room.mouse"
+        : definition === "cat_box"
+          ? "room.box-empty"
+          : `items.${definition}`;
     this.ghost = surface.assets.has(key)
       ? surface.assets.image(key, "", "item-drag-ghost")
       : element(

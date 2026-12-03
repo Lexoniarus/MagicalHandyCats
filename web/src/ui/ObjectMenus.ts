@@ -83,6 +83,17 @@ export class ObjectMenus {
     const instance_id = wording(item.instance_id);
     const revision = numeric(item.revision);
     surface.title.textContent = itemDisplayName(item.definition_id);
+    if (item.definition_id === "cat_box") {
+      surface.body.append(
+        paragraph(
+          "Pochi nutzt den Karton von selbst zum Spielen und Verstecken.",
+        ),
+        paragraph(
+          "Du kannst den leeren Karton im Zimmer an eine freie Stelle ziehen.",
+        ),
+      );
+      return;
+    }
     if (item.definition_id === "toy_mouse" && item.state === "pet_held") {
       surface.body.append(
         paragraph(this.itemState(surface, wording(item.state))),
