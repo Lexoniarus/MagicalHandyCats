@@ -2,8 +2,8 @@
 import { createHash } from "node:crypto";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { resolve, relative, sep } from "node:path";
-import { fetchVerified } from "./cache-integrity.mjs";
-import { installUpdateProtocol } from "./update-protocol.mjs";
+import { fileURLToPath } from "node:url";
+import { build as compileWorker } from "vite";
 const directory = resolve(process.argv[2] || "dist");
 let build = {};
 try {
@@ -88,47 +88,39 @@ await writeFile(
     2,
   ),
 );
-await writeFile(
-  resolve(directory, "sw.js"),
-  `
-const CACHE='mhc-app-${identity}';
-const FILES=${JSON.stringify(records)};
-const ROOT=new URL('./',self.location.href);
-const META=${JSON.stringify({ packageId: identity, sourceCommit: build.sourceCommit || null })};
-${fetchVerified.toString()}
-${installUpdateProtocol.toString()}
-installUpdateProtocol();
-self.addEventListener('install',event=>event.waitUntil((async()=>{
- const cache=await caches.open(CACHE);
- try {
-  for(const [path,record] of Object.entries(FILES)){
-   const url=new URL(path,ROOT).href;
-   const response=await fetchVerified(url,record);
-   await cache.put(url,response);
-  }
-  await cache.put(new URL('__mhc_cache_owner__',ROOT).href,new Response(JSON.stringify({
-   product:'magical-handy-cats',scope:ROOT.href,packageId:META.packageId,
-  }),{headers:{'Content-Type':'application/json'}}));
- }catch(error){await caches.delete(CACHE);throw error;}
-})()));
-self.addEventListener('fetch',event=>{
- if(event.request.method!=='GET')return;
- const url=new URL(event.request.url);
- if(url.origin!==ROOT.origin||!url.pathname.startsWith(ROOT.pathname))return;
- const path=url.pathname.slice(ROOT.pathname.length)||'index.html';
- if(!(path in FILES))return;
- event.respondWith((async()=>{
-  const cache=await caches.open(CACHE);
-  const address=new URL(path,ROOT).href;
-  const cached=await cache.match(address);
-  if(cached)return cached;
-  const response=await fetchVerified(address,FILES[path]);
-  await cache.put(address,response.clone());
-  return response;
- })());
+const compiled = await compileWorker({
+  configFile: false,
+  publicDir: false,
+  logLevel: "warn",
+  define: {
+    __MHC_WORKER_CONFIG__: JSON.stringify({
+      cacheName: `mhc-app-${identity}`,
+      files: records,
+      identity: {
+        packageId: identity,
+        sourceCommit: build.sourceCommit || null,
+      },
+    }),
+  },
+  build: {
+    write: false,
+    emptyOutDir: false,
+    target: "es2022",
+    minify: false,
+    lib: {
+      entry: fileURLToPath(
+        new URL("../src/platforms/service-worker/entry.ts", import.meta.url),
+      ),
+      name: "MagicalHandyCatsWorker",
+      formats: ["iife"],
+    },
+  },
 });
-`,
-);
+const output = (Array.isArray(compiled) ? compiled : [compiled])
+  .flatMap((bundle) => bundle.output)
+  .filter((entry) => entry.type === "chunk");
+if (output.length !== 1) throw new Error("Expected one compiled worker chunk");
+await writeFile(resolve(directory, "sw.js"), output[0].code);
 console.log(
   `Sealed ${Object.keys(records).length} files; complete runtime: ${complete}`,
 );

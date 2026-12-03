@@ -35,6 +35,7 @@ htmlcov/
 /.test-site/
 /web/playwright-report/
 /web/test-results/
+/web/.test-build/
 /web/public/runtime-assets/
 *.zip
 *.aseprite

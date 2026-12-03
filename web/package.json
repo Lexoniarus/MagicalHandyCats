@@ -8,9 +8,13 @@
   },
   "scripts": {
     "check": "tsc --noEmit",
-    "build": "tsc --noEmit && vite build && node scripts/build-service-worker.mjs",
-    "test": "node --test tests/*.test.mjs",
-    "package": "python ../tools/build_pwa.py"
+    "build": "npm run check && npm run check:worker && vite build && node scripts/build-service-worker.mjs",
+    "test": "npm run compile:tests && node --test tests/*.test.mjs",
+    "package": "python ../tools/build_pwa.py",
+    "compile:tests": "tsc --project tsconfig.unit.json",
+    "check:browser": "tsc --project tsconfig.browser-tests.json",
+    "check:worker": "tsc --project tsconfig.worker.json --noEmit",
+    "check:format": "prettier --check src tests browser-tests scripts *.ts tsconfig*.json package.json"
   },
   "dependencies": {
     "fflate": "0.8.3",

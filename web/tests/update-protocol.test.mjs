@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import vm from "node:vm";
-import { installUpdateProtocol } from "../scripts/update-protocol.mjs";
+import { installUpdateProtocol } from "../.test-build/src/platforms/service-worker/update-coordinator.js";
 
 const target = "b".repeat(64);
 const token = "12345678-1234-1234-1234-123456789abc";
@@ -138,17 +137,23 @@ function fixture(options = {}) {
       await activated;
     },
   };
-  vm.runInNewContext(`(${installUpdateProtocol.toString()})();`, {
-    self,
+  installUpdateProtocol({
+    root: new URL("https://example.test/Cat/"),
+    configuration: {
+      cacheName: `mhc-app-${target}`,
+      files: {},
+      identity: { packageId: target, sourceCommit: "b".repeat(40) },
+    },
     caches: cacheStorage,
-    CACHE: `mhc-app-${target}`,
-    Response,
-    ROOT: new URL("https://example.test/Cat/"),
-    META: { packageId: target, sourceCommit: "b".repeat(40) },
-    URL,
-    MessageChannel: LocalChannel,
-    setTimeout: (callback) => setTimeout(callback, 8),
-    clearTimeout,
+    clients: self.clients,
+    registration: self.registration,
+    locks: self.navigator.locks,
+    createChannel: () => new LocalChannel(),
+    schedule: (callback) => setTimeout(callback, 8),
+    cancel: clearTimeout,
+    skipWaiting: () => self.skipWaiting(),
+    onMessage: (listener) => self.addEventListener("message", listener),
+    onActivate: (listener) => self.addEventListener("activate", listener),
   });
   return {
     makeClient,
