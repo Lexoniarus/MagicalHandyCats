@@ -1,6 +1,9 @@
 {
-  "asset": "mhc-test-e5eb6f94a569.zip",
-  "sha256": "555c409f90123c3f1ccf3cb91494d763e77576634384f300a86e87bcee685e1a",
-  "source_commit": "e5eb6f94a56977a126ec108512a97278de4378ab",
-  "tag": "cat-test-e5eb6f94a569"
+  "asset": "mhc-test-c24e28f38bfe.zip",
+  "sha256": "8c2a9454b59e53272d359fb64c611a6afdae2d5641afb7babe3317d3134fca44",
+  "source_commit": "c24e28f38bfef0ed967686d54c3880fb80a451e2",
+  "package_id": "57074ff7df424bcf8e65026ebc1273ebe22ede8319cf35b3a0e01a5b1abdf39f",
+  "runtime_inputs": "3c5845f1fac0c0ebe2ba74b32b6b8f1fc51e54d5ca3b160533d02c127a578d9e",
+  "tag": "cat-test-c24e28f38bfe",
+  "validation_requested_at": "2026-12-03T10:49:26.769551+00:00"
 }

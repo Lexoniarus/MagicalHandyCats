@@ -98,6 +98,9 @@ def main() -> int:
         raise ValueError("PWA source revision does not match its publication receipt")
     if manifest.get("runtimeInputs") != runtime_inputs:
         raise ValueError("PWA runtime inputs do not match the reviewed source")
+    if (manifest.get("id") != descriptor.get("package_id")
+            or runtime_inputs != descriptor.get("runtime_inputs")):
+        raise ValueError("PWA identities do not match the publication receipt")
     public = ROOT / "web/public"
     public.mkdir(exist_ok=True)
     for name in ("runtime-assets", "runtime", "python", "icons"):

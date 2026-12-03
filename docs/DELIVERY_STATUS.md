@@ -3,10 +3,21 @@
 ## December 3 OOP candidate preparation
 
 The complete OOP implementation is committed on feature/cat-portrait-pwa. A new
-complete source-pinned package and required native browser acceptance are being
-prepared; this record does not yet claim the new code is live. Main is not merged.
+complete source-pinned package is available and required native browser acceptance
+is requested; this record does not yet claim the new code is live. Main is not merged.
 The final source/package/CI and actual HTTPS identities will be recorded here and
 in the complete-game release notes after verification.
+
+## Complete candidate identity
+
+- Source: `c24e28f38bfef0ed967686d54c3880fb80a451e2`.
+- [Complete game archive](https://github.com/Lexoniarus/MagicalHandyCats/releases/tag/cat-test-c24e28f38bfe).
+- ZIP SHA-256: `8c2a9454b59e53272d359fb64c611a6afdae2d5641afb7babe3317d3134fca44`.
+- Package ID: `57074ff7df424bcf8e65026ebc1273ebe22ede8319cf35b3a0e01a5b1abdf39f`.
+- Runtime inputs: `3c5845f1fac0c0ebe2ba74b32b6b8f1fc51e54d5ca3b160533d02c127a578d9e`.
+- 247 sealed files plus manifest and service worker; 183 runtime PNGs.
+- Independent archive/source/asset/license/privacy admission passed before upload.
+- Native CI/actual HTTPS comparison: pending the explicitly requested run.
 
 Implementation commits separate fixture preservation, existing-art derivatives,
 typed service-worker owners, CatUI/game presenters, durable startup/command fencing,
