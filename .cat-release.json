@@ -1,9 +1,9 @@
 {
-  "asset": "mhc-test-77c4a190e6a0.zip",
-  "sha256": "efc8a7d45bf4c6d177d1fa887f31b9627dabea4152b6c5da08fe658407f6f7a9",
-  "source_commit": "77c4a190e6a03ce2041503978e8915dcb4cfa9c1",
-  "package_id": "bc85d19c91c4a9e467e1bc1e139bd04776df9bbc668c09a3ced116a0cad2235e",
-  "runtime_inputs": "29f32b79bbb4dea718c84f141aab261b855e8136a711436092001c5fc2e02137",
-  "tag": "cat-test-77c4a190e6a0",
-  "validation_requested_at": "2026-12-03T11:22:19.144977+00:00"
+  "asset": "mhc-test-31f0fea5bce8.zip",
+  "sha256": "da7df99724368787f8ddc7fa985489d19618d9f19cb8c522e2850229613b0ac5",
+  "source_commit": "31f0fea5bce8ea01249828668ef794fcc427db3a",
+  "package_id": "7069f14352de1b1b3000118c5b87772d6caebd0fa9641c3e51e4b959b5a63bf0",
+  "runtime_inputs": "cd96181b95f0966f3d4a1d2326151eb1becf8848aa72ebf42823fdc67000c3db",
+  "tag": "cat-test-31f0fea5bce8",
+  "validation_requested_at": "2026-12-03T11:47:24.541716+00:00"
 }
