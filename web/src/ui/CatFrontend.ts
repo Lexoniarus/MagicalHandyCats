@@ -94,7 +94,6 @@ export class CatFrontend {
   private waitingForCareEpisode: string | null = null;
   private inputActivity = new InputActivity();
   private updateControls?: UpdateControls;
-  private sceneInitialized = false;
   private destroyed = false;
 
   constructor(
@@ -241,7 +240,6 @@ export class CatFrontend {
 
   async initialize(): Promise<void> {
     await this.scene.initialize();
-    this.sceneInitialized = true;
     if (this.destroyed) {
       this.scene.destroy();
       return;
@@ -984,7 +982,7 @@ export class CatFrontend {
     this.unsubscribe?.();
     this.updateControls?.destroy();
     this.drag?.cancel();
-    if (this.sceneInitialized) this.scene.destroy();
+    this.scene.destroy();
     this.game.destroy();
     this.informationMenus.destroy();
     document.removeEventListener("keydown", this.key);

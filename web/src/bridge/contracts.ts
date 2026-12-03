@@ -69,6 +69,8 @@ export interface MotionView {
   id: string;
   episode_id?: string;
   generation?: string;
+  recipe?: string;
+  contact_object?: string | null;
   lifecycle?: "planned" | "running" | "awaiting_settle";
   timeline?: MotionTimeline;
   kind: "walk" | "jump";
@@ -141,7 +143,11 @@ export interface PresentationView {
   profile?: string | null;
   profile_elapsed?: number;
   profile_id?: string | null;
-  box?: { instance_id: string; occupied: boolean } | null;
+  box?: {
+    instance_id: string;
+    occupied: boolean;
+    transitioning?: boolean;
+  } | null;
   playback_profile?: string | null;
   generation?: string;
   cue?: PresentationCue | null;

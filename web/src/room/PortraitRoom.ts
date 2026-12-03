@@ -1,3 +1,8 @@
+import {
+  restoreRestingObject,
+  boxTransitionForeground,
+  BOX_FRONT,
+} from "./ObjectPlacement.ts";
 import { poseDirection } from "./PoseDirection.ts";
 import { carryAttachment } from "./CarryAttachment.ts";
 import { playbackDefinition, playbackFrame } from "./AnimationPlayback.ts";
@@ -67,6 +72,7 @@ export class PortraitRoom {
   private bedFront = new Sprite();
   private supportFront = new Sprite();
   private brush = new Sprite();
+  private boxFront = new Sprite();
   private textures = new Map<string, Texture>();
   private pixels = new Map<string, ImageData>();
   private frames = new Map<string, Texture[]>();
@@ -88,6 +94,8 @@ export class PortraitRoom {
   private reduced = matchMedia("(prefers-reduced-motion: reduce)");
   private observer?: ResizeObserver;
   private destroyed = false;
+  private appReady = false;
+  private appDestroyed = false;
   private variant = "";
   private enabled = false;
 
@@ -106,7 +114,11 @@ export class PortraitRoom {
       autoDensity: true,
       preference: "webgl",
     });
-    if (this.destroyed) return;
+    this.appReady = true;
+    if (this.destroyed) {
+      this.destroy();
+      return;
+    }
     this.app.canvas.setAttribute("aria-label", "Katzenzimmer");
     this.host.append(this.app.canvas);
     this.world.sortableChildren = true;
@@ -137,6 +149,7 @@ export class PortraitRoom {
           }
         }),
     );
+    if (this.destroyed) return;
     const background = new Sprite(
       this.texture(wording(this.assets.manifest.room.background)),
     );
@@ -183,6 +196,25 @@ export class PortraitRoom {
       this.brush.texture = this.texture("room.brush");
       this.brush.visible = false;
       this.world.addChild(this.brush);
+    }
+    const boxTexture = this.textures.get("room.box-empty");
+    if (boxTexture) {
+      this.boxFront.texture = new Texture({
+        source: boxTexture.source,
+        frame: new Rectangle(
+          BOX_FRONT.x,
+          BOX_FRONT.y,
+          BOX_FRONT.width,
+          BOX_FRONT.height,
+        ),
+      });
+      this.boxFront.anchor.set(
+        BOX_FRONT.pivotX / BOX_FRONT.width,
+        BOX_FRONT.pivotY / BOX_FRONT.height,
+      );
+      this.boxFront.scale.set(0.7);
+      this.boxFront.visible = false;
+      this.world.addChild(this.boxFront);
     }
     this.observer = new ResizeObserver(() => this.fit());
     this.observer.observe(this.host);
@@ -337,6 +369,7 @@ export class PortraitRoom {
         numeric(position.height),
       );
       sprite.position.set(x, y);
+      if (!held) restoreRestingObject(sprite, definition);
       if (["cat_box", "cardboard_box"].includes(definition))
         sprite.anchor.set(0.5, 61 / 64);
       sprite.zIndex = 188 + depth + 0.1;
@@ -573,19 +606,43 @@ export class PortraitRoom {
       ["mouse", "play_mouse", "toy"].includes(station ?? "")
     )
       this.cat.zIndex = 315.5;
+    this.boxFront.visible = false;
+    const boxTransition = boxTransitionForeground(
+      motion,
+      view.presentation.box,
+    );
     const boxOccupied =
       ["box_1", "box_2", "box_3"].includes(this.clip) ||
       this.profile.startsWith("box_");
     for (const item of view.objects) {
       if (["cat_box", "cardboard_box"].includes(wording(item.definition_id))) {
         const sprite = this.objects.get(wording(item.instance_id));
-        if (sprite)
+        if (sprite) {
+          const boxDepth = numeric(
+            record(item.position).depth,
+            numeric(item.depth),
+          );
+          sprite.zIndex = 188 + boxDepth + 0.1;
+          if (
+            boxTransition &&
+            item.instance_id === view.presentation.box?.instance_id
+          ) {
+            sprite.zIndex = this.cat.zIndex - 0.1;
+            this.boxFront.position.copyFrom(sprite.position);
+            this.boxFront.zIndex = this.cat.zIndex + 0.1;
+            this.boxFront.visible = true;
+          }
           sprite.visible = !(view.presentation.box
             ? view.presentation.box.occupied &&
               view.presentation.box.instance_id === item.instance_id
             : boxOccupied);
+        }
       }
     }
+    this.app.canvas.dataset.boxFrontVisible = String(this.boxFront.visible);
+    this.app.canvas.dataset.boxMotionRecipe = boxTransition
+      ? (motion?.recipe ?? "")
+      : "";
     const groomTime = now - this.since;
     this.brush.visible =
       groomingIsShown(view, this.clip) &&
@@ -748,6 +805,8 @@ export class PortraitRoom {
   destroy(): void {
     this.destroyed = true;
     this.observer?.disconnect();
+    if (!this.appReady || this.appDestroyed) return;
+    this.appDestroyed = true;
     this.app.ticker.remove(this.draw);
     this.app.destroy(true, { children: true });
   }

@@ -1535,3 +1535,18 @@ small {
   flex-direction: column;
   gap: 6px;
 }
+
+.startup-diagnostics {
+  min-width: 0;
+}
+.startup-diagnostics summary {
+  min-height: 44px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+.startup-diagnostics pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
