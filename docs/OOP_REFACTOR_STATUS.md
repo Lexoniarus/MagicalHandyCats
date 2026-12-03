@@ -23,7 +23,7 @@ This record separates implementation, automated evidence and device acceptance.
 | All 19 clips and existing-art derivatives | Asset agent | Source provenance, pixel checks and complete private previews | Implemented and reviewed; native acceptance pending |
 | Startup, transport, updates and worker composition | Integration agent | Controlled lifecycle, persistence and adapter tests | Implemented and reviewed; native acceptance pending |
 | Typed test compilation, runtime input identity and CI | Integration agent | Focused checks independent of release packaging | Implemented and reviewed; native acceptance pending |
-| Full candidate, browser acceptance and HTTPS verification | Integration and independent reviewers | Exact package identity, green required cases, live bytes | Not started |
+| Full candidate, browser acceptance and HTTPS verification | Integration and independent reviewers | Exact package identity, green required cases, live bytes | Functional acceptance and HTTPS comparison passed; box visual correction pending |
 | Physical Poco/iPad acceptance | Device testers | Cold/warm/recovery and interaction observations | Not performed |
 
 ## Acceptance discipline
@@ -43,19 +43,24 @@ run in CI or against the published HTTPS candidate. Neither a passing browser
 profile nor a released package establishes the original Poco hang's cause.
 
 
-## Preparation evidence
+## Automated evidence
 
-The independent complete local gate passed 828 Python tests, Ruff, strict Mypy
-and Pyright. The final deferred-contact addition then passed eight dedicated cases
-and independent review; the final strict source check covers 313 files. Final CI
-must exercise the complete combined version before deployment.
+Run [47100642388](https://github.com/Lexoniarus/MagicalHandyCats/actions/runs/47100642388)
+passed 844 Python tests on each of Python 3.11 and 3.13, Ruff, strict Mypy over
+313 source files and Pyright. The web job passed application/worker/browser
+TypeScript, 131 normally compiled production-module Node cases, formatting and
+production compilation. Complete archive admission also passed. All 183 runtime
+PNGs and 19 dispositions retain their closed-roster/pixel checks.
 
-The web integration passed application/worker/browser TypeScript, normal compiled
-Node tests (123 cases after placement fixes), formatting and production compilation.
-All 183 runtime PNGs and 19 dispositions pass the closed-roster/pixel checks.
-Native browser cases are discovered, not yet reported as executed. No local
-application/server was started. See OOP_BEHAVIOR_COVERAGE.md for owner-level tests
-and the measured limits of the imported-module V8 report.
+All 62 native cases passed without retries and Pages deployed the exact package.
+HTTPS comparison verified all 247 sealed files plus manifest and service worker
+for source 31f0fea. Standard behavior videos retain continuous jump and box pixels.
+Independent review confirmed the tree arc, landing and shared CatUI cue sequence,
+but found the box front occludes the actor too early on entry and too late on
+exit. That visible defect remains a required correction despite green functional
+checks. The final candidate requires the same native and HTTPS acceptance.
+No local application/server was started. See OOP_BEHAVIOR_COVERAGE.md for
+owner-level tests and the measured limits of the imported-module V8 report.
 
 The release workflow verifies the exact complete archive and runtime fingerprint.
 A changed .cat-release.json explicitly requests full native acceptance; ordinary
