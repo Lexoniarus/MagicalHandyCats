@@ -1,12 +1,12 @@
-import { Unzip, UnzipInflate } from 'fflate';
+import { Unzip, UnzipInflate } from "fflate";
 import {
   activePackage,
   activatePackage,
   stagePackage,
   packageCachePrefix,
   packageRoot,
-} from './PackageStore.ts';
-import type { InstalledPackage } from './PackageStore';
+} from "./PackageStore.ts";
+import type { InstalledPackage } from "./PackageStore.ts";
 
 export interface PackageManifest {
   format: 1;
@@ -27,8 +27,10 @@ export interface PackageExpectation {
 export function validPackagePath(path: string): boolean {
   return (
     /^[a-zA-Z0-9_.\-/]+$/.test(path) &&
-    !path.startsWith('/') &&
-    path.split('/').every((part) => part !== '..' && part !== '.' && part !== '')
+    !path.startsWith("/") &&
+    path
+      .split("/")
+      .every((part) => part !== ".." && part !== "." && part !== "")
   );
 }
 export function validateManifest(input: unknown): PackageManifest {
@@ -38,21 +40,26 @@ export function validateManifest(input: unknown): PackageManifest {
     m.format !== 1 ||
     !(
       (m.protocol === 1 && m.saveSchema === 6) ||
-      (m.protocol === 2 && Number.isInteger(m.saveSchema) && m.saveSchema! >= 9 && m.saveSchema! <= 20)
+      (m.protocol === 2 &&
+        Number.isInteger(m.saveSchema) &&
+        m.saveSchema! >= 9 &&
+        m.saveSchema! <= 20)
     ) ||
-    typeof m.version !== 'string' ||
+    typeof m.version !== "string" ||
     !/^[\w.-]{1,80}$/.test(m.version) ||
-    typeof m.entry !== 'string' ||
+    typeof m.entry !== "string" ||
     !validPackagePath(m.entry) ||
-    !m.entry.endsWith('.js') ||
+    !m.entry.endsWith(".js") ||
     !m.files ||
-    typeof m.files !== 'object'
+    typeof m.files !== "object"
   ) {
-    throw new Error('Dieses Paket passt nicht zu diesem MagicalHandyCats-Starter.');
+    throw new Error(
+      "Dieses Paket passt nicht zu diesem MagicalHandyCats-Starter.",
+    );
   }
   const entries = Object.entries(m.files);
   if (!entries.length || entries.length > 12000 || !m.files[m.entry]) {
-    throw new Error('Ungültiges Paketverzeichnis.');
+    throw new Error("Ungültiges Paketverzeichnis.");
   }
   let total = 0;
   for (const [name, file] of entries) {
@@ -64,38 +71,38 @@ export function validateManifest(input: unknown): PackageManifest {
       file.size > 64 * 1024 * 1024 ||
       !/^[a-f0-9]{64}$/.test(file.sha256)
     )
-      throw new Error('Ungültiger Paketeintrag.');
+      throw new Error("Ungültiger Paketeintrag.");
     total += file.size;
   }
-  if (total > 512 * 1024 * 1024) throw new Error('Das Paket ist zu groß.');
+  if (total > 512 * 1024 * 1024) throw new Error("Das Paket ist zu groß.");
   return m as PackageManifest;
 }
 const mime = (name: string): string =>
-  name.endsWith('.js') || name.endsWith('.mjs')
-    ? 'text/javascript'
-    : name.endsWith('.json')
-      ? 'application/json'
-      : name.endsWith('.wasm')
-        ? 'application/wasm'
-        : name.endsWith('.png')
-          ? 'image/png'
-          : name.endsWith('.css')
-            ? 'text/css'
-            : 'application/octet-stream';
+  name.endsWith(".js") || name.endsWith(".mjs")
+    ? "text/javascript"
+    : name.endsWith(".json")
+      ? "application/json"
+      : name.endsWith(".wasm")
+        ? "application/wasm"
+        : name.endsWith(".png")
+          ? "image/png"
+          : name.endsWith(".css")
+            ? "text/css"
+            : "application/octet-stream";
 
 export async function importPackage(
   file: PackageSource,
   report: (message: string) => void,
   expectation?: PackageExpectation,
-  destination: 'active' | 'pending' = 'active',
+  destination: "active" | "pending" = "active",
 ): Promise<InstalledPackage> {
   if (
     !Number.isSafeInteger(file.size) ||
     file.size <= 0 ||
     file.size > 300 * 1024 * 1024
   )
-    throw new Error('Die ZIP-Datei hat eine ungültige Größe.');
-  return navigator.locks.request('mhc-package-install', async () => {
+    throw new Error("Die ZIP-Datei hat eine ungültige Größe.");
+  return navigator.locks.request("mhc-package-install", async () => {
     const id = crypto.randomUUID();
     const cacheName = packageCachePrefix + id;
     const cache = await caches.open(cacheName);
@@ -113,9 +120,9 @@ export async function importPackage(
         !validPackagePath(entry.name) ||
         received.has(entry.name) ||
         received.size >= 12001 ||
-        (!received.size && entry.name !== 'manifest.json')
+        (!received.size && entry.name !== "manifest.json")
       ) {
-        failure = new Error('Unsicherer oder doppelter ZIP-Pfad.');
+        failure = new Error("Unsicherer oder doppelter ZIP-Pfad.");
         return;
       }
       received.add(entry.name);
@@ -129,7 +136,7 @@ export async function importPackage(
         size += data.length;
         total += data.length;
         if (size > 64 * 1024 * 1024 || total > 514 * 1024 * 1024) {
-          failure = new Error('Entpacktes Paket ist zu groß.');
+          failure = new Error("Entpacktes Paket ist zu groß.");
           return;
         }
         chunks.push(data.slice());
@@ -143,38 +150,40 @@ export async function importPackage(
             offset += part.length;
           }
           chunks.length = 0;
-          if (entry.name === 'manifest.json') {
+          if (entry.name === "manifest.json") {
             if (expectation) {
-              const digest = await crypto.subtle.digest('SHA-256', bytes);
+              const digest = await crypto.subtle.digest("SHA-256", bytes);
               const hash = Array.from(new Uint8Array(digest), (value) =>
-                value.toString(16).padStart(2, '0'),
-              ).join('');
+                value.toString(16).padStart(2, "0"),
+              ).join("");
               if (hash !== expectation.manifestSHA256)
                 throw new Error(
-                  'Das geladene Paket passt nicht zu dieser Einrichtung.',
+                  "Das geladene Paket passt nicht zu dieser Einrichtung.",
                 );
             }
-            manifest = validateManifest(JSON.parse(new TextDecoder().decode(bytes)));
+            manifest = validateManifest(
+              JSON.parse(new TextDecoder().decode(bytes)),
+            );
             if (expectation && manifest.version !== expectation.version)
               throw new Error(
-                'Die Paketversion stimmt nicht mit der Einrichtung überein.',
+                "Die Paketversion stimmt nicht mit der Einrichtung überein.",
               );
             report(`Installiere MagicalHandyCats ${manifest.version} …`);
             return;
           }
           const expected = manifest?.files[entry.name];
           if (!expected || expected.size !== size)
-            throw new Error('Paket ist unvollständig.');
-          const digest = await crypto.subtle.digest('SHA-256', bytes);
+            throw new Error("Paket ist unvollständig.");
+          const digest = await crypto.subtle.digest("SHA-256", bytes);
           const hash = Array.from(new Uint8Array(digest), (b) =>
-            b.toString(16).padStart(2, '0'),
-          ).join('');
+            b.toString(16).padStart(2, "0"),
+          ).join("");
           if (hash !== expected.sha256)
             throw new Error(`Beschädigte Datei: ${entry.name}`);
           await cache.put(
             new URL(entry.name, root),
             new Response(bytes, {
-              headers: { 'Content-Type': mime(entry.name) },
+              headers: { "Content-Type": mime(entry.name) },
             }),
           );
         });
@@ -189,7 +198,7 @@ export async function importPackage(
         if (part.done) break;
         compressed += part.value.byteLength;
         if (compressed > file.size)
-          throw new Error('Der Paketdownload ist größer als angekündigt.');
+          throw new Error("Der Paketdownload ist größer als angekündigt.");
         unzip.push(part.value, false);
         await chain;
         const progress = Math.floor((compressed / file.size) * 100);
@@ -206,9 +215,14 @@ export async function importPackage(
       await chain;
       if (failure) throw failure;
       if (compressed !== file.size)
-        throw new Error('Der Paketdownload wurde unterbrochen.');
-      if (!manifest || received.size !== Object.keys(manifest.files).length + 1) {
-        throw new Error('ZIP-Dateien fehlen. Die bisherige Installation bleibt aktiv.');
+        throw new Error("Der Paketdownload wurde unterbrochen.");
+      if (
+        !manifest ||
+        received.size !== Object.keys(manifest.files).length + 1
+      ) {
+        throw new Error(
+          "ZIP-Dateien fehlen. Die bisherige Installation bleibt aktiv.",
+        );
       }
       const installed = {
         id,
@@ -221,7 +235,7 @@ export async function importPackage(
       const current = await activePackage();
       if (manifest.saveSchema < (current?.saveSchema ?? 6))
         throw new Error(
-          'Diese ältere Version unterstützt den aktualisierten Spielstand nicht.',
+          "Diese ältere Version unterstützt den aktualisierten Spielstand nicht.",
         );
       // Storage persistence is a best-effort browser capability. Commit the
       // active pointer last so a refusal cannot delete an activated package.
@@ -230,7 +244,9 @@ export async function importPackage(
       } catch {
         /* Safari may deny persistence; ordinary local storage remains. */
       }
-      await (destination === 'pending' ? stagePackage : activatePackage)(installed);
+      await (destination === "pending" ? stagePackage : activatePackage)(
+        installed,
+      );
       return installed;
     } catch (error) {
       await reader?.cancel().catch(() => {});

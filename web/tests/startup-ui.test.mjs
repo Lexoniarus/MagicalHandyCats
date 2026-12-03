@@ -1,14 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { stripTypeScriptTypes } from "node:module";
-import { runInNewContext } from "node:vm";
 import test from "node:test";
-import { startupDeadline } from "../src/ui/StartupDeadline.ts";
+import { StartupCoordinator } from "../.test-build/src/startup/StartupCoordinator.js";
 
-const source = readFileSync(new URL("../src/main.ts", import.meta.url), "utf8");
-const script = stripTypeScriptTypes(
-  source.replace(/^import .+;\r?\n/gm, "").replace("void start();", "start();"),
-);
 const turn = () => new Promise((resolve) => setImmediate(resolve));
 function deferred() {
   let resolve, reject;
@@ -18,260 +11,206 @@ function deferred() {
   });
   return { promise, resolve, reject };
 }
-class Node {
-  children = [];
-  attrs = new Map();
-  classes = new Set();
-  classList = {
-    add: (name) => this.classes.add(name),
-    remove: (name) => this.classes.delete(name),
-  };
-  dataset = {};
-  constructor(tag, className = "", text = "") {
-    Object.assign(this, { tag, className, textContent: text });
-  }
-  replaceChildren(...nodes) {
-    this.children = [];
-    this.append(...nodes);
-  }
-  append(...nodes) {
-    for (const node of nodes) {
-      node.parent = this;
-      this.children.push(node);
-    }
-  }
-  before(node) {
-    node.parent = this.parent;
-    this.parent.children.unshift(node);
-  }
-  setAttribute(name, value) {
-    this.attrs.set(name, value);
-  }
-  removeAttribute(name) {
-    this.attrs.delete(name);
-  }
-  getBoundingClientRect() {
-    return { height: 44 };
-  }
-  remove() {
-    if (this.parent)
-      this.parent.children = this.parent.children.filter(
-        (node) => node !== this,
-      );
-  }
-}
-function boot(migration = false, initialSetup = false) {
-  const room = new Node("div");
-  const body = new Node("body");
-  body.append(room);
+function boot({ migration = false, initialSetup = false } = {}) {
   const runtime = deferred(),
-    renderer = deferred();
-  const setup = deferred();
-  if (!initialSetup) setup.resolve();
+    renderer = deferred(),
+    setup = deferred();
+  if (!initialSetup) setup.resolve(true);
   const calls = [];
-  let client;
-  let updateOwner;
-  let assetLoads = 0;
-  const context = {
-    document: {
-      querySelector: (selector) =>
-        selector === "#app" ? room : migration ? {} : null,
-      body,
-      documentElement: { style: { setProperty() {} } },
+  const surface = {
+    begin: (value) => calls.push(["begin", value]),
+    progress: (message, phase) => {
+      surface.message = message;
+      surface.phase = phase;
     },
-    ResizeObserver: class {
-      observe() {}
-    },
-    startupDeadline,
-    element: (tag, className, text) => new Node(tag, className, text),
-    paragraph: (text, className) => new Node("p", className, text),
-    button: (text, click) =>
-      Object.assign(new Node("button", "", text), { click }),
-    BrowserUpdates: class {
-      constructor() {
-        updateOwner = this;
-      }
-      async initialize() {
-        await setup.promise;
-        return true;
-      }
-      subscribe(listener) {
-        this.listener = listener;
-        listener({ message: "Alte Katzen-Tabs bitte schließen." });
-      }
-      attachShutdown(callback) {
-        this.shutdown = callback;
-      }
-      async runRuntimeStart(start) {
-        await start();
-        return true;
-      }
-      async restartCurrent() {
-        calls.push("safe-restart");
-      }
-    },
-    UpdateControls: class {
-      element = new Node("section", "update-shell");
-    },
-    AssetCatalog: {
-      async load() {
-        assetLoads++;
-        return { configureChrome() {} };
-      },
-    },
-    CatRoomClient: class {
-      started = false;
-      constructor() {
-        client = this;
-      }
-      subscribeStartup(listener) {
-        this.listener = listener;
-        return () => {};
-      }
-      async start() {
-        await runtime.promise;
-        this.started = true;
-      }
-      async shutdownForUpdate() {
-        calls.push("saved-shutdown");
-      }
-      reloadAfterStartupFailure() {
-        calls.push("failed-start-reload");
-      }
-      reloadSaved() {
-        calls.push("saved-state-reload");
-      }
-    },
-    CatFrontend: class {
-      constructor(host) {
-        calls.push("frontend");
-        host.replaceChildren(new Node("div", "cat-app"));
-      }
-      observeInput() {}
-      async initialize() {
-        await renderer.promise;
-      }
-      destroy() {
-        calls.push("destroy");
-      }
+    rendering: () => calls.push(["rendering"]),
+    ready: () => calls.push(["ready"]),
+    stopped: () => calls.push(["stopped"]),
+    failed: (failure) => {
+      surface.failure = failure;
+      calls.push(["failed"]);
     },
   };
+  const updates = {
+    initialize: () => setup.promise,
+    subscribe(listener) {
+      this.listener = listener;
+      listener({ message: "Versionsprüfung" });
+      return () => {};
+    },
+    attachShutdown(shutdown) {
+      this.shutdown = shutdown;
+    },
+    async runRuntimeStart(start) {
+      await start();
+      return true;
+    },
+    async restartCurrent() {
+      calls.push(["safe-restart"]);
+    },
+  };
+  const session = {
+    started: false,
+    pendingStartupRecovery: false,
+    subscribeStartup(listener) {
+      this.listener = listener;
+      return () => {};
+    },
+    async start() {
+      await runtime.promise;
+      this.started = true;
+    },
+    async shutdownForUpdate() {
+      calls.push(["saved-shutdown"]);
+    },
+    reloadAfterStartupFailure() {
+      calls.push(["failed-start-reload"]);
+    },
+    reloadSaved() {
+      calls.push(["saved-state-reload"]);
+    },
+  };
+  const factory = {
+    async loadAssets() {
+      calls.push(["assets"]);
+      return {};
+    },
+    createSession() {
+      calls.push(["session"]);
+      return session;
+    },
+    createFrontend() {
+      calls.push(["frontend"]);
+      return {
+        initialize: () => renderer.promise,
+        destroy: () => calls.push(["destroy"]),
+      };
+    },
+  };
+  const owner = new StartupCoordinator(
+    updates,
+    surface,
+    factory,
+    migration,
+    () => 10,
+  );
   return {
-    room,
-    body,
     runtime,
     renderer,
     setup,
     calls,
-    get client() {
-      return client;
-    },
-    get assetLoads() {
-      return assetLoads;
-    },
-    get updateOwner() {
-      return updateOwner;
-    },
-    finished: runInNewContext(script, context),
+    surface,
+    updates,
+    session,
+    factory,
+    owner,
+    finished: owner.start(),
   };
 }
 
-test("one progress surface precedes durable startup and room reveal is atomic", async () => {
+test("durable startup and renderer must both complete before the one room reveal", async () => {
   const game = boot();
   await turn();
-  assert.deepEqual(game.calls, []);
-  assert.equal(game.room.inert, false);
-  assert.equal(game.room.children.length, 1);
-  assert.equal(game.room.children[0].className, "boot-progress");
-  game.client.listener({
-    phase: "flushing-save",
-    message: "Spielstand wird gesichert …",
-  });
-  assert.equal(
-    game.room.children[0].children[1].textContent,
-    "Spielstand wird gesichert …",
-  );
+  assert.deepEqual(game.calls, [["begin", false], ["assets"], ["session"]]);
+  assert.equal(game.owner.start(), game.finished);
+  game.session.listener({ phase: "flushing-save", message: "Speicherung" });
+  assert.equal(game.surface.message, "Speicherung");
   game.runtime.resolve();
   await turn();
-  assert.deepEqual(game.calls, ["frontend"]);
-  assert.equal(game.room.inert, false);
-  assert.equal(game.room.classes.has("runtime-starting"), true);
+  assert.deepEqual(game.calls.slice(-2), [["frontend"], ["rendering"]]);
   game.renderer.resolve();
   await game.finished;
-  assert.equal(game.room.inert, false);
-  assert.equal(game.room.classes.has("runtime-starting"), false);
-  assert.deepEqual(
-    game.room.children.map((node) => node.className),
-    ["cat-app"],
-  );
-  assert.equal(game.body.children[0].className, "update-shell");
+  assert.deepEqual(game.calls.at(-1), ["ready"]);
 });
 
-test("failed startup keeps update recovery visible and retry uses explicit failed-start reload", async () => {
+test("failed startup retains explicit retry and structured stage diagnostics", async () => {
   const game = boot();
   await turn();
-  game.runtime.reject(
-    new Error("Der Start wartet zu lange auf den Spielstand."),
-  );
-  await game.finished;
-  assert.deepEqual(game.calls, []);
-  assert.equal(game.room.children[0].className, "boot-error");
-  assert.equal(game.body.children[0].className, "update-shell");
-  assert.equal(game.room.inert, false);
-  const retry = game.room.children[0].children.find(
-    (node) => node.tag === "button",
-  );
-  retry.click();
-  assert.deepEqual(game.calls, ["failed-start-reload"]);
-});
-
-test("the legacy upgrade entry never creates assets or a runtime before navigation", async () => {
-  const game = boot(true);
-  await game.finished;
-  assert.equal(game.client, undefined);
-  assert.equal(game.assetLoads, 0);
-  assert.deepEqual(game.calls, []);
-  assert.equal(game.room.children[0].className, "boot-progress");
-  assert.equal(
-    game.room.children[0].children[1].textContent,
-    "Alte Katzen-Tabs bitte schließen.",
-  );
-  assert.equal(game.body.children[0].className, "update-shell");
-});
-
-test("an unresolved startup request offers explicit saved-state recovery without replay", async () => {
-  const game = boot();
-  await turn();
-  game.client.pendingStartupRecovery = true;
-  game.runtime.reject(new Error("Der letzte Vorgang ist nicht geklärt."));
-  await game.finished;
-  assert.deepEqual(game.calls, []);
-  const adopt = game.room.children[0].children.find(
-    (node) =>
-      node.tag === "button" &&
-      node.textContent === "Gespeicherten Spielstand öffnen",
-  );
-  assert.ok(adopt);
-  adopt.click();
-  assert.deepEqual(game.calls, ["saved-state-reload"]);
-});
-
-test("first coherent-cache installation reports its own progress before graphics or runtime", async () => {
-  const game = boot(false, true);
-  await turn();
-  game.updateOwner.listener({
-    message: "Erste Einrichtung: das vollständige Spiel wird geladen …",
+  game.session.listener({
+    phase: "restoring-save",
+    message: "Speicher öffnen",
   });
+  game.runtime.reject(new Error("Zeitgrenze"));
+  await game.finished;
+  assert.equal(game.surface.failure.message, "Zeitgrenze");
   assert.equal(
-    game.room.children[0].children[1].textContent,
-    "Erste Einrichtung: das vollständige Spiel wird geladen …",
+    JSON.parse(game.surface.failure.diagnostics).phase,
+    "restoring-save",
   );
-  assert.equal(game.assetLoads, 0);
-  assert.equal(game.client, undefined);
-  game.setup.resolve();
+  game.surface.failure.retry();
+  assert.deepEqual(game.calls.at(-1), ["failed-start-reload"]);
+  assert.ok(!game.calls.some((row) => row[0] === "frontend"));
+});
+
+test("legacy migration never creates graphics or a save runtime", async () => {
+  const game = boot({ migration: true });
+  await game.finished;
+  assert.deepEqual(game.calls, [["begin", true]]);
+});
+
+test("unknown request recovery is explicit and never replays the action", async () => {
+  const game = boot();
+  await turn();
+  game.session.pendingStartupRecovery = true;
+  game.runtime.reject(new Error("Ungeklärt"));
+  await game.finished;
+  game.surface.failure.recoverSaved();
+  assert.deepEqual(game.calls.at(-1), ["saved-state-reload"]);
+});
+
+test("first cache installation precedes asset and save work", async () => {
+  const game = boot({ initialSetup: true });
+  await turn();
+  game.updates.listener({ message: "Erste Einrichtung" });
+  assert.equal(game.surface.message, "Erste Einrichtung");
+  assert.deepEqual(game.calls, [["begin", false]]);
+  game.setup.resolve(true);
   await turn();
   game.runtime.resolve();
   game.renderer.resolve();
   await game.finished;
-  assert.deepEqual(game.calls, ["frontend"]);
+  assert.deepEqual(game.calls.at(-1), ["ready"]);
+});
+
+test("safe update during renderer initialization fences its late result", async () => {
+  const game = boot();
+  await turn();
+  game.runtime.resolve();
+  await turn();
+  await game.updates.shutdown();
+  game.renderer.resolve();
+  await game.finished;
+  assert.deepEqual(game.calls.slice(-3), [
+    ["saved-shutdown"],
+    ["destroy"],
+    ["stopped"],
+  ]);
+  assert.ok(!game.calls.some((row) => row[0] === "ready"));
+});
+
+test("failed save handoff cannot stop or reveal the room", async () => {
+  const game = boot();
+  await turn();
+  game.runtime.resolve();
+  await turn();
+  game.session.shutdownForUpdate = async () => {
+    throw new Error("Flush failed");
+  };
+  await assert.rejects(game.updates.shutdown(), /Flush failed/);
+  assert.ok(!game.calls.some((row) => row[0] === "stopped"));
+  game.renderer.resolve();
+  await game.finished;
+  assert.deepEqual(game.calls.at(-1), ["ready"]);
+});
+
+test("update during pending asset load stops before a late factory can create its writer", async () => {
+  const game = boot({ initialSetup: true });
+  const assets = deferred();
+  game.factory.loadAssets = () => assets.promise;
+  game.setup.resolve(true);
+  await turn();
+  await game.updates.shutdown();
+  assets.resolve({});
+  await game.finished;
+  assert.deepEqual(game.calls, [["begin", false], ["stopped"]]);
 });

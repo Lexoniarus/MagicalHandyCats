@@ -1,16 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { stripTypeScriptTypes } from "node:module";
 
-const source = readFileSync(
-  new URL("../src/platforms/browser/BrowserUpdates.ts", import.meta.url),
-  "utf8",
-);
-const js = stripTypeScriptTypes(source, { mode: "transform" });
-const { BrowserUpdates } = await import(
-  `data:text/javascript;base64,${Buffer.from(js).toString("base64")}`
-);
+import { BrowserUpdates } from "../.test-build/src/platforms/browser/BrowserUpdates.js";
 const a = { sourceCommit: "a".repeat(40), packageId: "a".repeat(64) };
 const b = { sourceCommit: "b".repeat(40), packageId: "b".repeat(64) };
 

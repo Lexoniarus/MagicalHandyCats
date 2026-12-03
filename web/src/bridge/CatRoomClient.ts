@@ -1,15 +1,18 @@
-import type { CatView, CommandReply, JsonObject } from "./contracts";
-import { WriterLease } from "../platforms/browser/WriterLease";
+import type { CatView, CommandReply, JsonObject } from "./contracts.ts";
+import { WriterLease } from "../platforms/browser/WriterLease.ts";
+import { CommandJournal } from "./CommandJournal.ts";
+import { WorkerTransport } from "./WorkerTransport.ts";
+import { NativeWorkerChannel } from "../platforms/browser/NativeWorkerChannel.ts";
 import {
   STARTUP_MESSAGES,
-  type StartupProgress,
   type StartupState,
-} from "./StartupState";
+} from "./StartupState.ts";
 
 export interface CatClientPlatform {
   createWorker(): Worker;
   runtimeRoot(): string;
   startupTimeoutMilliseconds: number;
+  commandTimeoutMilliseconds?: number;
 }
 
 const browserPlatform: CatClientPlatform = {
@@ -26,24 +29,18 @@ const browserPlatform: CatClientPlatform = {
 export class CatRoomClient {
   private worker: Worker | null = null;
   private listeners = new Set<(view: CatView) => void>();
-  private pending = new Map<
-    string,
-    {
-      resolve: (reply: CommandReply) => void;
-      reject: (reason: Error) => void;
-      cancelTimeout?: () => void;
-    }
-  >();
+  private transport: WorkerTransport | null = null;
   private readonly lease = new WriterLease();
-  private installId = "";
+  private readonly journal = new CommandJournal();
   private epoch = crypto.randomUUID();
   private timer: ReturnType<typeof setInterval> | null = null;
   private ticking = false;
   private blocked = false;
   private view: CatView | null = null;
   private chain: Promise<unknown> = Promise.resolve();
-  private savedPending: { requestId: string; installationId: string } | null =
-    null;
+  private get savedPending() {
+    return this.journal.pending;
+  }
   private startPromise: Promise<void> | null = null;
   private shutdownPromise: Promise<void> | null = null;
   private stopping = false;
@@ -76,7 +73,7 @@ export class CatRoomClient {
     return this.runtimeStarted;
   }
   get pendingStartupRecovery(): boolean {
-    return !this.runtimeStarted && this.savedPending !== null;
+    return !this.runtimeStarted && this.journal.requiresRecovery;
   }
   reloadAfterStartupFailure(): void {
     if (this.runtimeStarted || this.stopped)
@@ -95,7 +92,7 @@ export class CatRoomClient {
   start(): Promise<void> {
     if (this.stopping || this.stopped)
       return Promise.reject(
-        new Error("Die Sitzung wird für das Update angehalten."),
+        new Error("Die Sitzung wird fÃ¼r das Update angehalten."),
       );
     this.startPromise ??= this.startRuntime().catch((error) => {
       this.reportStartup({
@@ -109,81 +106,19 @@ export class CatRoomClient {
   }
   private async startRuntime(): Promise<void> {
     await this.lease.acquire();
-    this.installId =
-      localStorage.getItem("mhc:installation") || crypto.randomUUID();
-    localStorage.setItem("mhc:installation", this.installId);
-    try {
-      this.savedPending = JSON.parse(
-        localStorage.getItem("mhc:pending") || "null",
-      );
-    } catch {
-      throw new Error("Der letzte Vorgang konnte nicht gelesen werden.");
-    }
+    this.journal.restore();
     this.worker = this.platform.createWorker();
-    this.worker.onmessage = (
-      event: MessageEvent<CommandReply | StartupProgress>,
-    ) => {
-      const reply = event.data;
-      if (reply.protocol === "cat-startup/v1") {
-        if (!this.initialized && reply.phase in STARTUP_MESSAGES)
+    this.transport = new WorkerTransport(new NativeWorkerChannel(this.worker), {
+      reply: (reply) => this.receiveReply(reply),
+      progress: (progress) => {
+        if (!this.initialized && progress.phase in STARTUP_MESSAGES)
           this.reportStartup({
-            phase: reply.phase,
-            message: STARTUP_MESSAGES[reply.phase],
+            phase: progress.phase,
+            message: STARTUP_MESSAGES[progress.phase],
           });
-        return;
-      }
-      if (reply.protocol !== "cat-room/v1") return;
-      if (
-        [reply.requestId, reply.reconciledRequestId].includes(
-          this.initializationRequestId || "",
-        ) &&
-        reply.ok &&
-        reply.saved &&
-        reply.snapshot?.durability.phase === "ready"
-      )
-        this.initialized = true;
-      if (reply.snapshot) this.publish(reply.snapshot);
-      this.blocked =
-        reply.outcome === "persistence_pending" ||
-        reply.outcome === "uncertain";
-      if (
-        reply.saved &&
-        (reply.ok || reply.outcome === "rejected") &&
-        [reply.requestId, reply.reconciledRequestId].includes(
-          this.savedPending?.requestId || "",
-        )
-      ) {
-        localStorage.removeItem("mhc:pending");
-        this.savedPending = null;
-      }
-      const request = this.pending.get(reply.requestId);
-      if (request) {
-        request.cancelTimeout?.();
-        this.pending.delete(reply.requestId);
-        request.resolve(reply);
-      }
-    };
-    const workerFailed = (): void => {
-      this.blocked = true;
-      if (this.view)
-        this.publish({
-          ...this.view,
-          durability: {
-            phase: "load_failed",
-            error: "Die Sitzung wurde unterbrochen. Bitte neu laden.",
-            pendingRequestId: this.savedPending?.requestId || null,
-          },
-        });
-      for (const request of this.pending.values()) {
-        request.cancelTimeout?.();
-        request.reject(
-          new Error("Die Sitzung wurde unterbrochen. Bitte neu laden."),
-        );
-      }
-      this.pending.clear();
-    };
-    this.worker.onerror = workerFailed;
-    this.worker.onmessageerror = workerFailed;
+      },
+      failed: (error) => this.workerFailed(error),
+    });
     const initialized = await this.send(
       "initialize",
       {
@@ -214,12 +149,11 @@ export class CatRoomClient {
         recovered.saved &&
         recovered.snapshot?.durability.phase === "ready"
       ) {
-        localStorage.removeItem("mhc:pending");
-        this.savedPending = null;
+        this.journal.clear();
       } else
         throw new Error(
           recovered.error ||
-            "Der letzte Vorgang ist noch ungeklärt. Du kannst den bestätigten Spielstand öffnen, ohne die Aktion zu wiederholen.",
+            "Der letzte Vorgang ist noch ungeklÃ¤rt. Du kannst den bestÃ¤tigten Spielstand Ã¶ffnen, ohne die Aktion zu wiederholen.",
         );
     }
     this.runtimeStarted = true;
@@ -252,6 +186,58 @@ export class CatRoomClient {
       { signal: this.lifecycle.signal },
     );
   }
+  private receiveReply(reply: CommandReply): void {
+    if (
+      [reply.requestId, reply.reconciledRequestId].includes(
+        this.initializationRequestId || "",
+      ) &&
+      reply.ok &&
+      reply.saved &&
+      reply.snapshot?.durability.phase === "ready"
+    )
+      this.initialized = true;
+    if (
+      reply.saved &&
+      (reply.ok || reply.outcome === "rejected") &&
+      [reply.requestId, reply.reconciledRequestId].includes(
+        this.savedPending?.requestId || "",
+      )
+    ) {
+      this.journal.clear();
+    }
+    this.blocked =
+      this.journal.requiresRecovery ||
+      reply.outcome === "persistence_pending" ||
+      reply.outcome === "uncertain";
+    if (reply.snapshot) {
+      this.publish(
+        this.journal.requiresRecovery &&
+          reply.snapshot.durability.phase === "ready"
+          ? {
+              ...reply.snapshot,
+              durability: {
+                phase: "uncertain",
+                error:
+                  "Der letzte Vorgang ist noch ungeklärt. Er wird nicht automatisch wiederholt.",
+                pendingRequestId: this.savedPending?.requestId ?? null,
+              },
+            }
+          : reply.snapshot,
+      );
+    }
+  }
+  private workerFailed(error: Error): void {
+    this.blocked = true;
+    if (this.view)
+      this.publish({
+        ...this.view,
+        durability: {
+          phase: "load_failed",
+          error: error.message,
+          pendingRequestId: this.savedPending?.requestId || null,
+        },
+      });
+  }
   private startPolling(): void {
     if (
       this.timer ||
@@ -279,7 +265,7 @@ export class CatRoomClient {
   command(name: string, args: JsonObject = {}): Promise<CommandReply> {
     if (this.stopping || this.stopped)
       return Promise.reject(
-        new Error("Die Sitzung ist für das Update angehalten."),
+        new Error("Die Sitzung ist fÃ¼r das Update angehalten."),
       );
     return this.enqueue(name, args);
   }
@@ -329,14 +315,15 @@ export class CatRoomClient {
           this.view.durability.phase !== "ready"
         )
           throw new Error(
-            "Bitte zuerst die ausstehende Speicherung abschließen.",
+            "Bitte zuerst die ausstehende Speicherung abschlieÃŸen.",
           );
         const reply = await this.enqueue("suspend");
         if (!reply.saved || reply.snapshot?.durability.phase !== "ready")
           throw new Error(
-            "Der Spielstand konnte nicht bestätigt gesichert werden.",
+            "Der Spielstand konnte nicht bestÃ¤tigt gesichert werden.",
           );
-        this.worker.terminate();
+        this.transport?.close();
+        this.transport = null;
         this.worker = null;
         this.runtimeStarted = false;
       }
@@ -354,13 +341,12 @@ export class CatRoomClient {
   }
   async retry(): Promise<void> {
     await this.command("retry_save");
-    localStorage.removeItem("mhc:pending");
-    this.savedPending = null;
+    this.journal.clear();
     if (!document.hidden) await this.command("resume");
   }
   reloadSaved(): void {
     // Explicitly adopt the durable checkpoint; never replay an uncertain request.
-    localStorage.removeItem("mhc:pending");
+    this.journal.clear();
     location.reload();
   }
   private publish(view: CatView): void {
@@ -373,57 +359,28 @@ export class CatRoomClient {
     timeoutMilliseconds?: number,
   ): Promise<CommandReply> {
     const requestId = crypto.randomUUID();
-    return new Promise((resolve, reject) => {
-      if (!this.worker) {
-        reject(new Error("Die Sitzung ist noch nicht bereit."));
-        return;
-      }
-      const timeout =
-        timeoutMilliseconds === undefined
-          ? null
-          : setTimeout(() => {
-              this.pending.delete(requestId);
-              this.blocked = true;
-              reject(
-                new Error(
-                  `Der Start dauert zu lange. Letzter Schritt: ${this.startup.message} Bitte die Verbindung prüfen und erneut starten.`,
-                ),
-              );
-            }, timeoutMilliseconds);
-      this.pending.set(requestId, {
-        resolve,
-        reject,
-        cancelTimeout:
-          timeout === null ? undefined : () => clearTimeout(timeout),
-      });
-      if (name === "initialize") this.initializationRequestId = requestId;
-      if (
-        ![
-          "initialize",
-          "reconcile",
-          "snapshot",
-          "forecast",
-          "tick",
-          "suspend",
-          "resume",
-          "speech_ack",
-          "item_inspected",
-          "object_feedback_ack",
-          "frontend_activity",
-          "retry_save",
-        ].includes(name)
-      ) {
-        this.savedPending = { requestId, installationId: this.installId };
-        localStorage.setItem("mhc:pending", JSON.stringify(this.savedPending));
-      }
-      this.worker.postMessage({
+    if (!this.transport)
+      return Promise.reject(new Error("Die Sitzung ist noch nicht bereit."));
+    if (name === "initialize") this.initializationRequestId = requestId;
+    this.journal.retain(name, requestId);
+    const actor = this.view?.actor_id;
+    return this.transport.request(
+      {
         protocol: "cat-room/v1",
         requestId,
-        installationId: this.installId,
+        installationId: this.journal.installationId,
         epoch: this.epoch,
         name,
         args,
-      });
-    });
+        ...(actor ? { actor_id: actor } : {}),
+      },
+      timeoutMilliseconds ?? this.platform.commandTimeoutMilliseconds ?? 15_000,
+      () =>
+        new Error(
+          name === "initialize" || name === "reconcile"
+            ? `Der Start dauert zu lange. Letzter Schritt: ${this.startup.message} Bitte die Verbindung prüfen und erneut starten.`
+            : "Die Sitzung antwortet nicht rechtzeitig. Der Vorgang wird nicht wiederholt. Bitte die Speicherung prüfen oder den bestätigten Spielstand öffnen.",
+        ),
+    );
   }
 }
