@@ -144,7 +144,7 @@ select Pochi; the separate Cat Mega Bundle archive is not present locally.
 
 ## Planning result
 
-- Use native Pochi 64 by 64 cat sources, with the exact color selection still open.
+- Use the selected brown Pochi 64 by 64 cat sources for the one runtime style.
 - Use the Mobile pack's portrait backgrounds and appropriate furnishings.
 - Use CatUIPaid for UI artwork and German player-facing labels.
 - Describe missing Pochi actions as explicit design gaps.

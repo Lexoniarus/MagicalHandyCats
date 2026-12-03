@@ -1,98 +1,41 @@
 # Delivery provenance
 
-This record distinguishes committed source, the pinned complete game package,
-CI publication and the actual HTTPS build. A successful pull-request check does
-not run the push-only browser/deployment stages and must not be described as a
-published build.
+## December 3 OOP candidate preparation
 
-## Current candidate identity
+The complete OOP implementation is committed on feature/cat-portrait-pwa. A new
+complete source-pinned package and required native browser acceptance are being
+prepared; this record does not yet claim the new code is live. Main is not merged.
+The final source/package/CI and actual HTTPS identities will be recorded here and
+in the complete-game release notes after verification.
 
-- Source: `e5eb6f94a56977a126ec108512a97278de4378ab`.
-- [Complete package and publication evidence](https://github.com/Lexoniarus/MagicalHandyCats/releases/tag/cat-test-e5eb6f94a569).
-- Archive: `mhc-test-e5eb6f94a569.zip`.
-- SHA-256: `555c409f90123c3f1ccf3cb91494d763e77576634384f300a86e87bcee685e1a`.
-- Package ID: `f1c50e79fa11b24b83b73fc4270d5a334896cfcad9379bcd97284f3989987644`.
-- Branch: `feature/cat-portrait-pwa`; [PR #5](https://github.com/Lexoniarus/MagicalHandyCats/pull/5).
-- Earlier contact increment: `2641506` and `646e948`; plans: `108f482`.
-- Update increment: saved startup/shutdown `9901482`, coordinated updates
-  `8007bcc`, version/recovery UI `6eed58c`, real upgrade tests `1e905bd`,
-  explicit safe-entry package admission `b7c7000`, startup fixture ordering
-  regression `5d30868`, native renderer-worker preservation `364a794`, settled game observation
-  `74fd70b` and foreground diagnostic capture `f9780d3`.
-- Local checks: 804 Python tests, Ruff, strict Mypy (303 sources), Pyright, TypeScript,
-  84 Node tests and the complete 241-file production package passed.
-- Browser roster: 46 discovered cases across Chromium phone and WebKit iPad.
-  Discovery is not an execution result.
+Implementation commits separate fixture preservation, existing-art derivatives,
+typed service-worker owners, CatUI/game presenters, durable startup/command fencing,
+object/mask corrections and Python-owned actor/autonomy/toy/contact coordination.
+See OOP_REFACTOR_STATUS.md and OOP_BEHAVIOR_COVERAGE.md for concrete evidence and
+remaining acceptance boundaries.
 
-The associated release notes hold the actual push-run result, descriptor commit,
-live metadata comparison and verification time after publication. Check that
-record rather than inferring deployment from this static candidate identity.
-On the server, `build.json` and `package-manifest.json` must identify this same
-source/package before it can be reported live. The release descriptor is kept
-in a subsequent commit because it references this already built source commit.
+The independent local complete gate passed 828 Python cases. The final contact
+increment passed eight additional dedicated tests and peer review; native browser
+acceptance of the combined candidate is still required. Application/worker/browser
+TypeScript, 123 compiled-production-module Node cases, formatting and compilation
+are green. Runtime admission verifies 183 PNGs and all 19 original clip dispositions.
+No AI artwork or modified purchased originals are included in Git.
 
-See [PWA_UPDATES.md](PWA_UPDATES.md) for the one-time automatic legacy upgrade,
-later manual checks, all-window durable restart, and startup-readiness recovery.
-The previous contact build `108f482` is the immutable legacy migration fixture;
-the actual Poco hanging-start cause remains unconfirmed by physical testing.
+The publication descriptor pins the exact clean source and full archive SHA-256.
+Runtime/build/license inputs are fingerprinted separately from validation-only
+revisions, allowing a test-only fix to verify the same archive. The explicit
+publication run must pass all four Chromium/WebKit room/update jobs without retries
+before Pages receives that exact package. A pushed source commit, discovered case
+or passing unit suite is not proof of deployment or physical-device behavior.
 
-The first update candidate `b7c7000` was not deployed: its new Blob Worker test
-wrapper lost the initialize event during module import. The failed push run is
-linked in that archived release. The corrected fixture buffers actual messages,
-has a delayed-import regression and requires a fresh full push run.
-The second candidate `5d30868` was also not deployed: instrumenting Pixi's
-classic worker with a module bootstrap caused a concrete SyntaxError. The current
-fixture wraps only the named Cat Python module worker; a constructor regression
-proves native URL/options and absence of hooks for classic/unrelated workers.
+## Physical device acceptance
 
-## Publication gap found before this candidate
+The original Poco hanging-start cause remains unconfirmed on that device. The new
+startup surface and structured phase timings support diagnosis, but browser CI
+does not establish a physical Poco/iPad fix. Phone/tablet touch feel, native visual
+quality, inferred post depth and complete clip sequences remain separate checks.
+Use the checklist in PWA_DELIVERY.md and record device/browser plus source/package.
 
-Investigation checkpoint: November 30, 2026, 10:09 UTC. The following observations
-describe the predecessor and the reason for the recovery increment.
-
-- Verified live URL: https://lexoniarus.github.io/MagicalHandyCats/.
-- Live `build.json` source:
-  `bae5cafd123f58429e3cdfcaed33087b31fe7960`.
-- Live package ID:
-  `11fadb48727b628694d88d96540fcaa7e309ed4234860d84e7dc2739eaf2cfd5`.
-- Last successful Pages deployment used descriptor commit
-  `cfc1daea204856741775811d0003fb0ef38fad7a`.
-- Branch checkpoint at the investigation:
-  `4355081fbb46f77ca55b7bb8b33f9292fa592c48`, twelve commits beyond that deployment.
-- That descriptor pins package source
-  `3d4fbb6b1af8c3cd3c4e3e8f5de969e5b53e6f51`, not the live source above.
-- [Its push browser run failed](https://github.com/Lexoniarus/MagicalHandyCats/actions/runs/46388406034);
-  Pages deployment was skipped. The passing pull-request run is separate evidence.
-
-The failed candidate is not a cache-only explanation for missing changes: the
-server itself still supplies the older build. The PR description also contained
-an older candidate identity and needs replacement with the actual final receipt.
-
-## Recovery increment scope
-
-Reviewed implementation is separated into cohesive changes:
-
-1. Durable need requests, idle emotes, quiet-period restoration and deliberate
-   contact replacing incidental speech.
-2. Direct body tap/talk controls, queued intentional commands and browser
-   regressions for contact and previously dropped game controls.
-3. Source-backed animation/everyday/mouse plans and corrected delivery records.
-4. A clean complete source-pinned package and descriptor, followed by actual
-   push browser tests, deployment and verification of live metadata.
-
-Use the release's verified result to distinguish candidate, failed checks and
-successful publication. Do not claim this increment live while its checks or
-server identity comparison remain outstanding.
-
-## Explicitly planned, not implemented by this increment
-
-- Meaningful all-19-clip everyday use and the approved-purpose Dead1 cleanup.
-- A World-backed mouse with interactive chase, handover, autonomous play and
-  same-instance return.
-- Corrected directed jump trajectories, timing and spatial occlusion.
-- Complete visual approval of flop, belly-up, box entry/exit and carrying.
-
-See [CAT_EVERYDAY_AND_TOY_PLAN.md](CAT_EVERYDAY_AND_TOY_PLAN.md) and
-[POCHI_ANIMATION_PLAN.md](POCHI_ANIMATION_PLAN.md). These plans do not claim their
-features exist in the current package. Actual iPad/smartphone acceptance remains
-pending and is separate from Chromium/WebKit emulation.
+Earlier failed update candidates and their investigation remain available in Git
+history and their archived release notes. The immutable 108f482 legacy archive is
+retained only as the actual old-version migration fixture.

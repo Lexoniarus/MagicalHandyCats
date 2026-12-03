@@ -1,7 +1,8 @@
 # Pochi everyday animation and interactive toy plan
 
-Status: proposed design, November 30, 2026. Planning only; no runtime behavior,
-source image, asset admission or deployment changes are made by this document.
+Status: implemented candidate, December 3, 2026. Backend owners and existing-art
+derivatives now follow this design; native rendering and physical-device acceptance
+are recorded separately in OOP_REFACTOR_STATUS.md and DELIVERY_STATUS.md.
 The user requires meaningful uses for all 19 Pochi clips, including everyday
 behavior. This replaces the earlier reserve/exclusion target in
 [POCHI_ANIMATION_PLAN.md](POCHI_ANIMATION_PLAN.md). That audit's source facts and

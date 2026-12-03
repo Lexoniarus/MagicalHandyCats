@@ -74,9 +74,12 @@ CLI is not installed and no CLI-specific validation is claimed.
 
 A GitHub prerelease named `cat-test-<source prefix>` holds the complete game ZIP.
 A subsequent descriptor-only commit adds `.cat-release.json` with tag, asset,
-full source commit and SHA-256. CI downloads that exact ZIP, rejects a source
+full source commit and SHA-256. The explicitly requested preview workflow downloads that exact ZIP, rejects a runtime-input
 mismatch or unexpected file and verifies every sealed size/hash before testing
-or uploading the Pages artifact. The original source commit remains in build.json.
+or uploading the Pages artifact. The original source commit remains in build.json. Pure test/documentation changes
+can validate the same ZIP; runtime/build/license changes invalidate it. Push checks
+run independently of this publication workflow, and full browser acceptance uses
+no retries before deployment.
 
 The service worker installs one entire hash-checked cache before activation.
 Updates wait for existing clients to close. Saves are separate from application

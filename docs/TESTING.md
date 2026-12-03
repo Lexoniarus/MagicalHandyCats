@@ -41,12 +41,19 @@ Source hashes and exclusions are documented in
 [CORE_TRANSFER.md](CORE_TRANSFER.md) and UPSTREAM_PROVENANCE.json.
 
 GitHub Actions runs the same checker under Python 3.11 and 3.13.
-The web job checks TypeScript and deterministic frontend/queue tests. When a
-reviewed `.cat-release.json` is present, it verifies the complete distribution,
-compiles the corresponding source and runs actual Chromium and WebKit sessions
-against an isolated CI HTTP fixture. Only the verified complete package is
-eligible for Pages deployment. No local application server is started by the
-development workflow.
+The web job checks application and worker TypeScript, browser-test TypeScript,
+formatting and deterministic tests against normally compiled production modules.
+Push checks do not download or rebuild the private complete-game archive.
+
+A publication-receipt change (or explicit dispatch) in `checks.yml` verifies the pinned complete archive
+against its source/runtime input fingerprint, prepares isolated fixtures once,
+and runs four independent browser jobs: room/behavior and updates, each under
+Chromium phone and WebKit iPad. Every required case runs with retries disabled.
+Only the verified exact archive is eligible for Pages after all jobs pass.
+A validation-only commit may reuse that archive when its runtime inputs match;
+a runtime change requires a new complete candidate. The original source commit
+remains in build.json, separately from the validation commit in the CI run.
+No local application server is started by the development workflow.
 
 Physical iPad/smartphone acceptance, Safari installation behavior, touch feel and
 animation contact remain distinct from emulated browser evidence. See
@@ -111,3 +118,19 @@ handoff, missing/stale/late clients, real failed IDB writes, preserved game stat
 corrupt installation, offline reopening and automatic legacy-entry migration.
 The startup cases hold a real durable initialize reply and inject worker failure
 to verify the single readiness/error surface. See [PWA_UPDATES.md](PWA_UPDATES.md).
+
+
+## Refactored owner checks
+
+`npm test` first emits the production TypeScript through `tsconfig.unit.json`.
+Node tests import those emitted modules; they do not strip imports, rewrite
+application source, evaluate `main.ts` in a VM, or serialize worker functions.
+The native browser/worker adapters are tested through their actual narrow ports.
+
+The focused owner suites include `runtime-owners`, `client-lifecycle`,
+`startup-ui`, `browser-durability`, `browser-update-owner`, `update-protocol`,
+`cache-integrity`, `actor-cue`, `object-drag-sequence`, `motion-presenter`, and
+`animation-playback`. Normal, failure, timeout, hidden/cancelled, replaced-episode
+and restore cases are named explicitly. Passing these suites does not establish
+an actual renderer screenshot, jump contact, box entry or mobile touch acceptance.
+Those require the corresponding real-worker browser scenarios and captures.
