@@ -3,10 +3,7 @@ import { WriterLease } from "../platforms/browser/WriterLease.ts";
 import { CommandJournal } from "./CommandJournal.ts";
 import { WorkerTransport } from "./WorkerTransport.ts";
 import { NativeWorkerChannel } from "../platforms/browser/NativeWorkerChannel.ts";
-import {
-  STARTUP_MESSAGES,
-  type StartupState,
-} from "./StartupState.ts";
+import { STARTUP_MESSAGES, type StartupState } from "./StartupState.ts";
 
 export interface CatClientPlatform {
   createWorker(): Worker;
@@ -92,7 +89,7 @@ export class CatRoomClient {
   start(): Promise<void> {
     if (this.stopping || this.stopped)
       return Promise.reject(
-        new Error("Die Sitzung wird fÃ¼r das Update angehalten."),
+        new Error("Die Sitzung wird für das Update angehalten."),
       );
     this.startPromise ??= this.startRuntime().catch((error) => {
       this.reportStartup({
@@ -153,7 +150,7 @@ export class CatRoomClient {
       } else
         throw new Error(
           recovered.error ||
-            "Der letzte Vorgang ist noch ungeklÃ¤rt. Du kannst den bestÃ¤tigten Spielstand Ã¶ffnen, ohne die Aktion zu wiederholen.",
+            "Der letzte Vorgang ist noch ungeklärt. Du kannst den bestätigten Spielstand öffnen, ohne die Aktion zu wiederholen.",
         );
     }
     this.runtimeStarted = true;
@@ -265,7 +262,7 @@ export class CatRoomClient {
   command(name: string, args: JsonObject = {}): Promise<CommandReply> {
     if (this.stopping || this.stopped)
       return Promise.reject(
-        new Error("Die Sitzung ist fÃ¼r das Update angehalten."),
+        new Error("Die Sitzung ist für das Update angehalten."),
       );
     return this.enqueue(name, args);
   }
@@ -315,12 +312,12 @@ export class CatRoomClient {
           this.view.durability.phase !== "ready"
         )
           throw new Error(
-            "Bitte zuerst die ausstehende Speicherung abschlieÃŸen.",
+            "Bitte zuerst die ausstehende Speicherung abschließen.",
           );
         const reply = await this.enqueue("suspend");
         if (!reply.saved || reply.snapshot?.durability.phase !== "ready")
           throw new Error(
-            "Der Spielstand konnte nicht bestÃ¤tigt gesichert werden.",
+            "Der Spielstand konnte nicht bestätigt gesichert werden.",
           );
         this.transport?.close();
         this.transport = null;
