@@ -27,8 +27,8 @@ export const BOX_FRONT = {
   pivotY: 17,
 } as const;
 
-/** Only the same real box's admitted hop receives its measured front fragment. */
-export function boxTransitionForeground(
+/** Identify the same real box's admitted transition independently of painter order. */
+export function boxTransitionActive(
   motion: MotionView | null | undefined,
   box: PresentationView["box"],
 ): boolean {
@@ -38,5 +38,23 @@ export function boxTransitionForeground(
     motion &&
     ["box_enter", "box_exit"].includes(motion.recipe ?? "") &&
     motion.contact_object === box.instance_id,
+  );
+}
+
+/** The admitted box recipe places its front rim eight units ahead of its anchor. */
+export const BOX_FRONT_DEPTH_OFFSET = 8;
+
+/** The front wall owns only actor pixels behind its actual floor-depth plane. */
+export function boxTransitionForeground(
+  motion: MotionView | null | undefined,
+  box: PresentationView["box"],
+  actorDepth: number,
+  boxDepth: number,
+): boolean {
+  return (
+    boxTransitionActive(motion, box) &&
+    Number.isFinite(actorDepth) &&
+    Number.isFinite(boxDepth) &&
+    actorDepth <= boxDepth + BOX_FRONT_DEPTH_OFFSET
   );
 }

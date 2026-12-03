@@ -1,6 +1,7 @@
 import {
   restoreRestingObject,
   boxTransitionForeground,
+  boxTransitionActive,
   BOX_FRONT,
   MOUSE_FLOOR_SCALE,
 } from "./ObjectPlacement.ts";
@@ -608,10 +609,7 @@ export class PortraitRoom {
     )
       this.cat.zIndex = 315.5;
     this.boxFront.visible = false;
-    const boxTransition = boxTransitionForeground(
-      motion,
-      view.presentation.box,
-    );
+    const boxTransition = boxTransitionActive(motion, view.presentation.box);
     const boxOccupied =
       ["box_1", "box_2", "box_3"].includes(this.clip) ||
       this.profile.startsWith("box_");
@@ -625,8 +623,13 @@ export class PortraitRoom {
           );
           sprite.zIndex = 188 + boxDepth + 0.1;
           if (
-            boxTransition &&
-            item.instance_id === view.presentation.box?.instance_id
+            item.instance_id === view.presentation.box?.instance_id &&
+            boxTransitionForeground(
+              motion,
+              view.presentation.box,
+              this.display.depth,
+              boxDepth,
+            )
           ) {
             sprite.zIndex = this.cat.zIndex - 0.1;
             this.boxFront.position.copyFrom(sprite.position);

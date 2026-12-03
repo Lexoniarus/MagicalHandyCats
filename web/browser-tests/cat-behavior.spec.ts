@@ -453,6 +453,34 @@ test("one real box runs entry, all three play modes and exit without cloning act
 }, info) => {
   await isolatedRoom(page, "activity-box");
   const canvas = page.locator('canvas[aria-label="Katzenzimmer"]');
+  await page.evaluate(() => {
+    const state = window as unknown as {
+      boxRimEvidence: { recipe: string; phase: string; front: boolean }[];
+      captureBoxRim: boolean;
+    };
+    state.boxRimEvidence = [];
+    state.captureBoxRim = true;
+    const sample = (): void => {
+      const canvas = document.querySelector<HTMLCanvasElement>(
+        'canvas[aria-label="Katzenzimmer"]',
+      );
+      if (canvas?.dataset.boxMotionRecipe) {
+        const current = {
+          recipe: canvas.dataset.boxMotionRecipe,
+          phase: canvas.dataset.motionPhase ?? "",
+          front: canvas.dataset.boxFrontVisible === "true",
+        };
+        if (
+          JSON.stringify(state.boxRimEvidence.at(-1)) !==
+          JSON.stringify(current)
+        )
+          state.boxRimEvidence.push(current);
+      }
+      if (state.captureBoxRim) requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
+
   await page.waitForFunction(() => {
     const canvas = document.querySelector<HTMLCanvasElement>("canvas");
     return (
@@ -507,6 +535,37 @@ test("one real box runs entry, all three play modes and exit without cloning act
     .toBe(false);
   await expect(canvas).toHaveAttribute("data-moving", "false");
   await expect(canvas).toHaveAttribute("data-box-front-visible", "false");
+  const rimEvidence = await page.evaluate(() => {
+    const state = window as unknown as {
+      boxRimEvidence: { recipe: string; phase: string; front: boolean }[];
+      captureBoxRim: boolean;
+    };
+    state.captureBoxRim = false;
+    return state.boxRimEvidence;
+  });
+  for (const [recipe, phase, front] of [
+    ["box_enter", "prepare", false],
+    ["box_enter", "flight", false],
+    ["box_enter", "flight", true],
+    ["box_enter", "landing", true],
+    ["box_exit", "prepare", true],
+    ["box_exit", "flight", true],
+    ["box_exit", "flight", false],
+    ["box_exit", "landing", false],
+  ] as const)
+    expect(
+      rimEvidence.some(
+        (entry) =>
+          entry.recipe === recipe &&
+          entry.phase === phase &&
+          entry.front === front,
+      ),
+      `${recipe} ${phase} front=${front}`,
+    ).toBe(true);
+  await info.attach("same-instance-box-rim-ownership", {
+    body: JSON.stringify(rimEvidence),
+    contentType: "application/json",
+  });
   expect(new Set(snapshots.map((snapshot) => snapshot.box)).size).toBe(1);
   await page.screenshot({ path: info.outputPath("real-box-safe-exit.png") });
   await info.attach("same-instance-box-episode", {
