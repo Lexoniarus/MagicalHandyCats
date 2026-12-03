@@ -110,7 +110,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: cat-acceptance-inputs
-          path: .test-site/
+          path: |
+            .test-site/MagicalHandyCats/
+            .test-site/fixtures/
+            .test-site/update-fixtures/
+          include-hidden-files: true
           retention-days: 3
       - uses: actions/upload-pages-artifact@v3
         with:
